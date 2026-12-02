@@ -1109,7 +1109,7 @@
     },
     'sample-journal': () => {
       const memories = M.seedMemories();
-      openModal('示例手账 · 只读', `<p class="modal-intro">以下内容用于展示手账效果，不属于你的活动，也不会计入个人统计。</p>${memories.map(a => `<article class="panel"><img src="./assets/${['autumn', 'cafe', 'lake'].includes(a.journal.cover) ? a.journal.cover : 'autumn'}.svg" alt="${esc(a.title)}的示例封面" width="160"><h3>${esc(a.title)}</h3><p>${esc(a.date)}</p>${a.journal.feelings.map(f => `<blockquote>${esc(f.text)}</blockquote>`).join('')}${a.journal.comments.map(c => `<p>${esc(c.text)}</p>`).join('')}</article>`).join('')}`);
+      openModal('示例手账 · 只读', `<p class="modal-intro">这些示例展示照片、感想与留言的排版，不属于你的活动，也不会计入个人统计。</p><div class="sample-journal-list">${memories.map(a => `<article class="sample-journal-card"><figure><img src="./assets/${['autumn', 'cafe', 'lake'].includes(a.journal.cover) ? a.journal.cover : 'autumn'}.svg" alt="${esc(a.title)}的示例插画" loading="lazy"><figcaption>示例插画</figcaption></figure><div class="sample-journal-copy"><time datetime="${esc(a.date)}">${esc(a.date.replaceAll('-', '.'))}</time><h3>${esc(a.title)}</h3>${a.journal.feelings.map(f => `<blockquote>${esc(f.text)}</blockquote>`).join('')}${a.journal.comments.length ? `<div class="sample-journal-comments"><span>伙伴留言</span>${a.journal.comments.map(c => `<p>${esc(c.text)}</p>`).join('')}</div>` : ''}</div></article>`).join('')}</div>`, true, 'sample-journal-dialog');
     },
     'claim-guest': async () => {
       const guestId = accountAuth.previousProfileId;
