@@ -1327,6 +1327,32 @@ body[data-surface="landing"] .landing-cta-bottom{will-change:opacity,transform;t
   body[data-surface="landing"] .landing-hero-copy h1,body[data-surface="landing"] .landing-hero-copy>p,body[data-surface="landing"] .landing-people>div,body[data-surface="landing"] .landing-cta,body[data-surface="landing"] .landing-assurance,body[data-surface="landing"] .landing-section-city,body[data-surface="landing"] .landing-about-illustration,body[data-surface="landing"] .landing-about-content,body[data-surface="landing"] .guide-heading,body[data-surface="landing"] .guide-steps,body[data-surface="landing"] .landing-guide-illustration,body[data-surface="workspace"] .activity-page-heading>div:first-child,body[data-surface="workspace"] .feedback-heading>div:first-child,body[data-surface="workspace"] .activity-heading-art,body[data-surface="workspace"] .feedback-heading-art,body[data-surface="workspace"] .activity-page-heading>.button,body[data-surface="workspace"] .activity-banner,body[data-surface="workspace"] .steps,body[data-surface="workspace"] .members-page,body[data-surface="workspace"] .feedback-layout{animation:none;filter:none;opacity:1;transform:none;transition:none}
 }
 
+/* Shared form choices, including the expanded option surface. */
+.select-control{display:block;position:relative;min-width:0;width:100%}
+.select-control>select[hidden]{display:none}
+.select-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:48px;padding:12px 14px;border:1px solid #cfc4bb;border-radius:12px;background:#fffdf9;color:#1f191a;font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.select-trigger>svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:#78665e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.select-trigger[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.select-trigger:hover:not(:disabled){border-color:#b9684c}
+.select-trigger:focus-visible{outline:2px solid #ad4528;outline-offset:3px}
+.select-trigger[aria-invalid="true"]{border-color:#b42318}
+.select-trigger:disabled{background:#f0ece6;color:#6f6865;cursor:not-allowed}
+.select-options{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid #d8c9bd;border-radius:14px;background:#fffdf9;color:#1f191a;box-shadow:0 12px 32px #1f191a26;overflow:auto;overscroll-behavior:contain;font-family:var(--font);font-size:16px}
+.select-options::backdrop{background:transparent}
+.select-options>[role="option"]{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:9px;font-weight:500;line-height:1.5;overflow-wrap:anywhere;cursor:pointer}
+.select-options>[role="option"][hidden]{display:none}
+.select-options>[role="option"]:hover,.select-options>.is-highlighted{background:#f6e9df}
+.select-options>[aria-selected="true"]{background:#fae1d4;color:#83361e;font-weight:700}
+.select-options>[aria-disabled="true"]{color:#8b8179;cursor:not-allowed}
+.multi-choice-option>span{border-radius:12px;min-height:44px}
+.activity-banner [data-action="open-journal"]{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #c8b5a8;border-radius:999px;background:#fffdf9;color:#753d2b;font-size:14px;font-weight:700;white-space:nowrap}
+.activity-banner [data-action="open-journal"]:hover{border-color:#b9684c;background:#f8e9df}
+.activity-banner [data-action="open-journal"]:focus-visible{outline:2px solid #ad4528;outline-offset:3px}
+@media(max-width:700px){
+  .activity-banner>.inline{max-width:none;flex-wrap:wrap;gap:8px}
+  .activity-banner [data-action="open-journal"]{font-size:13px;padding:10px 12px}
+}
 /* Activity controls retain their order across desktop and mobile layouts. */
 body[data-surface="workspace"] .recommend-toolbar{flex-direction:column;align-items:center;gap:16px}
 body[data-surface="workspace"] .recommendation-generate{order:-1;min-height:48px;min-width:180px}
