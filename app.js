@@ -668,7 +668,7 @@
   function landingHeader() {
     const accountActions = accountAuth
       ? `<button class="landing-workspace" data-action="landing-enter"><span>进入工作台</span>${icon('arrow')}</button>`
-      : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="text-button" data-action="browse">游客浏览</button>`;
+      : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="landing-guest" data-action="browse">游客浏览</button>`;
     return `<header class="landing-header">
       <div class="landing-header-inner">
         <a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>
@@ -1130,7 +1130,7 @@
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
     if (!button && event.target.closest('.map-canvas')) closePoi();
-    if (menuOpen && !event.target.closest('.site-header')) { menuOpen = false; $('#primary-nav')?.classList.remove('is-open'); $('[data-action="toggle-menu"]')?.setAttribute('aria-expanded', 'false'); }
+    if (menuOpen && !event.target.closest('.site-header, .landing-header')) { menuOpen = false; $('#primary-nav')?.classList.remove('is-open'); $('[data-action="toggle-menu"]')?.setAttribute('aria-expanded', 'false'); }
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','switch-profile','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
