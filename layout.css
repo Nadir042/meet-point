@@ -1327,11 +1327,11 @@ body[data-surface="workspace"] .recommend-toolbar{flex-direction:column;align-it
 body[data-surface="workspace"] .recommendation-generate{order:-1;min-height:48px;min-width:180px}
 body[data-surface="workspace"] .activity-member-actions{display:flex;flex-wrap:wrap;gap:12px}
 body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;text-align:center;justify-content:center}
+body[data-surface="workspace"] .site-brand,
+body[data-surface="workspace"] .header-account .identity-kind,
+body[data-surface="workspace"] .menu-toggle{background:#faf9f4;border:1px solid #e5ded7;border-radius:999px;min-height:44px}
+body[data-surface="workspace"] .site-brand{padding:12px 10px}
 @media(max-width:780px){
-  body[data-surface="workspace"] .site-brand,
-  body[data-surface="workspace"] .header-account .identity-kind,
-  body[data-surface="workspace"] .menu-toggle{background:#faf9f4;border:1px solid #e5ded7;border-radius:999px;min-height:44px}
-  body[data-surface="workspace"] .site-brand{padding:12px 10px}
   body[data-surface="workspace"] .member-table-wrap table,
   body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}
   body[data-surface="workspace"] .member-table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
@@ -1362,9 +1362,7 @@ body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;
   body[data-surface="workspace"] .menu-toggle-icon{display:inline-grid;place-items:center}
 }
 @supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
-  @media(max-width:780px){
-    body[data-surface="workspace"] .site-brand,
-    body[data-surface="workspace"] .header-account .identity-kind,
-    body[data-surface="workspace"] .menu-toggle{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-  }
+  body[data-surface="workspace"] .site-brand,
+  body[data-surface="workspace"] .header-account .identity-kind,
+  body[data-surface="workspace"] .menu-toggle{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 }
