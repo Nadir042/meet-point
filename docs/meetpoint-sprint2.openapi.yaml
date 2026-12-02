@@ -1435,6 +1435,8 @@ components:
         minMinutes: {type: number, minimum: 0}
         maxMinutes: {type: number, minimum: 0}
         gapMinutes: {type: number, minimum: 0}
+        standardDeviationMinutes: {type: number, minimum: 0, description: 所有成员预计出行耗时的总体标准差}
+        maxAdjustedMinutes: {type: number, minimum: 0, description: 每位成员预计用时加每次换乘折算的 9 分钟后取最大值}
     ScoreDimensions:
       type: object
       properties:
