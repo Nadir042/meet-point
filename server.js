@@ -33,8 +33,8 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
   catch { return sendJson(res, 400, { error: '无效地址' }); }
   if (name.startsWith('api/')) {
     try {
-      store.pruneExpiredGuests();
       const token = /^Bearer ([A-Za-z0-9_-]+)$/.exec(req.headers.authorization || '')?.[1];
+      if (req.headers.authorization !== undefined && !token) return sendJson(res, 401, { error: '身份凭证无效' });
       if(name==='api/locations/search'||name==='api/locations/reverse'){
         const q=new URL(req.url,'http://localhost').searchParams;
         store.authorizeLocation(token);
@@ -47,13 +47,50 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
         if(!rawLng?.trim()||!rawLat?.trim()||!require('./recommendation').valid({lng,lat})){const error=Error('坐标无效');error.status=400;throw error;}
         return sendSuccess(res,200,await mapProvider.reverse(lng,lat));
       }
+      if (name === 'api/feedback' && req.method === 'POST') return sendJson(res, 201, store.submitFeedback(token, await bodyJson(req)));
+      if (name === 'api/feedback' && req.method === 'GET') return sendJson(res, 200, store.listMyFeedback(token));
+      if (name === 'api/admin/feedback' && req.method === 'GET') return sendJson(res, 200, store.listAdminFeedback(token));
+      const feedback = /^api[/]admin[/]feedback[/]([0-9a-f-]{36})$/.exec(name);
+      if (feedback && req.method === 'PATCH') {
+        const input = await bodyJson(req);
+        return sendJson(res, 200, store.updateFeedbackStatus(token, feedback[1], input?.status));
+      }
+      if (name === 'api/admin/account/activities' && req.method === 'GET') {
+        const username = new URL(req.url, 'http://localhost').searchParams.get('username');
+        return sendJson(res, 200, store.reviewAccountActivities(token, username));
+      }
+      const reviewPhoto = /^api[/]admin[/]account[/]activities[/]([0-9a-f-]{36})[/]photos[/]([0-9a-f-]{36})$/.exec(name);
+      if (reviewPhoto && req.method === 'GET') {
+        const username = new URL(req.url, 'http://localhost').searchParams.get('username');
+        const record = store.reviewAccountPhoto(token, username, reviewPhoto[1], reviewPhoto[2]);
+        res.writeHead(200, { 'Content-Type': record.mime, 'Content-Length': record.data.length, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+        return res.end(record.data);
+      }
+      if (name === 'api/admin/account') {
+        if (req.method === 'GET') {
+          const username = new URL(req.url, 'http://localhost').searchParams.get('username');
+          return sendJson(res, 200, store.lookupAccount(token, username));
+        }
+        if (req.method === 'PATCH') {
+          const input = await bodyJson(req);
+          return sendJson(res, 200, store.setAccountDisabled(token, input?.username, input?.disabled));
+        }
+      }
       if (name === 'api/account/register' && req.method === 'POST') return sendJson(res, 201, store.register(await bodyJson(req)));
       if (name === 'api/account/login' && req.method === 'POST') return sendJson(res, 200, store.login(await bodyJson(req)));
       if (name === 'api/account' && req.method === 'GET') return sendJson(res, 200, store.account(token));
       if (name === 'api/account/logout' && req.method === 'POST') return sendJson(res, 200, store.logout(token));
       if (name === 'api/account/activities' && req.method === 'GET') return sendJson(res, 200, store.listAccountActivities(token));
-      if (name === 'api/activities' && req.method === 'POST') return sendJson(res, 201, store.create(await bodyJson(req), token));
-      if (name === 'api/activities/join' && req.method === 'POST') return sendJson(res, 201, store.join(await bodyJson(req), token));
+      if (name === 'api/activities' && req.method === 'POST') return sendJson(res, 201, store.create(await bodyJson(req), token, req.headers['x-guest-identity']));
+      if (name === 'api/activities/join' && req.method === 'POST') {
+        const guestToken = req.headers['x-guest-identity'];
+        if (!token && !guestToken) return sendJson(res, 401, { error: '请先初始化游客身份' });
+        const result = store.join(await bodyJson(req), token, guestToken);
+        return sendJson(res, result.alreadyJoined ? 200 : 201, result);
+      }
+      if (name === 'api/guest/presence' && req.method === 'POST') return sendJson(res, 200, store.visitGuestIdentity(token));
+      const heartbeat = /^api[/]activities[/]([0-9a-f-]{36})[/]guest-presence$/.exec(name);
+      if (heartbeat && req.method === 'POST') return sendJson(res, 200, store.guestActivityStatus(heartbeat[1], token));
       const claim = /^api\/activities\/([0-9a-f-]{36})\/claim$/.exec(name);
       if (claim && req.method === 'POST') return sendJson(res, 200, store.claim(claim[1], token, (await bodyJson(req)).guestToken));
       const photo = /^api\/activities\/([0-9a-f-]{36})\/photos(?:\/([0-9a-f-]{36}))?$/.exec(name);
@@ -68,8 +105,7 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
         const group = new URL(req.url, 'http://localhost').searchParams.get('group') || 'fairness';
         if (!['fairness', 'preference', 'convenience'].includes(group)) { const error = new Error('推荐分组无效'); error.status = 400; throw error; }
         const activity = store.get(staticMap[1], token).activity;
-        let ids = [...(activity.groups[group] || [])].slice(0, 3);
-        if (activity.winningCandidateId && !ids.includes(activity.winningCandidateId)) ids = [activity.winningCandidateId, ...ids].slice(0, 3);
+        const ids = (activity.groups[group] || []).slice(0, 3);
         const points = ids.map(id => activity.candidates.find(candidate => candidate.id === id)).filter(candidate => candidate && Number.isFinite(candidate.lng) && Number.isFinite(candidate.lat));
         if (!points.length) { const error = new Error('暂无可展示的候选地点'); error.status = 404; throw error; }
         if (typeof mapProvider.staticMap !== 'function') { const error = new Error('地图图片服务尚未配置'); error.status = 503; throw error; }
@@ -131,16 +167,18 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
-  let timer;
+  let timer, cleanupTimer;
   server.on('listening', () => {
     const settle = () => {
       try { store.settleExpiredRounds?.(); }
       catch (error) { console.error('轮次计票失败', error.message); }
     };
+    store.pruneExpiredGuests();
     settle();
+    cleanupTimer = setInterval(() => store.pruneExpiredGuests(), 60000).unref();
     timer = setInterval(settle, 1000).unref();
   });
-  server.on('close', () => clearInterval(timer));
+  server.on('close', () => { clearInterval(timer); clearInterval(cleanupTimer); });
   return server;
 }
 if (require.main === module) {

@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const { openStore } = require('../shared-store');
 const { createServer } = require('../server');
 
-test('last member requirements automatically generate once, preserving caller privacy', async () => {
+for (const identity of ['account', 'guest']) {
+test(`${identity}: last member requirements automatically generate once, preserving caller privacy`, async () => {
   const store = openStore(':memory:');
   let searches = 0;
   const provider = {
@@ -14,10 +15,13 @@ test('last member requirements automatically generate once, preserving caller pr
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    const host = store.register({ username: 'auto_host', password: 'password123' }).token;
-    const member = store.register({ username: 'auto_member', password: 'password123' }).token;
-    const activity = store.create({ title: '自动推荐测试', nickname: '发起者', type: '聚餐', date: '2026-12-12', time: '18:30' }, host).activity;
-    store.join({ code: activity.code, nickname: '成员' }, member);
+    let host = identity === 'account' ? store.register({ username: 'auto_host', password: 'password123' }).token : undefined;
+    let member = identity === 'account' ? store.register({ username: 'auto_member', password: 'password123' }).token : undefined;
+    const created = store.create({ title: '自动推荐测试', nickname: '发起者', type: '聚餐', date: '2026-12-12', time: '18:30' }, host);
+    const activity = created.activity;
+    const joined = store.join({ code: activity.code, nickname: '成员' }, member);
+    host ||= created.token;
+    member ||= joined.token;
     const needs = { origin: { provider: 'amap', placeId: 'origin', name: '私密出发地', lng: 121.46, lat: 31.23 }, mode: '公共交通', preference: '不限', budget: 100, shared: false, autoRecommend: true };
     const save = async token => {
       const response = await fetch(`${base}/api/activities/${activity.id}/requirements`, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(needs) });
@@ -36,3 +40,4 @@ test('last member requirements automatically generate once, preserving caller pr
     assert.equal(store.get(activity.id, host).activity.round, 1);
   } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
 });
+}
