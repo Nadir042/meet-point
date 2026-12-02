@@ -531,8 +531,7 @@
   }
   function mapPoints() {
     const a = active();
-    const ids = [...(a.groups[group] || [])];
-    if (a.winningCandidateId && !ids.includes(a.winningCandidateId)) ids.push(a.winningCandidateId);
+    const ids = (a.groups[group] || []).slice(0, 3);
     return ids.map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
   }
   function staticMapKey() {
