@@ -1,0 +1,38 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openStore } = require('../shared-store');
+const { createServer } = require('../server');
+
+test('last member requirements automatically generate once, preserving caller privacy', async () => {
+  const store = openStore(':memory:');
+  let searches = 0;
+  const provider = {
+    search: async () => { searches++; return [{ placeId: 'food', provider: 'amap', name: '餐厅', category: '中餐厅', typecode: '050100', lng: 121.47, lat: 31.22 }]; },
+    route: async () => ({ minutes: 10, distanceMeters: 1000, cost: 0, costStatus: 'known', transfers: 0 })
+  };
+  const server = createServer(store, provider);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const host = store.register({ username: 'auto_host', password: 'password123' }).token;
+    const member = store.register({ username: 'auto_member', password: 'password123' }).token;
+    const activity = store.create({ title: '自动推荐测试', nickname: '发起者', type: '聚餐', date: '2026-12-12', time: '18:30' }, host).activity;
+    store.join({ code: activity.code, nickname: '成员' }, member);
+    const needs = { origin: { provider: 'amap', placeId: 'origin', name: '私密出发地', lng: 121.46, lat: 31.23 }, mode: '公共交通', preference: '不限', budget: 100, shared: false, autoRecommend: true };
+    const save = async token => {
+      const response = await fetch(`${base}/api/activities/${activity.id}/requirements`, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(needs) });
+      assert.equal(response.status, 200);
+      return (await response.json()).data;
+    };
+    assert.equal((await save(host)).activity.round, 0);
+    const generated = await save(member);
+    assert.equal(generated.autoRecommendationError, undefined);
+    assert.equal(generated.activity.round, 1);
+    assert.equal(generated.activity.status, 'voting');
+    assert.equal(generated.activity.members.find(m => m.id === activity.hostId).origin, null);
+    const count = searches;
+    await save(member);
+    assert.equal(searches, count);
+    assert.equal(store.get(activity.id, host).activity.round, 1);
+  } finally { await new Promise(resolve => server.close(resolve)); store.close(); }
+});

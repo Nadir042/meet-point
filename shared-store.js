@@ -312,13 +312,15 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         return { activity: project(a, memberId) };
       });
     },
-    async recommendLive(id, token, provider, input = { action: 'recommend' }) {
+    async recommendLive(id, token, provider, input = { action: 'recommend' }, automatic = false) {
       accountFor(token);
       const {activity,memberId}=authenticate(id,token);
-      if(memberId!==activity.hostId) fail(403,'只有发起者可以推荐');
+      if(!automatic && memberId!==activity.hostId) fail(403,'只有发起者可以推荐');
+      if(automatic && activity.round) return {activity:project(activity,memberId)};
+      const actorId=automatic ? activity.hostId : memberId;
       if(activity.paused||['completed','cancelled'].includes(activity.status)) fail(409,'当前活动不能推荐');
       if(!M.ready(activity)) fail(400,'请所有成员先填写完整需求');
-      M.act(activity, memberId, input.action, input.data || {});
+      M.act(activity, actorId, input.action, input.data || {});
       const version=JSON.stringify(activity);
       const signal=AbortSignal.timeout(300000);
       const bounded={search:(...args)=>provider.search(args[0],args[1],undefined,signal),route:(...args)=>provider.route(...args,signal)};
@@ -326,7 +328,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       return withWrite(()=>{
         const current=authenticate(id,token);
         if(JSON.stringify(current.activity)!==version) fail(409,'活动已更新，请重新推荐');
-        const a=M.act(current.activity,memberId,input.action,{...input.data,recommendation:result});
+        const a=M.act(current.activity,actorId,input.action,{...input.data,recommendation:result});
         update.run(JSON.stringify(a),id);
         return {activity:project(a,memberId)};
       });

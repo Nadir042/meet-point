@@ -24,6 +24,7 @@ async function bodyJson(req, limit = 16_384) {
 function createServer(store = openStore(), mapProvider = require('./amap').createAmap()) {
   mapProvider = require('./map-mock').withMapFaults(mapProvider);
   const staticMapCache = new Map();
+  const automaticRecommendations = new Map();
   const server = http.createServer(async (req, res) => {
   let name;
   try { name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1) || 'index.html'; }
@@ -88,7 +89,22 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
       if (match && !match[2] && req.method === 'GET') return sendJson(res, 200, { success: true, data: store.get(match[1], token) });
       if (match && match[3] === 'vote-history' && req.method === 'GET')
         return sendJson(res, 200, { success: true, data: store.history(match[1], token) });
-      if (match && match[3] === 'requirements' && req.method === 'PUT') return sendSuccess(res, 200, store.requirements(match[1], token, await bodyJson(req)), '出行需求已保存');
+      if (match && match[3] === 'requirements' && req.method === 'PUT') {
+        const input = await bodyJson(req);
+        let data = store.requirements(match[1], token, input);
+        if (input.autoRecommend === true && data.activity.requirementsReady && !data.activity.round && !data.activity.paused && !['completed', 'cancelled'].includes(data.activity.status)) {
+          const id = match[1];
+          let job = automaticRecommendations.get(id);
+          if (!job) {
+            job = store.recommendLive(id, token, mapProvider, { action: 'recommend' }, true);
+            automaticRecommendations.set(id, job);
+          }
+          try { await job; data = store.get(id, token); }
+          catch (error) { data = { ...store.get(id, token), autoRecommendationError: error.message }; }
+          finally { if (automaticRecommendations.get(id) === job) automaticRecommendations.delete(id); }
+        }
+        return sendSuccess(res, 200, data, '出行需求已保存');
+      }
       if (match && match[3] === 'actions' && req.method === 'POST') {
         const input = await bodyJson(req);
         const generate = input.action === 'recommend' || (input.action === 'review-request' && input.data?.decision === 'approved');

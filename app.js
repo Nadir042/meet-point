@@ -244,6 +244,7 @@
         ? await api(`/api/activities/${id}/requirements`, 'PUT', data, sessionFor(id).token)
         : await api(`/api/activities/${id}/actions`, 'POST', { action, data }, sessionFor(id).token);
       acceptShared(result);
+      return result;
     } else replace(M.act(active(), viewer(), action, data));
   }
   async function uploadSharedPhoto(photo) {
@@ -335,7 +336,8 @@
 
     try {
       const sharedId = isShared(active()) ? active().id : null;
-      await perform(action, data);
+      const result = await perform(action, action === 'requirements' ? { ...data, autoRecommend: true } : data);
+      if (result?.autoRecommendationError) message = `需求已保存，但自动生成推荐失败：${result.autoRecommendationError}。发起者可点击生成推荐重试。`;
       if (action === 'leave' && sharedId) {
         delete sharedSessions[sessionKey(profiles.activeId, sharedId)];
         saveProfiles();
@@ -804,7 +806,20 @@
     }
     updateRecommendationJob();
     if (view === 'recommend' && !restricted) queueMicrotask(() => loadStaticMap());
+    queueMicrotask(notifyRecommendationReady);
   }
+  const recommendationNotices = new Set();
+  function notifyRecommendationReady() {
+    const a = active();
+    if (document.hidden || appSurface !== 'workspace' || $('#modal').open || !isShared(a) || !a.round || a.status !== 'voting' || !a.candidates.length) return;
+    const key = `meetpoint-recommendation-notice:${a.viewerId}:${a.id}:${a.round}`;
+    if (recommendationNotices.has(key)) return;
+    try { if (localStorage.getItem(key)) return; } catch { /* Use session memory when storage is unavailable. */ }
+    recommendationNotices.add(key);
+    try { localStorage.setItem(key, 'seen'); } catch { /* The in-memory marker still prevents repeats. */ }
+    openModal('集合点推荐已生成', '<p class="modal-intro">大家的出行需求已齐备，集合点推荐已生成，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>');
+  }
+  setInterval(notifyRecommendationReady, 1000);
   function openModal(title, body, wide = false, variant = '') {
     const dialog = $('#modal');
     const wasOpen = dialog.open;
@@ -1022,6 +1037,7 @@
     return `<details class="identity-choices"><summary>切换本机身份</summary><div><button class="button light" data-action="switch-profile" data-value="examples" ${profiles.activeId === 'examples' ? 'disabled aria-current="true"' : ''}>本机示例</button>${guests.map(item => `<button class="button light" data-action="switch-profile" data-value="${esc(item.id)}" ${profiles.activeId === item.id ? 'disabled aria-current="true"' : ''}>${esc(item.name)}${guests.filter(guest => guest.name === item.name).length > 1 ? ` · ${esc(item.id.slice(-4))}` : ''}</button>`).join('')}</div><p class="panel-tip">同名身份用末尾四位区分，切换不会合并活动。</p></details>`;
   }
   const actions = {
+    'show-generated-recommendation': () => { closeModal(); view = 'recommend'; selectedPoi = null; render(); window.scrollTo(0, 0); },
     browse: async () => { await selectProfile('examples'); appSurface = 'workspace'; view = 'overview'; render(); },
     view: value => { view = value; selectedPoi = null; menuOpen = false; render(); },
     'landing-home': () => { appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
