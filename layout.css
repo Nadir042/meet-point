@@ -1347,12 +1347,12 @@ body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;
   body[data-surface="workspace"] .member-table-wrap td>.inline{flex-wrap:wrap}
   body[data-surface="workspace"] .activity-member-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   body[data-surface="workspace"] .activity-member-actions>.button{padding:10px 6px;font-size:13px}
-  body[data-surface="workspace"] .recommend-page .static-map-canvas{width:100%;min-width:0;height:auto;aspect-ratio:auto;min-height:320px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,auto) auto}
-  body[data-surface="workspace"] .static-map-image{height:320px;grid-row:1}
-  body[data-surface="workspace"] .map-candidate-key{position:static;grid-row:2;max-width:none;margin:0;border-radius:0;background:#faf9f4;box-shadow:none;backdrop-filter:none}
+  body[data-surface="workspace"] .recommend-page .static-map-canvas{width:100%;min-width:0;height:auto;aspect-ratio:auto;min-height:320px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  body[data-surface="workspace"] .static-map-image{height:320px}
+  body[data-surface="workspace"] .map-candidate-key{position:static;grid-row:1;max-width:none;margin:0;border-radius:0;background:#faf9f4;box-shadow:none;backdrop-filter:none}
   body[data-surface="workspace"] .map-candidate-key button{min-height:44px;color:var(--ink);white-space:normal}
   body[data-surface="workspace"] .map-candidate-key button[aria-pressed="true"]{background:#f7ddd2}
-  body[data-surface="workspace"] .static-map-state{min-width:0;padding:24px 18px;overflow-wrap:anywhere}
+  body[data-surface="workspace"] .static-map-state{min-width:0;min-height:320px;padding:24px 18px;overflow-wrap:anywhere}
   body[data-surface="workspace"] .recommend-candidate-rail{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:12px}
   body[data-surface="workspace"] .candidate-rail-item{min-height:56px;padding:8px 12px;margin:0}
   body[data-surface="workspace"] .recommend-heading-art{height:140px;min-height:0;max-width:180px;margin:0 auto}
