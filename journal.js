@@ -7,6 +7,7 @@ window.createMeetPointJournal = function (ctx) {
   let month = selectedDate.slice(0, 7);
   let busy = false;
   let pendingPhotos = [];
+  let slideshowTimer;
   const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   const name = (a, id) => a.members.find(m => m.id === id)?.name || '原活动成员';
   const ownId = a => getState().identities[a.id] || a.hostId;
@@ -57,6 +58,29 @@ window.createMeetPointJournal = function (ctx) {
   }
   async function hydrate() {
     media.hydrate();
+    clearInterval(slideshowTimer);
+    const slideshows = [...document.querySelectorAll('[data-journal-slideshow]')];
+    const advance = (holder, step) => {
+      const images = [...holder.querySelectorAll('.journal-slide')];
+      const index = (Number(holder.dataset.index || 0) + step + images.length) % images.length;
+      holder.dataset.index = index;
+      images.forEach((image, i) => { image.hidden = i !== index; image.classList.remove('slide-initially-hidden'); });
+      holder.querySelector('.journal-slide-count').textContent = `${index + 1} / ${images.length}`;
+    };
+    slideshows.forEach(holder => {
+      holder.querySelector('[data-slide-prev]').onclick = () => advance(holder, -1);
+      holder.querySelector('[data-slide-next]').onclick = () => advance(holder, 1);
+      holder.querySelector('[data-slide-pause]').onclick = event => {
+        const paused = holder.dataset.paused !== 'true';
+        holder.dataset.paused = String(paused);
+        event.currentTarget.textContent = paused ? '播放' : '暂停';
+        event.currentTarget.setAttribute('aria-label', paused ? '播放照片轮播' : '暂停照片轮播');
+      };
+    });
+    if (slideshows.length) slideshowTimer = setInterval(() => {
+      if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (const holder of slideshows) if (holder.isConnected && holder.dataset.paused !== 'true' && !holder.matches(':hover, :focus-within')) advance(holder, 1);
+    }, 4000);
     for (const img of document.querySelectorAll('img[data-remote-photo]')) {
       try {
         const source = await sharedPhotoUrl(img.dataset.remotePhoto, img.dataset.photo);
@@ -67,9 +91,12 @@ window.createMeetPointJournal = function (ctx) {
   const dateLabel = value => `${Number(value.slice(5, 7))} 月 ${Number(value.slice(8))} 日`;
   const timeLabel = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
   const onDate = value => visibleActivities().filter(a => a.date === value).sort((a, b) => a.time.localeCompare(b.time));
-  function cover(a, className = '') {
-    const first = a.journal.photos[0];
+  function cover(a, className = '', first = a.journal.photos[0]) {
     return first ? `<img class="photo-loading ${className}" data-photo="${esc(first.id)}" ${isShared(a) ? `data-remote-photo="${a.id}"` : ''} alt="${esc(a.title)}的聚会照片">` : `<img class="${className}" src="./assets/${['autumn', 'cafe', 'lake'].includes(a.journal.cover) ? a.journal.cover : 'autumn'}.svg" alt="${esc(a.title)}的手绘封面（示例插画）">`;
+  }
+  function preview(a) {
+    if (a.journal.photos.length < 2) return cover(a);
+    return `<div class="journal-slideshow" data-journal-slideshow data-index="0"><div class="journal-slide-stage">${a.journal.photos.map((photo, i) => cover(a, `journal-slide${i ? ' slide-initially-hidden' : ''}`, photo)).join('')}</div><div class="journal-slide-controls"><button type="button" data-slide-prev aria-label="上一张照片">${icon('arrow')}</button><span class="journal-slide-count">1 / ${a.journal.photos.length}</span><button type="button" data-slide-pause aria-label="暂停照片轮播">暂停</button><button type="button" data-slide-next aria-label="下一张照片">${icon('arrow')}</button></div></div>`;
   }
   function page() {
     const [year, mon] = month.split('-').map(Number);
@@ -80,7 +107,7 @@ window.createMeetPointJournal = function (ctx) {
     const monthly = all.filter(a => a.date.startsWith(month) && a.status !== 'cancelled');
     const completed = all.filter(a => a.status === 'completed');
     const selected = onDate(selectedDate);
-    const selectedDay = `<div class="day-heading"><span class="day-kicker">这一天</span><h2>${dateLabel(selectedDate)}</h2><span class="small-postmark">${selected.length} 场相聚</span></div>${selected.length ? selected.map((a, i) => `<article class="day-entry"><div class="inline"><span class="entry-time">${esc(a.time)}</span><span class="status">${allowed(a) ? statusText(a) : '当前身份已过恢复期'}</span></div><h3>${esc(a.title)}</h3>${allowed(a) ? `${i === 0 ? `<div class="mini-polaroid">${cover(a)}<small>${a.journal.photos.length ? '这一刻，被好好留下了。' : '手绘封面 · 期待你的真实照片'}</small></div>` : ''}<div class="day-members">${a.members.map((m, n) => avatar(m, n, true)).join('')}<span>${a.members.length} 人同行</span></div><p>${esc(a.journal.feelings[0]?.text || '还没有写下这一天。拍一张照片，或者留下一句感受吧。')}</p>` : '<p>只限制该身份访问未完成活动，不会删除其他伙伴的记录。</p>'}<button class="button light full" data-action="open-journal" data-value="${a.id}" ${allowed(a) ? '' : 'disabled'}>翻开这一天 ${icon('arrow')}</button></article>`).join('') : `<div class="blank-day"><span class="handwritten">空白的一页，<br>留给下一次见面。</span><p>这一天还没有聚会安排。</p><button class="button light" data-action="create-on-date">${icon('plus')} 在这天约一次</button></div>`}`;
+    const selectedDay = `<div class="day-heading"><span class="day-kicker">这一天</span><h2>${dateLabel(selectedDate)}</h2><span class="small-postmark">${selected.length} 场相聚</span></div>${selected.length ? selected.map((a, i) => `<article class="day-entry"><div class="inline"><span class="entry-time">${esc(a.time)}</span><span class="status">${allowed(a) ? statusText(a) : '当前身份已过恢复期'}</span></div><h3>${esc(a.title)}</h3>${allowed(a) ? `${i === 0 ? `<div class="mini-polaroid">${preview(a)}<small>${a.journal.photos.length ? '这一刻，被好好留下了。' : '手绘封面 · 期待你的真实照片'}</small></div>` : ''}<div class="day-members">${a.members.map((m, n) => avatar(m, n, true)).join('')}<span>${a.members.length} 人同行</span></div><p>${esc(a.journal.feelings[0]?.text || '还没有写下这一天。拍一张照片，或者留下一句感受吧。')}</p>` : '<p>只限制该身份访问未完成活动，不会删除其他伙伴的记录。</p>'}<button class="button light full" data-action="open-journal" data-value="${a.id}" ${allowed(a) ? '' : 'disabled'}>翻开这一天 ${icon('arrow')}</button></article>`).join('') : `<div class="blank-day"><span class="handwritten">空白的一页，<br>留给下一次见面。</span><p>这一天还没有聚会安排。</p><button class="button light" data-action="create-on-date">${icon('plus')} 在这天约一次</button></div>`}`;
     return `<section class="journal-hero"><div class="hero-copy"><span class="journal-label">相聚日历</span><h1>把相聚，<span class="journal-title-line">留在日历里<i>。</i></span></h1><p>把一起走过的路、吃过的饭、说过的话，慢慢收进只属于我们的相聚手账。</p><div class="hero-actions"><button class="button primary" data-action="create">${icon('plus')} 约一次见面</button><span class="handwritten">好久不见，不如见面。</span></div></div><aside class="journal-hero-day">${selectedDay}</aside></section>
       <section class="journal-summary"><span><b>${completed.length.toString().padStart(2, '0')}</b> 场已确定的相聚</span><i></i><span><b>${all.reduce((n, a) => n + a.journal.photos.length, 0).toString().padStart(2, '0')}</b> 张珍藏照片</span><i></i><span><b>${all.reduce((n, a) => n + a.journal.feelings.length, 0).toString().padStart(2, '0')}</b> 段心情记录</span><span class="summary-note">每一次见面，都值得被记住。</span></section>
       <div class="calendar-layout"><section class="calendar-paper"><div class="calendar-heading"><div><span class="calendar-year">${months[mon - 1]} / ${year}</span><h2>${String(mon).padStart(2, '0')}<span>月 · 相聚日历</span></h2></div><div class="month-actions"><button class="icon-button" data-action="month-prev" aria-label="上个月">←</button><button class="text-button" data-action="month-today">今天</button><button class="icon-button" data-action="month-next" aria-label="下个月">→</button><label class="sr-only" for="calendar-month">跳转月份</label><input id="calendar-month" type="month" value="${month}" aria-label="跳转月份"></div></div>
@@ -89,7 +116,7 @@ window.createMeetPointJournal = function (ctx) {
         if (day < 1 || day > dayCount) return '<div class="calendar-blank" aria-hidden="true"></div>';
         const value = `${month}-${String(day).padStart(2, '0')}`, entries = onDate(value), first = entries.find(a => a.status !== 'cancelled') || entries[0];
         const eventTags = entries.slice(0, 2).map((entry, tagIndex) => `<span class="calendar-event event-${entry.status} ${tagIndex % 2 ? 'tilt-right' : 'tilt-left'}">${esc(entry.title)}</span>`).join('');
-        return `<button class="calendar-day ${selectedDate === value ? 'selected' : ''} ${value === M.dateKey() ? 'today' : ''} ${entries.length ? 'has-event' : ''}" data-action="calendar-date" data-value="${value}" aria-pressed="${selectedDate === value}" aria-label="${dateLabel(value)}，${entries.length}场聚会"><span class="day-number">${day}</span>${value === M.dateKey() ? '<small class="today-word">今</small>' : ''}${first ? `${eventTags}<span class="day-detail">${first.status === 'completed' ? '留下了回忆' : statusText(first)}${entries.length > 2 ? ` · +${entries.length - 2}` : ''}</span>${allowed(first) && first.journal.photos.length ? '<span class="day-photo-mark">▧</span>' : ''}` : ''}</button>`;
+        return `<button class="calendar-day ${selectedDate === value ? 'selected' : ''} ${value === M.dateKey() ? 'today' : ''} ${entries.length ? 'has-event' : ''}" data-action="calendar-date" data-value="${value}" aria-pressed="${selectedDate === value}" aria-label="${dateLabel(value)}，${entries.length}场聚会"><span class="day-number">${day}</span>${value === M.dateKey() ? '<small class="today-word">今</small>' : ''}${first ? `${allowed(first) ? `<span class="calendar-cover">${cover(first)}${first.journal.photos.length ? '<small>照片</small>' : '<small>插画</small>'}</span>` : ''}${eventTags}<span class="day-detail">${first.status === 'completed' ? '留下了回忆' : statusText(first)}${entries.length > 2 ? ` · +${entries.length - 2}` : ''}</span>${allowed(first) && first.journal.photos.length ? '<span class="day-photo-mark">▧</span>' : ''}` : ''}</button>`;
       }).join('')}</div><div class="calendar-legend"><span><i></i> 有约的日子</span><span><i></i> 正在翻阅</span><span>本月 ${monthly.length} 场相聚 · 点击日期翻开回忆</span></div></section>
       <aside class="day-paper day-paper-illustration"><img src="./assets/calendar-companion.png" alt="手绘人物陪伴日历中的相聚时刻"><p>把下一次见面，留在日历里。</p></aside></div>
       <section class="memory-shelf"><div class="section-heading"><div><span class="eyebrow">LITTLE MOMENTS, LONG MEMORIES</span><h2>那些想再翻一遍的日子</h2></div><button class="text-button" data-action="view" data-value="overview">所有活动 ${icon('arrow')}</button></div><div class="memory-strip">${completed.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(a => `<button class="memory-card" data-action="open-journal" data-value="${a.id}"><span class="paper-tape"></span>${cover(a)}<span class="memory-date">${esc(a.date.replaceAll('-', '.'))} ${a.isExample ? ' / 示例手账' : ''}</span><strong>${esc(a.title)}</strong><span>${a.members.length} 位伙伴 · ${a.journal.photos.length} 张照片 · ${a.journal.comments.length} 条留言</span></button>`).join('') || '<p class="empty-memories">确定集合点后，这场相聚就会出现在这里。</p>'}</div></section><p class="journal-storage-note">多人活动的照片与手账保存在服务器；标为本机示例的历史记录仍保存在当前浏览器。</p>`;

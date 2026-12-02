@@ -388,7 +388,7 @@
       ? [['overview', '返回活动目录', 'arrow', 'nav-back'], ['members', '成员与需求', 'people'], ['recommend', '集合点推荐', 'pin'], ['feedback', '意见反馈', 'chat']]
       : [['overview', '我的活动', 'grid'], ['feedback', '意见反馈', 'chat']];
     return `<header class="site-header">
-      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span><small>一起选个方便见面的地方</small></a>
+      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>
       <div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
       <button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>

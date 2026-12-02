@@ -1327,6 +1327,51 @@ body[data-surface="landing"] .landing-cta-bottom{will-change:opacity,transform;t
   body[data-surface="landing"] .landing-hero-copy h1,body[data-surface="landing"] .landing-hero-copy>p,body[data-surface="landing"] .landing-people>div,body[data-surface="landing"] .landing-cta,body[data-surface="landing"] .landing-assurance,body[data-surface="landing"] .landing-section-city,body[data-surface="landing"] .landing-about-illustration,body[data-surface="landing"] .landing-about-content,body[data-surface="landing"] .guide-heading,body[data-surface="landing"] .guide-steps,body[data-surface="landing"] .landing-guide-illustration,body[data-surface="workspace"] .activity-page-heading>div:first-child,body[data-surface="workspace"] .feedback-heading>div:first-child,body[data-surface="workspace"] .activity-heading-art,body[data-surface="workspace"] .feedback-heading-art,body[data-surface="workspace"] .activity-page-heading>.button,body[data-surface="workspace"] .activity-banner,body[data-surface="workspace"] .steps,body[data-surface="workspace"] .members-page,body[data-surface="workspace"] .feedback-layout{animation:none;filter:none;opacity:1;transform:none;transition:none}
 }
 
+/* Calendar photo previews keep each month cell square. */
+body[data-surface="workspace"] .calendar-day,
+body[data-surface="workspace"] .calendar-blank{aspect-ratio:1;min-height:0;height:auto;min-width:0;overflow:hidden}
+body[data-surface="workspace"] .calendar-day{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px}
+.calendar-cover{position:relative;display:block;min-height:0;flex:1;overflow:hidden;border-radius:6px}
+.calendar-cover>img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.calendar-cover>small{position:absolute;right:3px;bottom:3px;padding:1px 4px;border-radius:4px;background:#fffdf9e8;color:#57453d;font-size:10px}
+body[data-surface="workspace"] .calendar-day .calendar-event{flex-shrink:0;max-width:100%;margin:0;transform:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body[data-surface="workspace"] .journal-hero-day{max-height:none;overflow:visible;min-width:0;padding:24px}
+body[data-surface="workspace"] .journal-hero-day .day-entry{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px 16px;min-width:0}
+body[data-surface="workspace"] .journal-hero-day .day-entry>.mini-polaroid{display:block!important;grid-column:1;grid-row:1 / span 4;width:100%;min-width:0;margin:0;padding:6px;transform:none}
+body[data-surface="workspace"] .journal-hero-day .mini-polaroid>img{display:block;width:100%;height:140px;object-fit:cover}
+body[data-surface="workspace"] .journal-hero-day .day-entry>.inline,
+body[data-surface="workspace"] .journal-hero-day .day-entry>h3,
+body[data-surface="workspace"] .journal-hero-day .day-entry>.day-members,
+body[data-surface="workspace"] .journal-hero-day .day-entry>.button{grid-column:2;min-width:0;max-width:100%}
+body[data-surface="workspace"] .journal-hero-day .day-entry>p{display:none}
+body[data-surface="workspace"] .journal-hero-day .day-entry>h3{overflow-wrap:anywhere}
+.journal-slide-stage{position:relative;width:100%;height:140px;overflow:hidden;border-radius:4px}
+.journal-slide-stage>.journal-slide{display:block;width:100%;height:100%;object-fit:cover}
+.journal-slide-stage>.journal-slide[hidden],.journal-slide-stage>.slide-initially-hidden{display:none}
+.journal-slide-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px;margin-top:4px}
+.journal-slide-controls [data-slide-next]{grid-column:3;grid-row:1}
+.journal-slide-controls [data-slide-pause]{grid-column:1 / -1;grid-row:2}
+.journal-slide-controls>button{display:grid;place-items:center;min-height:44px;padding:4px 0;border:1px solid #e5d8cd;border-radius:8px;background:#fffdf9;color:#753d2b;font-size:12px}
+.journal-slide-controls [data-slide-prev] .icon{transform:rotate(180deg)}
+.journal-slide-count{text-align:center;font-size:11px;color:#6f625e}
+@media(max-width:780px){
+  body[data-surface="workspace"] .journal-hero-day .day-entry{grid-template-columns:minmax(0,1fr)}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.mini-polaroid{grid-column:1;grid-row:auto;order:-1;max-width:100%}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.inline,
+  body[data-surface="workspace"] .journal-hero-day .day-entry>h3,
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.day-members,
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.button{grid-column:1}
+  body[data-surface="workspace"] .calendar-day{padding:4px;gap:2px}
+  body[data-surface="workspace"] .calendar-day .day-detail,
+  body[data-surface="workspace"] .calendar-day .calendar-event:nth-of-type(n+4){display:none}
+  .calendar-cover>small{display:none}
+}
+@media(max-width:480px){
+  body[data-surface="workspace"] .calendar-day{padding:3px;gap:1px}
+  body[data-surface="workspace"] .calendar-day .calendar-event{display:none}
+  body[data-surface="workspace"] .calendar-day .day-number{font-size:12px;min-height:16px;line-height:16px;width:18px;height:18px}
+  body[data-surface="workspace"] .journal-hero-day{padding:20px 16px}
+}
 /* Shared form choices, including the expanded option surface. */
 .select-control{display:block;position:relative;min-width:0;width:100%}
 .select-control>select[hidden]{display:none}
