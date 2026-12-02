@@ -39,6 +39,7 @@
     settings: '<path d="M3 7h18M3 17h18"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
     exit: '<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>',
     pause: '<path d="M8 5v14M16 5v14"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     leaf: '<path d="M20 3C8 2 2 7 4 15s15 9 16-12ZM5 19l10-10"/>',
     train: '<rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M9 21l-2-3m8 3 2-3M9 14h.01M15 14h.01"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>'
@@ -290,7 +291,19 @@
     alert.setAttribute('aria-live', 'assertive');
     alert.setAttribute('aria-atomic', 'true');
     alert.textContent = message;
-    ($('#modal').open ? $('#modal') : document.body).append(alert);
+    const dialog = $('#modal');
+    const container = dialog.open ? dialog : document.body;
+    if (typeof alert.showPopover === 'function') {
+      // Keep the alert accessible inside the modal while rendering it above the modal.
+      alert.setAttribute('popover', 'manual');
+      container.append(alert);
+      alert.showPopover();
+    } else if (dialog.open) {
+      dialog.querySelector('.modal-body').prepend(alert);
+      dialog.scrollTop = 0;
+    } else {
+      container.append(alert);
+    }
     requestAnimationFrame(() => alert.classList.add('visible'));
     clearTimeout(pageAlertTimer);
     pageAlertTimer = setTimeout(() => alert.remove(), 5000);
@@ -376,7 +389,7 @@
       <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span><small>一起选个方便见面的地方</small></a>
       <div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
-      <button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav">菜单</button>
+      <button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>
     </header>`;
   }
   function activityHeader() {
@@ -615,7 +628,7 @@
     const candidates = (a.groups[group] || []).map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
     return `<div class="recommend-page">${activityHeader()}${resultBanner()}
       <section class="recommend-toolbar" aria-label="推荐方案"><div class="group-tabs" role="tablist" aria-label="推荐方案">${M.GROUPS.map(g => `<button id="tab-${g.id}" role="tab" aria-controls="recommend-map" aria-selected="${g.id === group}" tabindex="${g.id === group ? 0 : -1}" class="${g.id === group ? 'selected' : ''}" data-action="recommend-group" data-value="${g.id}"><strong>${g.name}</strong><small>TOP ${a.groups[g.id]?.length || 0}</small></button>`).join('')}</div>
-      <button class="text-button" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
+      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
       ${(a.warnings || []).map(w => `<p class="notice">${esc(w)}</p>`).join('')}<div class="recommend-intro"><img src="./assets/workspace-idea.png" alt="" aria-hidden="true"><p class="group-description">${selectedGroup.description} 点击地点标记查看详情并投票。</p></div>
       <div id="recommend-map" role="tabpanel" aria-labelledby="tab-${group}">
       <div class="recommend-stage-grid">
@@ -640,7 +653,7 @@
     return `${activityHeader()}<section class="panel members-page"><div class="panel-heading"><h3>每个人的出行偏好</h3><button class="button primary" data-action="requirements" ${terminal(a) || a.paused ? 'disabled' : ''}>编辑我的需求</button></div>
       <div class="member-table-wrap"><table><thead><tr><th>成员</th><th>出发地</th><th>交通方式</th><th>个人偏好</th><th>人均预算区间</th><th>状态</th></tr></thead><tbody>${members.map((m, i) => `<tr><td><div class="inline">${avatar(m, i, true)}<strong>${esc(m.name)}</strong>${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</div></td><td>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? '已隐藏' : '待填写'}</td><td>${esc(M.memberModes(m).join('、'))}</td><td>${esc(M.memberPreferences(m).join('、'))}</td><td>${M.memberBudget(m) ? `¥${M.memberBudget(m).min}－${M.memberBudget(m).max}` : '待填写'}</td><td><span class="status">${a.members[i].ready || a.members[i].origin ? '需求已就绪' : '待完善'}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="notice">${icon('lock')} 具体出发地只对本人或经本人授权的其他成员展示。此 Demo 的身份切换仅用于演示。</div>
-      <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="text-button" data-action="manage">管理活动</button>` : ''}<button class="text-button danger" data-action="leave">退出活动</button></div></section>`;
+      <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="button light" data-action="manage">管理活动</button>` : ''}<button class="button light" data-action="view" data-value="recommend">查看推荐集合点</button><button class="button light danger" data-action="leave">退出活动</button></div></section>`;
   }
   function feedbackPage() {
     ensureDemoFeedback();
@@ -1268,7 +1281,7 @@
         }
         const message = form.querySelector('.auth-error');
         if (message) message.textContent = error.message;
-      } else if (form.getAttribute('id') === 'join-form' && error.code === 'ACTIVITY_FULL') showPageAlert(error.message);
+      } else if (form.id === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     }
   });

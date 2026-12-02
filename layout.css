@@ -12,7 +12,7 @@ main{max-width:1600px;padding:28px 40px 0;min-width:0}
 .header-account{display:flex;align-items:center;gap:14px;min-width:0}
 .header-account .identity-kind{display:inline-flex;white-space:nowrap}
 .header-account .identity{min-width:0}.header-account select{max-width:145px}
-.menu-toggle{display:none}
+.menu-toggle{display:none}.menu-toggle-icon{display:none}
 main>footer{flex-wrap:wrap;align-items:center}main>footer>span:last-child{display:flex;align-items:center;gap:18px}
 .recommend-page .page-heading{margin-bottom:14px;align-items:center}
 .recommend-page .page-heading h1{font-size:27px;line-height:1.35}
@@ -735,8 +735,9 @@ dialog::backdrop{background:#25301f66;backdrop-filter:blur(3px)}
 .danger{color:#96533c}.danger-zone h3,.danger-zone p{color:#86563e}.danger-zone p{font-size:13px}
 .danger-button{color:#89462f;background:#faf0e9;border-color:#e5ccbe}
 .toast{background:var(--green-dark);border-color:var(--green-dark);color:#fff;border-radius:9px;font-size:14px}
-.page-alert{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;z-index:1000;width:min(680px,calc(100vw - 32px));padding:15px 20px;border-radius:12px;background:var(--danger);color:#fff;box-shadow:0 12px 32px #1f191a38;font-size:16px;font-weight:700;line-height:1.5;text-align:center;opacity:0;visibility:hidden;transform:translate(-50%,-12px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+.page-alert{position:fixed;inset:max(16px,env(safe-area-inset-top)) auto auto 50%;z-index:1000;width:min(680px,calc(100vw - 32px));margin:0;padding:15px 20px;border:0;border-radius:12px;background:var(--danger);color:#fff;box-shadow:0 12px 32px #1f191a38;font-size:16px;font-weight:700;line-height:1.5;text-align:center;opacity:0;visibility:hidden;transform:translate(-50%,-12px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
 .page-alert.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#modal .page-alert:not([popover]){position:static;width:auto;margin-bottom:12px;transform:none}
 main>footer,.footer-separator{color:var(--muted);border-color:var(--line);font-size:12px}
 .hero-copy h1{font-family:var(--font);font-size:48px;font-weight:650;letter-spacing:-.04em;line-height:1.25;color:var(--ink)}
 .hero-copy>p{font-family:var(--font);font-size:15px;line-height:1.9;letter-spacing:0;color:var(--muted)}
@@ -1079,7 +1080,7 @@ body[data-surface="workspace"] .recommend-support .member-check{justify-self:sta
 body[data-surface="workspace"] .recommend-support .member-check.is-voted{background:#eaf0e5;color:#51634a}
 body[data-surface="workspace"] .members-page,
 body[data-surface="workspace"] .feedback-layout>.panel{padding:clamp(22px,3vw,38px)}
-body[data-surface="workspace"] .member-table-wrap{overflow:hidden;border:1px solid #ffffffc2;border-radius:18px;background:#fffdf98c}
+body[data-surface="workspace"] .member-table-wrap{overflow:auto;border:1px solid #ffffffc2;border-radius:18px;background:#fffdf98c}
 body[data-surface="workspace"] .feedback-layout{gap:18px}
 body[data-surface="workspace"] main>footer{border-color:#ffffff80;color:#796d69}
 
@@ -1319,4 +1320,51 @@ body[data-surface="landing"] .landing-cta-bottom{will-change:opacity,transform;t
 }
 @media(prefers-reduced-motion:reduce){
   body[data-surface="landing"] .landing-hero-copy h1,body[data-surface="landing"] .landing-hero-copy>p,body[data-surface="landing"] .landing-people>div,body[data-surface="landing"] .landing-cta,body[data-surface="landing"] .landing-assurance,body[data-surface="landing"] .landing-section-city,body[data-surface="landing"] .landing-about-illustration,body[data-surface="landing"] .landing-about-content,body[data-surface="landing"] .guide-heading,body[data-surface="landing"] .guide-steps,body[data-surface="landing"] .landing-guide-illustration,body[data-surface="workspace"] .activity-page-heading>div:first-child,body[data-surface="workspace"] .feedback-heading>div:first-child,body[data-surface="workspace"] .activity-heading-art,body[data-surface="workspace"] .feedback-heading-art,body[data-surface="workspace"] .activity-page-heading>.button,body[data-surface="workspace"] .activity-banner,body[data-surface="workspace"] .steps,body[data-surface="workspace"] .members-page,body[data-surface="workspace"] .feedback-layout{animation:none;filter:none;opacity:1;transform:none;transition:none}
+}
+
+/* Activity controls retain their order across desktop and mobile layouts. */
+body[data-surface="workspace"] .recommend-toolbar{flex-direction:column;align-items:center;gap:16px}
+body[data-surface="workspace"] .recommendation-generate{order:-1;min-height:48px;min-width:180px}
+body[data-surface="workspace"] .activity-member-actions{display:flex;flex-wrap:wrap;gap:12px}
+body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;text-align:center;justify-content:center}
+@media(max-width:780px){
+  body[data-surface="workspace"] .site-brand,
+  body[data-surface="workspace"] .header-account .identity-kind,
+  body[data-surface="workspace"] .menu-toggle{background:#faf9f4;border:1px solid #e5ded7;border-radius:999px;min-height:44px}
+  body[data-surface="workspace"] .site-brand{padding:12px 10px}
+  body[data-surface="workspace"] .member-table-wrap table,
+  body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}
+  body[data-surface="workspace"] .member-table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  body[data-surface="workspace"] .member-table-wrap tr{display:grid;grid-template-columns:minmax(0,1fr);padding:12px;border-bottom:1px solid var(--line)}
+  body[data-surface="workspace"] .member-table-wrap td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:10px 0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+  body[data-surface="workspace"] .member-table-wrap td::before{color:var(--muted);font-weight:600}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(1)::before{content:"成员"}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(2)::before{content:"出发地"}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(3)::before{content:"交通方式"}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(4)::before{content:"个人偏好"}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(5)::before{content:"人均预算区间"}
+  body[data-surface="workspace"] .member-table-wrap td:nth-child(6)::before{content:"状态"}
+  body[data-surface="workspace"] .member-table-wrap td>.inline{flex-wrap:wrap}
+  body[data-surface="workspace"] .activity-member-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body[data-surface="workspace"] .activity-member-actions>.button{padding:10px 6px;font-size:13px}
+  body[data-surface="workspace"] .recommend-page .static-map-canvas{width:100%;min-width:0;height:auto;aspect-ratio:auto;min-height:320px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,auto) auto}
+  body[data-surface="workspace"] .static-map-image{height:320px;grid-row:1}
+  body[data-surface="workspace"] .map-candidate-key{position:static;grid-row:2;max-width:none;margin:0;border-radius:0;background:#faf9f4;box-shadow:none;backdrop-filter:none}
+  body[data-surface="workspace"] .map-candidate-key button{min-height:44px;color:var(--ink);white-space:normal}
+  body[data-surface="workspace"] .map-candidate-key button[aria-pressed="true"]{background:#f7ddd2}
+  body[data-surface="workspace"] .static-map-state{min-width:0;padding:24px 18px;overflow-wrap:anywhere}
+  body[data-surface="workspace"] .recommend-candidate-rail{grid-template-columns:minmax(0,1fr);gap:6px;padding-top:12px}
+  body[data-surface="workspace"] .candidate-rail-item{min-height:56px;padding:8px 12px;margin:0}
+  body[data-surface="workspace"] .recommend-heading-art{height:140px;min-height:0;max-width:180px;margin:0 auto}
+  body[data-surface="workspace"] .recommend-heading-art img{width:100%;height:100%;object-fit:contain}
+}
+@media(max-width:360px){
+  body[data-surface="workspace"] .menu-toggle-icon{display:inline-grid;place-items:center}
+}
+@supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
+  @media(max-width:780px){
+    body[data-surface="workspace"] .site-brand,
+    body[data-surface="workspace"] .header-account .identity-kind,
+    body[data-surface="workspace"] .menu-toggle{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  }
 }
