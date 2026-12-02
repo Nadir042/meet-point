@@ -621,13 +621,15 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         return { activity: project(a, memberId) };
       });
     },
-    async recommendLive(id, token, provider, input = { action: 'recommend' }) {
+    async recommendLive(id, token, provider, input = { action: 'recommend' }, automatic = false) {
       const {activity,memberId}=authenticate(id,token);
-      if(memberId!==activity.hostId) fail(403,'只有发起者可以推荐');
+      if(!automatic && memberId!==activity.hostId) fail(403,'只有发起者可以推荐');
+      if(automatic && activity.round) return {activity:project(activity,memberId)};
+      const actorId=automatic ? activity.hostId : memberId;
       if(activity.paused||['completed','cancelled'].includes(activity.status)) fail(409,'当前活动不能推荐');
       const participants = { ...activity, members: effectiveMembers(activity) };
       if (!M.ready(participants)) fail(400, '需要至少两位有效成员，且均已填写需求');
-      M.act(participants, memberId, input.action, input.data || {});
+      M.act(participants, actorId, input.action, input.data || {});
       // Presence renewals do not change the inputs or workflow of a recommendation.
       const revision = value => JSON.stringify(value, (key, item) => key === 'lastActiveAt' ? undefined : item);
       const version = revision(participants);
@@ -637,7 +639,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       return withWrite(()=>{
         const current=authenticate(id,token);
         if(revision({ ...current.activity, members: effectiveMembers(current.activity) })!==version) fail(409,'活动已更新，请重新推荐');
-        const a=M.act(current.activity,memberId,input.action,{...input.data,recommendation:result});
+        const a=M.act(current.activity,actorId,input.action,{...input.data,recommendation:result});
         update.run(JSON.stringify(a),id);
         return {activity:project(a,memberId)};
       });

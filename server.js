@@ -5,6 +5,8 @@ const path = require('node:path');
 const { openStore } = require('./shared-store');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const allowed = new Set(['index.html', 'styles.css', 'journal.css', 'layout.css', 'core.js', 'app.js', 'journal.js', 'media.js', 'assets/autumn.svg', 'assets/cafe.svg', 'assets/lake.svg', 'assets/landing-people.png', 'assets/landing-routes.png', 'assets/landing-routes-complete.png', 'assets/landing-vote.png', 'assets/landing-vote-orange.png', 'assets/landing-vote-black.png', 'assets/landing-city-paris.png', 'assets/landing-city-sydney.png', 'assets/workspace-graduate.png', 'assets/workspace-idea.png', 'assets/workspace-ticket.png', 'assets/calendar-companion.png', 'assets/members-meeting.png', 'assets/recommend-companion.png', 'assets/feedback-idea.png']);
+allowed.add('select-ui.js');
+allowed.add('buttons.css');
 const sendJson = (res, status, body) => {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(JSON.stringify(body));
@@ -24,6 +26,7 @@ async function bodyJson(req, limit = 16_384) {
 function createServer(store = openStore(), mapProvider = require('./amap').createAmap()) {
   mapProvider = require('./map-mock').withMapFaults(mapProvider);
   const staticMapCache = new Map();
+  const automaticRecommendations = new Map();
   const server = http.createServer(async (req, res) => {
   let name;
   try { name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1) || 'index.html'; }
@@ -124,7 +127,22 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
       if (match && !match[2] && req.method === 'GET') return sendJson(res, 200, { success: true, data: store.get(match[1], token) });
       if (match && match[3] === 'vote-history' && req.method === 'GET')
         return sendJson(res, 200, { success: true, data: store.history(match[1], token) });
-      if (match && match[3] === 'requirements' && req.method === 'PUT') return sendSuccess(res, 200, store.requirements(match[1], token, await bodyJson(req)), '出行需求已保存');
+      if (match && match[3] === 'requirements' && req.method === 'PUT') {
+        const input = await bodyJson(req);
+        let data = store.requirements(match[1], token, input);
+        if (input.autoRecommend === true && data.activity.requirementsReady && !data.activity.round && !data.activity.paused && !['completed', 'cancelled'].includes(data.activity.status)) {
+          const id = match[1];
+          let job = automaticRecommendations.get(id);
+          if (!job) {
+            job = store.recommendLive(id, token, mapProvider, { action: 'recommend' }, true);
+            automaticRecommendations.set(id, job);
+          }
+          try { await job; data = store.get(id, token); }
+          catch (error) { data = { ...store.get(id, token), autoRecommendationError: error.message }; }
+          finally { if (automaticRecommendations.get(id) === job) automaticRecommendations.delete(id); }
+        }
+        return sendSuccess(res, 200, data, '出行需求已保存');
+      }
       if (match && match[3] === 'actions' && req.method === 'POST') {
         const input = await bodyJson(req);
         const generate = input.action === 'recommend' || (input.action === 'review-request' && input.data?.decision === 'approved');

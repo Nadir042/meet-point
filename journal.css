@@ -35,26 +35,11 @@ body{background:var(--cream);font-size:15px}body:before{content:"";position:fixe
   .day-paper-illustration{display:flex;min-height:320px;padding:18px}
   .day-paper-illustration img{width:min(100%,300px);max-height:270px}
 }
-@media(max-width:760px){
-  .journal-hero{align-items:start}
-  .journal-hero-day{max-height:310px;padding:14px 4px 12px 18px}
-  .journal-hero-day .day-entry{display:block}
-  .journal-hero-day .day-entry>.mini-polaroid{display:none}
-  .journal-hero-day .day-heading h2{font-size:26px}
-  .journal-hero-day .small-postmark{position:static;display:inline-block;margin-top:8px}
-}
-@media(max-width:480px){
-  .journal-hero-day{max-height:none;margin-top:24px;padding:22px 0 4px;border-top:1px solid #d8c8be;border-left:0}
-  .journal-hero-day .day-entry>.mini-polaroid{display:block;margin:14px 0 18px}
-  .day-paper-illustration{min-height:280px;border-top:1px solid #d8c8be!important;border-left:0!important}
-  .day-paper-illustration img{width:min(86%,230px);max-height:230px}
-}
-
 body[data-surface="workspace"] .journal-hero .hero-copy h1{max-width:8.2em;font-size:clamp(42px,4.6vw,64px);line-height:1.12;letter-spacing:-.04em}
 body[data-surface="workspace"] .journal-title-line{display:block;white-space:nowrap;color:inherit!important}
 body[data-surface="workspace"] .journal-title-line i{color:#f26843;font-style:normal}
 @media(max-width:780px){body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:42px}}
-@media(max-width:480px){body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:38px;line-height:1.16}.journal-hero-day{padding:28px 20px 20px 46px;transform:none}}
+@media(max-width:480px){body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:38px;line-height:1.16}}
 
 /* A light hanging note, closer to a keepsake page than a form. */
 .journal-hero-day{max-height:none;overflow:visible;padding:42px 38px 34px;border:1px solid #4b403d;border-radius:3px 3px 18px 3px;background:repeating-linear-gradient(0deg,transparent 0 34px,#d6c5bc42 34px 35px),#fff3e7;box-shadow:10px 16px 0 #6e584c,0 24px 48px #6e49311f;transform:rotate(-.7deg)}
@@ -64,8 +49,53 @@ body[data-surface="workspace"] .journal-title-line i{color:#f26843;font-style:no
 .journal-hero-day .day-heading h2{font-size:38px;font-weight:600;letter-spacing:.02em}
 .journal-hero-day .day-entry h3{font-size:24px;font-weight:500;line-height:1.5}
 .journal-hero-day .day-entry>p{font-size:16px}
-@media(max-width:760px){.journal-hero-day{padding:36px 24px 28px;box-shadow:7px 11px 0 #6e584c,0 18px 34px #6e49311c}.journal-hero-day .day-heading h2{font-size:31px}}
-@media(max-width:480px){.journal-hero-day{padding:35px 22px 28px;margin:35px 8px 8px}.journal-hero-day::before{right:-10px;left:-10px}}
+@media(max-width:760px){
+  .journal-hero{align-items:start}
+  .journal-hero-day{max-height:310px;overflow:auto;padding:28px 24px 24px;box-shadow:7px 11px 0 #6e584c,0 18px 34px #6e49311c}
+  .journal-hero-day .day-entry{display:block}
+  .journal-hero-day .day-entry>.mini-polaroid{display:none}
+  .journal-hero-day .day-heading h2{font-size:31px}
+  .journal-hero-day .small-postmark{position:static;display:inline-block;margin-top:8px}
+}
+@media(max-width:480px){
+  body[data-surface="workspace"] .journal-hero{gap:0;margin-bottom:16px;padding:18px 2px 8px}
+  body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:36px;line-height:1.12}
+  .hero-copy>p{margin-top:12px;line-height:1.8}
+  .hero-actions{flex-wrap:nowrap;gap:12px;margin-top:14px}
+  .hero-actions>.button{min-height:44px;padding:10px 14px;white-space:nowrap}
+  .journal-hero-day{max-height:240px;overflow:hidden;margin:24px 4px 4px;padding:22px 18px 16px;transform:none;box-shadow:6px 9px 0 #6e584c,0 16px 28px #6e493118}
+  .journal-hero-day::before{right:-10px;left:-10px}
+  .journal-hero-day .day-heading{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding-bottom:9px}
+  .journal-hero-day .day-kicker{display:none}
+  .journal-hero-day .day-heading h2{font-size:24px;line-height:1.25}
+  .journal-hero-day .small-postmark{margin:0 0 0 auto;padding:3px 6px;transform:none;white-space:nowrap}
+  .journal-hero-day .day-entry{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+  .journal-hero-day .day-entry:nth-of-type(n+2){display:none}
+  .journal-hero-day .day-entry>.inline,.journal-hero-day .day-entry>h3,.journal-hero-day .day-entry>.day-members,.journal-hero-day .day-entry>.button{grid-column:1}
+  .journal-hero-day .day-entry>.mini-polaroid,.journal-hero-day .day-entry>p{display:none!important}
+  .journal-hero-day .day-entry>h3{display:-webkit-box;overflow:hidden;margin:1px 0 3px;font-size:19px;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .journal-hero-day .day-members{min-width:0;overflow:hidden;white-space:nowrap}
+  .journal-hero-day .day-members .avatar:nth-child(n+5){display:none}
+  .journal-hero-day .day-entry>.button{min-height:44px;margin-top:3px;padding:9px 12px;white-space:nowrap}
+  .journal-hero-day .blank-day{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 0 4px;text-align:left}
+  .journal-hero-day .blank-day .handwritten{font-size:20px;line-height:1.45}
+  .journal-hero-day .blank-day p{display:none}
+  .journal-hero-day .blank-day .button{min-height:44px;white-space:nowrap}
+  .journal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px 0;margin-bottom:22px;text-align:center}
+  .journal-summary>span{display:flex;min-width:0;flex-direction:column;align-items:center;line-height:1.35}
+  .journal-summary b{margin:0;font-size:20px}
+  .journal-summary>i,.journal-summary .summary-note{display:none}
+  .calendar-layout{gap:0}
+  .day-paper-illustration{display:none}
+}
+@media(max-width:360px){
+  body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:34px}
+  .hero-actions .handwritten{display:none}
+  .menu-toggle{width:44px;min-width:44px;height:44px;padding:0}
+  .menu-toggle-icon{display:inline-grid;place-items:center}
+  .menu-toggle-icon .icon{width:21px;height:21px}
+  .menu-toggle-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 
 /* Pending photo previews */
 .pending-photo-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#806d50;font-size:12px}
