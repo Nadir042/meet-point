@@ -1039,7 +1039,14 @@
   const actions = {
     'show-generated-recommendation': () => { closeModal(); view = 'recommend'; selectedPoi = null; render(); window.scrollTo(0, 0); },
     browse: async () => { await selectProfile('examples'); appSurface = 'workspace'; view = 'overview'; render(); },
-    view: value => { view = value; selectedPoi = null; menuOpen = false; render(); },
+    view: value => {
+      if (value === 'recommend' && isHost() && !active().candidates.length) {
+        const progress = M.recommendationProgress(active());
+        const reason = progress.total < 2 ? '至少需要两位成员加入活动。' : !ready(active()) ? `目前 ${progress.readyCount}/${progress.total} 位成员已完成需求，请等待所有人填写完成。` : '需求已齐备，推荐可能正在生成或上次生成失败。请稍后查看，也可以进入推荐页面检查状态并重试。';
+        return openModal('集合点推荐尚未生成', `<p class="modal-intro">${esc(reason)}</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button><button class="button primary" data-action="show-generated-recommendation">进入推荐页面</button></div>`);
+      }
+      view = value; selectedPoi = null; menuOpen = false; render();
+    },
     'landing-home': () => { appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     'landing-section': value => {
       menuOpen = false;

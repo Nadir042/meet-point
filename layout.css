@@ -106,6 +106,7 @@ main>footer{flex-wrap:wrap;align-items:center}main>footer>span:last-child{displa
   .recommend-page .step small{display:none}
 }
 @media(max-width:700px){
+  body[data-surface="landing"].landing-scrolled .landing-header .landing-brand{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   main{padding:22px 18px 0}.site-header{height:64px;padding:0 16px;gap:10px}.site-brand{font-size:20px;gap:7px}.site-brand .brand-mark{width:28px;height:32px}
   .header-account .identity-kind{display:none}.header-account .identity{gap:5px}.header-account select{font-size:11px;max-width:112px}
   .recommend-page .page-heading h1{font-size:22px}.recommend-page .page-heading p{font-size:11px;max-width:260px}
@@ -1329,6 +1330,8 @@ body[data-surface="landing"] .landing-cta-bottom{will-change:opacity,transform;t
 /* Activity controls retain their order across desktop and mobile layouts. */
 body[data-surface="workspace"] .recommend-toolbar{flex-direction:column;align-items:center;gap:16px}
 body[data-surface="workspace"] .recommendation-generate{order:-1;min-height:48px;min-width:180px}
+body[data-surface="workspace"] .recommendation-generate:not(:disabled){color:#fff}
+body[data-surface="workspace"] .recommendation-generate:disabled{color:#4f4847}
 body[data-surface="workspace"] .activity-member-actions{display:flex;flex-wrap:wrap;gap:12px}
 body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;text-align:center;justify-content:center}
 body[data-surface="workspace"] .site-brand,
