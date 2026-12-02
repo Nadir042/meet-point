@@ -64,22 +64,30 @@ window.createMeetPointJournal = function (ctx) {
       const images = [...holder.querySelectorAll('.journal-slide')];
       const index = (Number(holder.dataset.index || 0) + step + images.length) % images.length;
       holder.dataset.index = index;
+      holder.dataset.lastChange = Date.now();
       images.forEach((image, i) => { image.hidden = i !== index; image.classList.remove('slide-initially-hidden'); });
       holder.querySelector('.journal-slide-count').textContent = `${index + 1} / ${images.length}`;
     };
     slideshows.forEach(holder => {
       holder.querySelector('[data-slide-prev]').onclick = () => advance(holder, -1);
       holder.querySelector('[data-slide-next]').onclick = () => advance(holder, 1);
-      holder.querySelector('[data-slide-pause]').onclick = event => {
-        const paused = holder.dataset.paused !== 'true';
-        holder.dataset.paused = String(paused);
-        event.currentTarget.textContent = paused ? '播放' : '暂停';
-        event.currentTarget.setAttribute('aria-label', paused ? '播放照片轮播' : '暂停照片轮播');
+      let start = null;
+      holder.onpointerdown = event => {
+        if (event.pointerType !== 'touch' || event.target.closest('button')) return;
+        start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        holder.setPointerCapture(event.pointerId);
       };
+      holder.onpointerup = event => {
+        if (!start || event.pointerId !== start.id) return;
+        const dx = event.clientX - start.x, dy = event.clientY - start.y;
+        start = null;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(holder, dx < 0 ? 1 : -1);
+      };
+      holder.onpointercancel = () => { start = null; };
     });
     if (slideshows.length) slideshowTimer = setInterval(() => {
       if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      for (const holder of slideshows) if (holder.isConnected && holder.dataset.paused !== 'true' && !holder.matches(':hover, :focus-within')) advance(holder, 1);
+      for (const holder of slideshows) if (holder.isConnected && !holder.matches(':focus-within') && !(matchMedia('(hover: hover)').matches && holder.matches(':hover')) && Date.now() - Number(holder.dataset.lastChange || 0) >= 4000) advance(holder, 1);
     }, 4000);
     for (const img of document.querySelectorAll('img[data-remote-photo]')) {
       try {
@@ -96,7 +104,7 @@ window.createMeetPointJournal = function (ctx) {
   }
   function preview(a) {
     if (a.journal.photos.length < 2) return cover(a);
-    return `<div class="journal-slideshow" data-journal-slideshow data-index="0"><div class="journal-slide-stage">${a.journal.photos.map((photo, i) => cover(a, `journal-slide${i ? ' slide-initially-hidden' : ''}`, photo)).join('')}</div><div class="journal-slide-controls"><button type="button" data-slide-prev aria-label="上一张照片">${icon('arrow')}</button><span class="journal-slide-count">1 / ${a.journal.photos.length}</span><button type="button" data-slide-pause aria-label="暂停照片轮播">暂停</button><button type="button" data-slide-next aria-label="下一张照片">${icon('arrow')}</button></div></div>`;
+    return `<div class="journal-slideshow" data-journal-slideshow data-index="0" aria-label="聚会照片轮播"><div class="journal-slide-stage">${a.journal.photos.map((photo, i) => cover(a, `journal-slide${i ? ' slide-initially-hidden' : ''}`, photo)).join('')}</div><button type="button" class="journal-slide-arrow" data-slide-prev aria-label="上一张照片">${icon('arrow')}</button><span class="journal-slide-count">1 / ${a.journal.photos.length}</span><button type="button" class="journal-slide-arrow" data-slide-next aria-label="下一张照片">${icon('arrow')}</button></div>`;
   }
   function page() {
     const [year, mon] = month.split('-').map(Number);

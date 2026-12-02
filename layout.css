@@ -1348,12 +1348,14 @@ body[data-surface="workspace"] .journal-hero-day .day-entry>h3{overflow-wrap:any
 .journal-slide-stage{position:relative;width:100%;height:140px;overflow:hidden;border-radius:4px}
 .journal-slide-stage>.journal-slide{display:block;width:100%;height:100%;object-fit:cover}
 .journal-slide-stage>.journal-slide[hidden],.journal-slide-stage>.slide-initially-hidden{display:none}
-.journal-slide-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px;margin-top:4px}
-.journal-slide-controls [data-slide-next]{grid-column:3;grid-row:1}
-.journal-slide-controls [data-slide-pause]{grid-column:1 / -1;grid-row:2}
-.journal-slide-controls>button{display:grid;place-items:center;min-height:44px;padding:4px 0;border:1px solid #e5d8cd;border-radius:8px;background:#fffdf9;color:#753d2b;font-size:12px}
-.journal-slide-controls [data-slide-prev] .icon{transform:rotate(180deg)}
-.journal-slide-count{text-align:center;font-size:11px;color:#6f625e}
+.journal-slideshow{position:relative;touch-action:pan-y}
+.journal-slide-arrow{position:absolute;top:50%;display:grid;place-items:center;width:32px;height:32px;padding:6px;transform:translateY(-50%);border:1px solid #ffffffb8;border-radius:50%;background:#fffdf9e8;color:#753d2b;box-shadow:0 2px 8px #1f191a26}
+.journal-slide-arrow[data-slide-prev]{left:6px}
+.journal-slide-arrow[data-slide-next]{right:6px}
+.journal-slide-arrow[data-slide-prev] .icon{transform:rotate(180deg)}
+.journal-slide-arrow:focus-visible{outline:2px solid #753d2b;outline-offset:2px}
+.journal-slide-count{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#fffdf9e8;text-align:center;font-size:11px;color:#57453d;pointer-events:none}
+@media(max-width:780px),(pointer:coarse){.journal-slide-arrow{display:none}}
 @media(max-width:780px){
   body[data-surface="workspace"] .journal-hero-day .day-entry{grid-template-columns:minmax(0,1fr)}
   body[data-surface="workspace"] .journal-hero-day .day-entry>.mini-polaroid{grid-column:1;grid-row:auto;order:-1;max-width:100%}
