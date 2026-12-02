@@ -87,7 +87,8 @@ test('authenticated static map endpoint selects the requested Top3 and reuses it
   const candidates=[
     {id:'p1',name:'甲',lng:121.47,lat:31.22},
     {id:'p2',name:'乙',lng:121.45,lat:31.23},
-    {id:'p3',name:'丙',lng:121.49,lat:31.21}
+    {id:'p3',name:'丙',lng:121.49,lat:31.21},
+    {id:'p4',name:'最终集合点',lng:121.50,lat:31.20}
   ];
   const activity={id,groups:{fairness:['p1','p2','p3'],preference:['p2','p1','p3'],convenience:['p3','p2','p1']},candidates,winningCandidateId:null};
   const store={
@@ -112,6 +113,17 @@ test('authenticated static map endpoint selects the requested Top3 and reuses it
     assert.deepEqual(received.map(point=>point.label),['1','2','3']);
     assert.equal(calls,1);
     assert.equal(second.status,200);
+    // A winner outside a group's Top3 must neither add a fourth marker nor replace third place.
+    activity.status='completed';
+    activity.winningCandidateId='p4';
+    for(const group of ['preference','fairness','convenience']){
+      const response=await fetch(`${base}/api/activities/${id}/static-map?group=${group}`,{headers});
+      assert.equal(response.status,200);
+      assert.deepEqual(received.map(point=>point.id),activity.groups[group]);
+      assert.deepEqual(received.map(point=>point.label),['1','2','3']);
+    }
+    assert.equal(activity.winningCandidateId,'p4','display filtering must preserve the result');
+
     assert.equal((await fetch(`${base}/api/activities/${id}/static-map?group=unknown`,{headers})).status,400);
     assert.equal((await fetch(`${base}/api/activities/${id}/static-map?group=fairness`)).status,401);
   } finally { await new Promise(resolve=>server.close(resolve)); }
