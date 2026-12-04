@@ -1436,8 +1436,8 @@ body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;
 body[data-surface="workspace"] .header-account .identity-kind,
 body[data-surface="workspace"] .menu-toggle.button.light{background:#faf9f4;border:1px solid #e5ded7;border-radius:999px;min-height:44px}
 body[data-surface="workspace"] .site-brand{padding:12px 10px;min-height:44px;background:transparent;border:0;border-radius:0;box-shadow:none}
-body[data-surface="workspace"] .header-account .identity-kind{background:#e2e9da;border-color:#cbd6c1;color:#405537}
-body[data-surface="workspace"] .header-account .avatar{background:#cbd9bf;color:#405537}
+body[data-surface="workspace"] .header-account .identity-kind{background:#fff0e3;border-color:#efd1ba;color:#874225}
+body[data-surface="workspace"] .header-account .avatar{background:#f9d8bd;color:#874225}
 @media(max-width:780px){
   body[data-surface="workspace"] .member-table-wrap table,
   body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}
