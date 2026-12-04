@@ -954,7 +954,7 @@ body[data-surface="workspace"] .app-shell{
   backdrop-filter:blur(26px) saturate(1.08)
 }
 body[data-surface="workspace"] .site-header{
-  top:16px;height:82px;padding:0 clamp(22px,3.2vw,52px);border:0;background:transparent;box-shadow:none;backdrop-filter:none
+  top:16px;height:82px;padding:0 clamp(22px,3.2vw,52px);border:0;border-bottom:1px solid #e5ded7;background:#faf9f4;box-shadow:0 4px 16px #1f191a0a
 }
 body[data-surface="workspace"] .site-brand{display:grid;grid-template-columns:auto;gap:1px;color:var(--meet-ink);line-height:1}
 body[data-surface="workspace"] .workspace-brand-word{display:flex;align-items:center;gap:3px;font-family:var(--font);font-size:24px;font-weight:800;letter-spacing:-.055em}
@@ -1471,6 +1471,7 @@ body[data-surface="workspace"] .site-brand{padding:12px 10px}
   body[data-surface="workspace"] .menu-toggle-icon{display:inline-grid;place-items:center}
 }
 @supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
+  body[data-surface="workspace"] .site-header{background:rgba(250,249,244,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
   body[data-surface="workspace"] .site-brand,
   body[data-surface="workspace"] .header-account .identity-kind,
   body[data-surface="workspace"] .menu-toggle.button.light{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
