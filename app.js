@@ -948,7 +948,14 @@
     try { if (localStorage.getItem(key)) return; } catch { /* Use session memory when storage is unavailable. */ }
     recommendationNotices.add(key);
     try { localStorage.setItem(key, 'seen'); } catch { /* The in-memory marker still prevents repeats. */ }
-    openModal('集合点推荐已生成', '<p class="modal-intro">大家的出行需求已齐备，集合点推荐已生成，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>');
+    openModal('集合点推荐已生成', `<div class="recommendation-celebration">
+      <svg class="cheers-art" viewBox="0 0 180 104" fill="none" aria-hidden="true">
+        <g class="cheers-cup cheers-cup-left"><path class="cheers-fill" d="M44 36h32v38a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8Z"/><path d="M44 46H34a10 10 0 0 0 0 20h10M44 36h32v38a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8ZM52 46h16"/></g>
+        <g class="cheers-cup cheers-cup-right"><path class="cheers-fill" d="M104 36h32v38a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8Z"/><path d="M136 46h10a10 10 0 0 1 0 20h-10M104 36h32v38a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8ZM112 46h16"/></g>
+        <g class="cheers-spark"><path d="M90 12v8M78 18l5 6M102 18l-5 6"/><circle cx="90" cy="30" r="2"/></g>
+      </svg>
+      <p class="cheers-caption">集合点已准备好，碰个杯吧</p>
+    </div><p class="modal-intro">大家的出行需求已齐备，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>`, false, 'recommendation-ready-dialog');
   }
   setInterval(notifyRecommendationReady, 1000);
   function openModal(title, body, wide = false, variant = '') {

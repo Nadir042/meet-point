@@ -1438,6 +1438,18 @@ body[data-surface="workspace"] .menu-toggle.button.light{background:#faf9f4;bord
 body[data-surface="workspace"] .site-brand{padding:12px 10px;min-height:44px;background:transparent;border:0;border-radius:0;box-shadow:none}
 body[data-surface="workspace"] .header-account .identity-kind{background:#fff0e3;border-color:#efd1ba;color:#874225}
 body[data-surface="workspace"] .header-account .avatar{background:#f9d8bd;color:#874225}
+.recommendation-celebration{text-align:center;margin:0 0 20px;color:#874225}
+.cheers-art{display:block;width:180px;max-width:100%;height:104px;margin:0 auto 8px;stroke:#b94728;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cheers-fill{fill:#f9d8bd;stroke:none}
+.cheers-cup{transform-box:fill-box;transform-origin:center bottom}
+.cheers-cup-left{animation:cheers-left 1.5s cubic-bezier(.16,1,.3,1) both}
+.cheers-cup-right{animation:cheers-right 1.5s cubic-bezier(.16,1,.3,1) both}
+.cheers-spark{transform-box:fill-box;transform-origin:center;animation:cheers-spark 1.5s ease-out both}
+.cheers-caption{margin:0;font-size:18px;font-weight:650;line-height:1.5}
+@keyframes cheers-left{0%,15%{transform:translateX(-8px) rotate(-8deg)}40%,55%{transform:translate(10px,-3px) rotate(14deg)}100%{transform:none}}
+@keyframes cheers-right{0%,15%{transform:translateX(8px) rotate(8deg)}40%,55%{transform:translate(-10px,-3px) rotate(-14deg)}100%{transform:none}}
+@keyframes cheers-spark{0%,32%,100%{opacity:0;transform:scale(.6)}42%,62%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.cheers-cup-left,.cheers-cup-right,.cheers-spark{animation:none}.cheers-spark{opacity:0}}
 @media(max-width:780px){
   body[data-surface="workspace"] .member-table-wrap table,
   body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}
