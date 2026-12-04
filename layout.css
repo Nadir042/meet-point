@@ -1433,10 +1433,11 @@ body[data-surface="workspace"] .recommendation-generate:not(:disabled){color:#ff
 body[data-surface="workspace"] .recommendation-generate:disabled{color:#4f4847}
 body[data-surface="workspace"] .activity-member-actions{display:flex;flex-wrap:wrap;gap:12px}
 body[data-surface="workspace"] .activity-member-actions>.button{min-height:44px;text-align:center;justify-content:center}
-body[data-surface="workspace"] .site-brand,
 body[data-surface="workspace"] .header-account .identity-kind,
 body[data-surface="workspace"] .menu-toggle.button.light{background:#faf9f4;border:1px solid #e5ded7;border-radius:999px;min-height:44px}
-body[data-surface="workspace"] .site-brand{padding:12px 10px}
+body[data-surface="workspace"] .site-brand{padding:12px 10px;min-height:44px;background:transparent;border:0;border-radius:0;box-shadow:none}
+body[data-surface="workspace"] .header-account .identity-kind{background:#e2e9da;border-color:#cbd6c1;color:#405537}
+body[data-surface="workspace"] .header-account .avatar{background:#cbd9bf;color:#405537}
 @media(max-width:780px){
   body[data-surface="workspace"] .member-table-wrap table,
   body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}
@@ -1471,7 +1472,5 @@ body[data-surface="workspace"] .site-brand{padding:12px 10px}
 }
 @supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
   body[data-surface="workspace"] .site-header{background:rgba(250,249,244,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
-  body[data-surface="workspace"] .site-brand,
-  body[data-surface="workspace"] .header-account .identity-kind,
   body[data-surface="workspace"] .menu-toggle.button.light{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 }
