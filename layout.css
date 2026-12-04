@@ -948,13 +948,13 @@ body[data-surface="workspace"]::after{
 body[data-surface="workspace"]::before{width:48vw;height:48vw;right:-22vw;top:18vh;border:1px solid #f2684333;box-shadow:0 0 0 80px #fff3ed14,0 0 0 160px #f268430b}
 body[data-surface="workspace"]::after{width:34vw;height:34vw;left:-17vw;bottom:-12vw;border:1px dashed #b56b5430}
 body[data-surface="workspace"] .app-shell{
-  width:min(calc(100% - 32px),1720px);min-height:calc(100vh - 32px);margin:16px auto;
-  overflow:clip;border:1px solid var(--meet-line);border-radius:34px;
-  background:linear-gradient(145deg,#fffefaac,#fff9f39c);box-shadow:var(--meet-shadow);
+  width:100%;min-height:100vh;margin:0;
+  overflow:clip;border:0;border-radius:0;
+  background:linear-gradient(145deg,#fffefaac,#fff9f39c);box-shadow:none;
   backdrop-filter:blur(26px) saturate(1.08)
 }
 body[data-surface="workspace"] .site-header{
-  top:16px;height:82px;padding:0 clamp(22px,3.2vw,52px);border:0;border-bottom:1px solid #e5ded7;background:#faf9f4;box-shadow:0 4px 16px #1f191a0a
+  top:0;height:82px;padding:0 clamp(22px,3.2vw,52px);border:0;border-bottom:1px solid #e5ded7;background:#faf9f4;box-shadow:0 4px 16px #1f191a0a
 }
 body[data-surface="workspace"] .site-brand{display:grid;grid-template-columns:auto;gap:1px;color:var(--meet-ink);line-height:1}
 body[data-surface="workspace"] .workspace-brand-word{display:flex;align-items:center;gap:3px;font-family:var(--font);font-size:24px;font-weight:800;letter-spacing:-.055em}
@@ -1166,8 +1166,7 @@ body[data-surface="landing"] .landing-footer{background:linear-gradient(115deg,#
   body[data-surface="workspace"] .site-brand{justify-self:start;min-width:0}
   body[data-surface="workspace"] .header-account{width:44px;min-width:44px;margin-left:0}
   body[data-surface="workspace"] .workspace-nav-cluster{margin-left:0}
-  body[data-surface="workspace"] .app-shell{width:calc(100% - 16px);min-height:calc(100vh - 16px);margin:8px auto;border-radius:25px}
-  body[data-surface="workspace"] .site-header{top:8px;padding:0 16px}
+  body[data-surface="workspace"] .site-header{padding:0 16px}
   body[data-surface="workspace"] .site-brand>small{display:none}
   body[data-surface="workspace"] .header-account{display:flex}
   body[data-surface="workspace"] .header-account .identity-kind{width:44px;max-width:44px;height:44px;padding:5px;justify-content:center}
