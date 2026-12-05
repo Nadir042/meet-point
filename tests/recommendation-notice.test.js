@@ -53,6 +53,8 @@ test('full-page splash cleans up and does not interrupt a new dialog or activity
   context.notify();
   assert.equal(opened.length, 0);
   assert.equal((layers[0].innerHTML.match(/class="cheers-droplet"/g) || []).length, 8);
+  assert.match(layers[0].innerHTML, /class="cheers-sheet" fill-rule="evenodd"/);
+  assert.match(layers[0].innerHTML, /attributeName="d"/);
   dialog.open = true;
   timers.shift()();
   assert.equal(layers[0].removed, true);
