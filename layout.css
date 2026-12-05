@@ -1443,20 +1443,20 @@ body[data-surface="workspace"] .header-account .avatar{background:#f9d8bd;color:
 .cheers-art{display:block;width:min(90vw,620px);height:auto;overflow:visible;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #fff9f4)}
 .cheers-outline{stroke:#6e3929;stroke-width:2.4}
 .cheers-stem{fill:#6e3929}
-.cheers-drink,.cheers-sheet,.cheers-droplet{fill:#f26843}
+.cheers-drink,.cheers-jet,.cheers-droplet{fill:#f26843}
 .cheers-liquid-line{stroke:#ffdcc6;stroke-width:1.5}
 .cheers-bubbles{fill:#fff2df}
 .cheers-cup{transform-box:fill-box;transform-origin:center bottom}
 .cheers-cup-left{animation:cheers-left 1.8s cubic-bezier(.16,1,.3,1) both}
 .cheers-cup-right{animation:cheers-right 1.8s cubic-bezier(.16,1,.3,1) both}
-.cheers-sheet{animation:cheers-sheet-fade 1.25s .6s linear both}
+.cheers-jet{animation:cheers-jet-fade .85s var(--delay) linear both}
 .cheers-droplet{animation:cheers-splash 1s var(--delay) cubic-bezier(.2,.55,.45,1) both}
 @keyframes cheers-left{0%,12%{transform:translateX(-12px) rotate(-12deg)}35%,48%{transform:none}100%{transform:translateX(-5px) rotate(-5deg)}}
 @keyframes cheers-right{0%,12%{transform:translateX(12px) rotate(12deg)}35%,48%{transform:none}100%{transform:translateX(5px) rotate(5deg)}}
-@keyframes cheers-sheet-fade{0%{opacity:0}8%,62%{opacity:1}100%{opacity:0}}
+@keyframes cheers-jet-fade{0%{opacity:0}10%,55%{opacity:1}100%{opacity:0}}
 @keyframes cheers-splash{0%{opacity:0;transform:translate(var(--start-x),var(--start-y)) rotate(var(--turn)) scale(.3)}15%{opacity:1}55%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--turn)) scale(.85)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 28px)) rotate(var(--turn)) scale(.5)}}
 @keyframes cheers-fade{0%{opacity:0}10%,76%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.recommendation-celebration{display:none;animation:none}.cheers-cup-left,.cheers-cup-right,.cheers-sheet,.cheers-droplet{animation:none}}
+@media(prefers-reduced-motion:reduce){.recommendation-celebration{display:none;animation:none}.cheers-cup-left,.cheers-cup-right,.cheers-jet,.cheers-droplet{animation:none}}
 @media(max-width:780px){
   body[data-surface="workspace"] .member-table-wrap table,
   body[data-surface="workspace"] .member-table-wrap tbody{display:block;min-width:0;width:100%}

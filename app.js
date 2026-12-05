@@ -948,19 +948,11 @@
     layer.className = 'recommendation-celebration';
     layer.setAttribute('popover', 'manual');
     layer.setAttribute('aria-hidden', 'true');
-    // A connected liquid sheet expands first; its centre thins before drops detach.
-    const splashPath = (radius, inner, ripple) => {
-      const arc = (r, roughness) => {
-        const points = Array.from({ length: 17 }, (_, i) => {
-          const angle = Math.PI * (1 - i / 16), length = r * (1 + roughness * Math.sin(i * 1.9));
-          return [Math.cos(angle) * length, -Math.sin(angle) * length * .82];
-        });
-        const xy = point => point.map(value => value.toFixed(2)).join(' ');
-        return `M${xy(points[0])}${points.slice(0, -1).map((point, i) => `Q${xy(point)} ${xy(point.map((value, j) => (value + points[i + 1][j]) / 2))}`).join('')}Q${xy(points.at(-1))} ${xy(points.at(-1))}L0 0Z`;
-      };
-      return arc(radius, ripple) + arc(inner, 0);
+    const jets = [[-66,-22,-68],[-48,-52,-38],[-18,-68,-12],[18,-68,12],[48,-52,38],[66,-22,68]];
+    const jetPath = (x, y, progress, width) => {
+      const endX = x * progress, endY = y * progress, controlX = endX * .2, controlY = endY * .85;
+      return `M${x * .04 - .4} 0Q${controlX - width} ${controlY} ${endX - width} ${endY}Q${endX} ${endY - width * 2} ${endX + width} ${endY}Q${controlX + width} ${controlY} ${x * .04 + .4} 0Z`;
     };
-    const sheets = [[2,.01,0],[18,.01,.02],[48,5,.05],[72,46,.09],[86,85,.04]].map(values => splashPath(...values));
     layer.innerHTML = `<svg class="cheers-art" viewBox="0 0 240 224" fill="none">
       <defs><g id="cheers-glass">
         <path class="cheers-drink" d="M44 102Q70 111 96 102C96 124 86 143 70 143S44 124 44 102Z"/>
@@ -973,8 +965,11 @@
       <g class="cheers-cup cheers-cup-left"><use href="#cheers-glass" transform="rotate(14 70 176)"/></g>
       <g class="cheers-cup cheers-cup-right"><use href="#cheers-glass" transform="translate(240 0) scale(-1 1) rotate(14 70 176)"/></g>
       <g transform="translate(120 76)">
-        <path class="cheers-sheet" fill-rule="evenodd" d="${sheets[0]}"><animate attributeName="d" begin=".6s" dur="1.25s" values="${sheets.join(';')}" keyTimes="0;.15;.4;.7;1" calcMode="spline" keySplines=".16 .8 .3 1;.2 .65 .4 1;.3 0 .6 1;.3 0 1 1" fill="freeze"/></path>
-        ${[[-80,-12,-78],[-68,-40,-57],[-45,-62,-33],[-16,-78,-12],[18,-75,13],[46,-63,36],[68,-38,58],[82,-12,80]].map(([x,y,angle], i) => `<path class="cheers-droplet" style="--start-x:${x * .7}px;--start-y:${y * .7}px;--x:${x}px;--y:${y}px;--turn:${angle}deg;--delay:${1040 + i % 3 * 40}ms" d="M0 0C-3-5-4-10 0-12C4-10 3-5 0 0Z"/>`).join('')}
+        ${jets.map(([x,y], i) => {
+          const paths = [[.025,.1],[.45,1.6],[1,1.2],[1.08,.02]].map(([progress,width]) => jetPath(x,y,progress,width));
+          return `<path class="cheers-jet" style="--delay:${600 + i % 2 * 25}ms" d="${paths[0]}"><animate attributeName="d" begin="${600 + i % 2 * 25}ms" dur=".85s" values="${paths.join(';')}" keyTimes="0;.3;.65;1" calcMode="spline" keySplines=".16 .8 .3 1;.2 .65 .4 1;.3 0 1 1" fill="freeze"/></path>`;
+        }).join('')}
+        ${jets.map(([x,y,angle], i) => `<path class="cheers-droplet" style="--start-x:${x * .8}px;--start-y:${y * .8}px;--x:${x * 1.25}px;--y:${y * 1.15}px;--turn:${angle}deg;--delay:${1080 + i % 2 * 25}ms" d="M0 0C-3-5-4-10 0-12C4-10 3-5 0 0Z"/>`).join('')}
       </g>
     </svg>`;
     document.body.append(layer);
