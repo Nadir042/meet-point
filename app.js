@@ -940,6 +940,31 @@
     queueMicrotask(notifyRecommendationReady);
   }
   const recommendationNotices = new Set();
+  function showRecommendationCelebration(onComplete) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('showPopover' in HTMLElement.prototype)) return onComplete();
+    document.getElementById('recommendation-celebration')?.remove();
+    const layer = document.createElement('div');
+    layer.id = 'recommendation-celebration';
+    layer.className = 'recommendation-celebration';
+    layer.setAttribute('popover', 'manual');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = `<svg class="cheers-art" viewBox="0 0 240 224" fill="none">
+      <defs><g id="cheers-glass">
+        <path class="cheers-drink" d="M44 102Q70 111 96 102C96 124 86 143 70 143S44 124 44 102Z"/>
+        <path class="cheers-stem" d="M65 140C68 157 67 180 63 190C60 197 50 198 44 201Q70 209 96 201C90 198 80 197 77 190C73 180 72 157 75 140Z"/>
+        <path class="cheers-outline" d="M44 70C41 87 40 112 49 128C54 138 62 143 70 143S86 138 91 128C100 112 99 87 96 70"/>
+        <ellipse class="cheers-outline" cx="70" cy="70" rx="26" ry="7"/>
+        <path class="cheers-liquid-line" d="M44 102Q70 111 96 102"/>
+        <g class="cheers-bubbles"><circle cx="55" cy="116" r="2"/><circle cx="69" cy="123" r="3"/><circle cx="84" cy="114" r="2.5"/><circle cx="80" cy="132" r="1.5"/><circle cx="59" cy="130" r="1.5"/></g>
+      </g></defs>
+      <g class="cheers-cup cheers-cup-left"><use href="#cheers-glass" transform="rotate(14 70 176)"/></g>
+      <g class="cheers-cup cheers-cup-right"><use href="#cheers-glass" transform="translate(240 0) scale(-1 1) rotate(14 70 176)"/></g>
+      <g transform="translate(120 64)">${[[-50,-44,-48],[-30,-60,-25],[-9,-68,-8],[15,-72,12],[36,-58,35],[55,-36,55],[-63,-15,-70],[65,-10,75]].map(([x,y,angle], i) => `<path class="cheers-droplet" style="--x:${x}px;--y:${y}px;--turn:${angle}deg;--delay:${600 + i % 3 * 30}ms" d="M0 0C-5-8-6-16 0-19C6-16 5-8 0 0Z"/>`).join('')}</g>
+    </svg>`;
+    document.body.append(layer);
+    layer.showPopover();
+    setTimeout(() => { layer.remove(); onComplete(); }, 2800);
+  }
   function notifyRecommendationReady() {
     const a = active();
     if (document.hidden || appSurface !== 'workspace' || $('#modal').open || !isShared(a) || !a.round || a.status !== 'voting' || !a.candidates.length) return;
@@ -948,14 +973,11 @@
     try { if (localStorage.getItem(key)) return; } catch { /* Use session memory when storage is unavailable. */ }
     recommendationNotices.add(key);
     try { localStorage.setItem(key, 'seen'); } catch { /* The in-memory marker still prevents repeats. */ }
-    openModal('集合点推荐已生成', `<div class="recommendation-celebration">
-      <svg class="cheers-art" viewBox="0 0 180 104" fill="none" aria-hidden="true">
-        <g class="cheers-cup cheers-cup-left"><path class="cheers-fill" d="M44 36h32v38a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8Z"/><path d="M44 46H34a10 10 0 0 0 0 20h10M44 36h32v38a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8ZM52 46h16"/></g>
-        <g class="cheers-cup cheers-cup-right"><path class="cheers-fill" d="M104 36h32v38a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8Z"/><path d="M136 46h10a10 10 0 0 1 0 20h-10M104 36h32v38a8 8 0 0 1-8 8h-16a8 8 0 0 1-8-8ZM112 46h16"/></g>
-        <g class="cheers-spark"><path d="M90 12v8M78 18l5 6M102 18l-5 6"/><circle cx="90" cy="30" r="2"/></g>
-      </svg>
-      <p class="cheers-caption">集合点已准备好，碰个杯吧</p>
-    </div><p class="modal-intro">大家的出行需求已齐备，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>`, false, 'recommendation-ready-dialog');
+    const { id, round } = a;
+    showRecommendationCelebration(() => {
+      if (appSurface !== 'workspace' || active().id !== id || active().round !== round || $('#modal').open) return;
+      openModal('集合点推荐已生成', '<p class="modal-intro">集合点已准备好，碰个杯吧！大家的出行需求已齐备，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>', false, 'recommendation-ready-dialog');
+    });
   }
   setInterval(notifyRecommendationReady, 1000);
   function openModal(title, body, wide = false, variant = '') {
