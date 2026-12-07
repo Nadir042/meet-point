@@ -1119,8 +1119,14 @@
   }
   function scoreDetails(p) {
     const a=active();
-    return '<div class="detail-score"><span>综合参考分</span><strong>'+p.score.toFixed(1)+'</strong><p>有效维度等权平均；预算无可靠消费数据时不扣分。</p></div>'+
+    const metrics = p.routeSummary;
+    const hasTravelMetrics = Number.isFinite(metrics?.standardDeviationMinutes) && Number.isFinite(metrics?.maxAdjustedMinutes);
+    const travelDetails = hasTravelMetrics ? `<p>耗时标准差 ${formatScore(metrics.standardDeviationMinutes)} 分钟，最长与最短相差 ${esc(metrics.gapMinutes)} 分钟。</p>
+    <p>最长预计用时 ${esc(metrics.maxMinutes)} 分钟，最高折算用时 ${metrics.maxAdjustedMinutes} 分钟（每次换乘计入 9 分钟）。</p>` : '';
+    const scoreNote = hasTravelMetrics ? '综合分取有效维度平均值，榜单优先展示确认符合预算的地点。' : '有效维度等权平均；预算无可靠消费数据时不扣分。';
+    return '<div class="detail-score"><span>综合参考分</span><strong>'+p.score.toFixed(1)+'</strong><p>'+scoreNote+'</p></div>'+
     '<div>'+Object.entries(p.dimensions).map(([key,value])=>'<p>'+esc(({fairness:'公平性',time:'整体耗时',preference:'偏好匹配',convenience:'便利性'})[key]||key)+'：'+formatScore(value)+'</p>').join('')+'</div>'+
+    travelDetails+
     '<p>'+esc((p.reasons||[]).join('；'))+'</p><table><tr><th>成员</th><th>交通方式</th><th>时间</th><th>费用</th></tr>'+p.routes.map(r=>'<tr><td>'+esc(a.members.find(m=>m.id===r.memberId)?.name||'成员')+'</td><td>'+esc(r.mode||'未知')+'</td><td>'+r.minutes+' 分钟</td><td>'+(r.costStatus==='known'?esc(String(r.cost))+' 元':r.costStatus==='not_applicable'?'不适用':'未知')+'</td></tr>').join('')+'</table><p>仅显示本人和公开位置成员的路线；多选交通方式时采用耗时最短的有效路线。地图费用为预计费用，驾车油费和停车费未知。</p>';
   }
   function details(id) {
