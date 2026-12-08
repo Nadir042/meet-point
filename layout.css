@@ -713,9 +713,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a6
 .request-log p,.request-log small{font-size:13px;color:var(--muted)}.request-response{background:var(--surface-soft)}
 .request-approved{background:var(--green-soft);color:var(--green-dark);border-color:#d5dfcc}
 .request-rejected{background:#f5ebe5;color:#86563e;border-color:#e5d4c9}
-.result-banner{background:#edf3e7;border-color:#d3dfc8;border-radius:12px}
-.result-banner h2{color:var(--green-dark)}.result-banner p,.result-banner small{color:var(--muted);font-size:13px}
+.result-banner{background:#fff4cf;border-color:#e9cb7b;border-radius:12px}
+.result-banner h2{color:#654414}.result-banner p,.result-banner small{color:#755d36;font-size:13px}
 .result-icon,.empty-icon{background:var(--green-soft);color:var(--green)}
+.result-banner .result-icon{background:#f5dda0;color:#79501a}
 .notice,.subtle-box{background:#f4f5ee;border-color:var(--line);color:var(--muted);border-radius:8px;font-size:13px}
 .empty-state{background:var(--white);border-color:var(--border-strong);border-radius:12px}
 .empty-state p{color:var(--muted);font-size:14px}

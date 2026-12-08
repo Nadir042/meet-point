@@ -89,8 +89,11 @@
 :root[data-theme="dark"] body[data-surface="workspace"] .poi-shortcuts button{background:var(--surface-soft);border-color:var(--border-strong);color:var(--ink)}
 :root[data-theme="dark"] body[data-surface="workspace"] .poi-shortcuts button[aria-pressed=true]{background:#483128;border-color:#ff9b73;color:#ffd1b4}
 :root[data-theme="dark"] body[data-surface="workspace"] .candidate-rail-item:is(:hover,.active){background:#483128;border-color:#ff9b73}
-:root[data-theme="dark"] :is(.result-banner,.static-map-state-icon){background:#383e2c;border-color:#71835b;color:#d7e9bd}
-:root[data-theme="dark"] .result-banner h2{color:#d7e9bd}
+:root[data-theme="dark"] .static-map-state-icon{background:#383e2c;border-color:#71835b;color:#d7e9bd}
+:root[data-theme="dark"] .result-banner{background:#3c301f;border-color:#8d6d35;color:#ffe3a0}
+:root[data-theme="dark"] .result-banner h2{color:#ffe3a0}
+:root[data-theme="dark"] .result-banner :is(p,small){color:#e2c99c}
+:root[data-theme="dark"] .result-banner .result-icon{background:#63481f;color:#ffdf8d}
 :root[data-theme="dark"] .toast{background:#483128;color:#ffe1c9;border:1px solid #a57b62}
 :root[data-theme="dark"] .steps .step{color:var(--muted)}
 :root[data-theme="dark"] .steps .step:is(.current,.done){color:#ffb18d}
