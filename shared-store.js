@@ -332,6 +332,28 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     WHERE json_extract(payload, '$.status') = 'voting'
       AND json_extract(payload, '$.paused') = 0
       AND json_extract(payload, '$.deadline') <= ?`);
+  const unfinished = db.prepare(`SELECT payload FROM activities
+    WHERE json_extract(payload, '$.status') NOT IN ('completed', 'cancelled')`);
+  function pruneUnrecoverableActivities(now) {
+    for (const row of unfinished.all()) {
+      const activity = JSON.parse(row.payload);
+      // Disabled accounts are not expired accounts: keep their recovery window.
+      if (activity.members.some(member => M.access(activity, member.id, now).allowed)) continue;
+      // Settle only rounds whose deadline preceded the final recovery deadline.
+      const lastExpiry = Math.max(0, ...activity.members.map(member => M.access(activity, member.id, now).expiresAt));
+      const settled = M.tick(activity, Math.min(now, lastExpiry));
+      if (settled.status === 'completed') {
+        update.run(JSON.stringify(settled), activity.id);
+        continue;
+      }
+      // Activity-owned records only; accounts, login sessions and other activities survive.
+      db.prepare('DELETE FROM sessions WHERE activity_id = ?').run(activity.id);
+      db.prepare('DELETE FROM account_memberships WHERE activity_id = ?').run(activity.id);
+      db.prepare('DELETE FROM photos WHERE activity_id = ?').run(activity.id);
+      // Cascades cover guest expiry/memberships, claims, private diaries and create requests.
+      db.prepare('DELETE FROM activities WHERE id = ?').run(activity.id);
+    }
+  }
   return {
     settleExpiredRounds(now = Date.now()) {
       if (!due.get(now)) return;
@@ -360,9 +382,10 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       return { lastActiveAt: activity.members.find(m => m.id === memberId).lastActiveAt };
     },
     pruneExpiredGuests(now = Date.now()) {
-      db.prepare('DELETE FROM guest_identities WHERE expires_at <= ?').run(now);
-      if (!db.prepare('SELECT 1 FROM guest_expiry WHERE expires_at <= ? LIMIT 1').get(now)) return;
       return withWrite(() => {
+        // Inspect the whole activity before guest removal can archive it as cancelled.
+        pruneUnrecoverableActivities(now);
+        db.prepare('DELETE FROM guest_identities WHERE expires_at <= ?').run(now);
         const expired = new Map();
         const lastExpiry = new Map();
         for (const row of guestSessions.all(now)) {
@@ -382,11 +405,6 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
           }
         }
         for (const activity of expired.values()) {
-          if (!activity.members.length && Object.keys(activity.formerMembers).length === 1 && !activity.hadMultipleMembers) {
-            db.prepare('DELETE FROM photos WHERE activity_id = ?').run(activity.id);
-            db.prepare('DELETE FROM activities WHERE id = ?').run(activity.id);
-            continue;
-          }
           if (!activity.members.some(m => m.id === activity.hostId)) {
             const eligible = effectiveMembers(activity, now);
             activity.hostId = eligible.length ? eligible[randomInt(eligible.length)].id : null;

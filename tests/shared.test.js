@@ -397,9 +397,8 @@ test('guest reads and presence checks preserve the activity deadline and shared 
     assert.equal(after.journal.photos[0].memberId, activity.hostId);
     assert.deepEqual(Buffer.from(store.photo(id, partner.token, photoId).data), png);
     store.pruneExpiredGuests(status.lastActiveAt + M.DAY);
-    const archived = JSON.parse(db.prepare('SELECT payload FROM activities WHERE id = ?').get(id).payload);
-    assert.equal(archived.status, 'cancelled');
-    assert.equal(archived.hostId, null);
+    assert.equal(db.prepare('SELECT payload FROM activities WHERE id = ?').get(id), undefined);
+    assert.equal(db.prepare('SELECT 1 FROM photos WHERE activity_id = ?').get(id), undefined);
   } finally {
     db.close();
     store.close();
