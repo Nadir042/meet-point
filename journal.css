@@ -41,6 +41,43 @@ body[data-surface="workspace"] .journal-title-line i{color:#f26843;font-style:no
 @media(max-width:780px){body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:42px}}
 @media(max-width:480px){body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:38px;line-height:1.16}}
 
+/* Reading first: a wide desktop page, an edge-to-edge mobile book. */
+.journal-modal{width:min(1060px,calc(100vw - 48px))!important;max-width:none;max-height:calc(100dvh - 48px);padding:0;background:#fffaf3;color:#2b2524}
+.journal-modal>.modal-header{position:sticky;top:0;z-index:3;align-items:center;padding:16px 24px;background:#fffaf3;border-bottom:1px solid #e5ded7}
+.journal-modal>.modal-header h2{font-size:18px}
+.journal-modal>.modal-body{padding:24px}
+.journal-modal .journal-detail-head{margin-bottom:16px}
+.journal-modal .journal-detail-head h2{font-family:var(--font);font-size:clamp(24px,3vw,36px);line-height:1.35;letter-spacing:0}
+.journal-modal .journal-participants{margin:16px 0;padding:12px 0}
+.journal-modal .journal-identity-row{margin:12px 0 20px;gap:16px;flex-wrap:wrap}
+.journal-tabs{position:sticky;top:76px;z-index:2;display:flex;flex-direction:row;gap:4px;padding:6px 0;background:#fffaf3;border-bottom:1px solid #e5ded7}
+.journal-current-author{font-size:14px;color:#6f625e}
+.journal-tabs [role="tab"]{min-height:44px;flex:1;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:#6f625e;font:inherit;font-weight:600}
+.journal-tabs [aria-selected="true"]{border-bottom-color:#b94728;color:#963b23}
+.journal-modal .journal-section{margin:0;padding:24px 0;border:0}
+.journal-modal .journal-section[hidden],.journal-modal form[hidden]{display:none!important}
+.journal-modal .journal-section h3{font-size:20px}
+.journal-edit{margin:8px 0 20px}
+.journal-modal .journal-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.journal-modal .journal-photo{min-width:0;margin:0;padding:0;background:transparent;border:0;box-shadow:none;transform:none}
+.journal-modal .journal-photo img{aspect-ratio:4/3;object-fit:cover;width:100%;height:auto}
+.journal-modal .journal-photo figcaption{font-family:var(--font);font-size:13px}
+.journal-modal .journal-photo figcaption span{overflow-wrap:anywhere}
+.journal-modal .journal-photo .photo-open{display:block;width:100%;min-height:44px;overflow:hidden;border-radius:8px}
+.journal-modal .journal-identity-row select{min-height:44px}
+.journal-photo-dialog{width:min(1100px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;background:#fffaf3;border:0;border-radius:12px}
+.journal-photo-dialog>.icon-button{display:flex;margin:0 0 12px auto;min-width:44px;min-height:44px}
+.journal-photo-dialog>img{display:block;width:100%;max-height:72dvh;object-fit:contain}
+.journal-photo-dialog>p{padding-top:12px;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .journal-modal{width:100vw!important;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+  .journal-modal>.modal-header{padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+  .journal-modal>.modal-body{padding:16px 16px max(24px,env(safe-area-inset-bottom))}
+  .journal-tabs{top:70px}
+  .journal-modal .journal-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .journal-modal .journal-identity-row{align-items:start;flex-direction:column}
+}
+
 /* A light hanging note, closer to a keepsake page than a form. */
 .journal-hero-day{max-height:none;overflow:visible;padding:42px 38px 34px;border:1px solid #4b403d;border-radius:3px 3px 18px 3px;background:repeating-linear-gradient(0deg,transparent 0 34px,#d6c5bc42 34px 35px),#fff3e7;box-shadow:10px 16px 0 #6e584c,0 24px 48px #6e49311f;transform:rotate(-.7deg)}
 .journal-hero-day::before{content:"";position:absolute;top:-22px;right:-18px;left:-18px;height:30px;background:radial-gradient(circle at 10px 15px,#f26843 0 5px,#1f191a 6px 7px,transparent 8px),radial-gradient(circle at calc(100% - 10px) 15px,#f26843 0 5px,#1f191a 6px 7px,transparent 8px),linear-gradient(#2b2524,#2b2524) center 15px/calc(100% - 22px) 2px no-repeat;filter:none}

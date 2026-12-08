@@ -1020,6 +1020,7 @@
     requestAnimationFrame(() => dialog.querySelector('.modal-body input, .modal-body select, .modal-body textarea, .modal-body button, .modal-header button')?.focus({ preventScroll: true }));
   }
   function closeModal() {
+    if ($('#modal').classList.contains('journal-modal') && !journal.beforeClose()) return false;
     $('#modal').close();
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
@@ -1393,7 +1394,13 @@
   function activate(id, nextView = 'calendar') {
     state.activeId = id; state.identities[id] ||= active().hostId; selectedPoi = null; view = nextView; save();
   }
-  const journal = window.createMeetPointJournal({ M, esc, icon, avatar, getState: () => state, visibleActivities, active, viewer, activate, replace, perform, isShared, uploadSharedPhoto, sharedPhotoUrl, forgetSharedPhoto, save, render, openModal, toast, create, statusText, canWrite: a => !!accountAuth || isShared(a) });
+  const journal = window.createMeetPointJournal({ M, esc, icon, avatar, getState: () => state, visibleActivities, active, viewer, activate, replace, perform, isShared, uploadSharedPhoto, sharedPhotoUrl, forgetSharedPhoto, save, render, openModal, toast, create, statusText, canWrite: a => !!accountAuth || isShared(a), currentView: () => view,
+    captureLocation: () => ({ id: state.activeId, view, scroll: window.scrollY, action: document.activeElement?.dataset.action, value: document.activeElement?.dataset.value }),
+    restoreLocation: origin => {
+      if (state.activities.some(a => a.id === origin.id)) state.activeId = origin.id;
+      view = origin.view; save(); render();
+      requestAnimationFrame(() => { window.scrollTo(0, origin.scroll); if (origin.action) document.querySelector(`[data-action="${CSS.escape(origin.action)}"]${origin.value ? `[data-value="${CSS.escape(origin.value)}"]` : ''}`)?.focus({ preventScroll: true }); });
+    } });
   Object.assign(actions, journal.actions);
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
@@ -1402,6 +1409,7 @@
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['create','join','invite','copy','view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
+    readActions.add('journal-tab'); readActions.add('journal-photo-close');
     const accountAction = button.dataset.action.startsWith('admin-') || ['claim-guest', 'claim-guest-confirm', 'account-logout', 'edit-avatar', 'reset-avatar'].includes(button.dataset.action);
     if (!accountAuth && (accountAction || (!isShared(active()) && !readActions.has(button.dataset.action)))) { openAccount('login'); return; }
     try { await actions[button.dataset.action]?.(button.dataset.value, button); } catch (error) { toast(error.message); }
@@ -1411,7 +1419,7 @@
       if (selectedPoi) { event.preventDefault(); closePoi(); }
       else if (menuOpen) { actions['toggle-menu'](); $('[data-action="toggle-menu"]').focus(); }
     }
-    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.target.matches('[role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.target.matches('.group-tabs [role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
       const i = M.GROUPS.findIndex(g => g.id === group);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? M.GROUPS.length - 1 : (i + (event.key === 'ArrowRight' ? 1 : -1) + M.GROUPS.length) % M.GROUPS.length;
@@ -1611,6 +1619,7 @@
     }
   });
   $('#modal').addEventListener('click', event => { if (event.target === $('#modal')) { const r = $('#modal').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeModal(); } });
+  $('#modal').addEventListener('cancel', event => { event.preventDefault(); closeModal(); });
   window.addEventListener('storage', event => {
     if (event.key !== STORAGE_KEY || !identityIsCurrent()) return;
     const local = load();

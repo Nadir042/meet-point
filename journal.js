@@ -22,6 +22,95 @@ window.createMeetPointJournal = function (ctx) {
   let busy = false;
   let pendingPhotos = [];
   let slideshowTimer;
+  let session = null;
+  const journalTabs = ['photo', 'feeling', 'comment'];
+  function rememberJournal() {
+    if (!session) return;
+    session.scroll[session.tab] = document.getElementById('modal').scrollTop;
+    for (const type of ['feeling', 'comment']) {
+      const input = document.querySelector(`#${type}-form textarea`);
+      if (input) session.drafts[type] = input.value;
+    }
+  }
+  function hasJournalChanges() {
+    rememberJournal();
+    if (!session) return false;
+    const activity = getState().activities.find(item => item.id === session.id);
+    const original = activity?.journal.feelings.find(item => item.memberId === viewer())?.text || '';
+    return pendingPhotos.length > 0 || (session.drafts.feeling !== undefined && session.drafts.feeling !== original) || !!session.drafts.comment?.trim();
+  }
+  function beforeClose() {
+    if (!session) return true;
+    if (busy) { toast('正在保存，请稍候再关闭'); return false; }
+    return !hasJournalChanges() || confirm('还有未保存的内容。确定放弃这些修改并关闭手账吗？');
+  }
+  function refreshJournal() {
+    rememberJournal();
+    open(session.id, true);
+  }
+  function setJournalBusy(saving) {
+    const dialog = document.getElementById('modal');
+    if (!dialog.classList.contains('journal-modal')) return;
+    dialog.setAttribute('aria-busy', String(saving));
+    for (const form of dialog.querySelectorAll('.journal-section form')) for (const control of form.elements) {
+      if (saving) {
+        if (!('journalDisabled' in control.dataset)) control.dataset.journalDisabled = String(control.disabled);
+        control.disabled = true;
+      } else if ('journalDisabled' in control.dataset) {
+        control.disabled = control.dataset.journalDisabled === 'true';
+        delete control.dataset.journalDisabled;
+      }
+    }
+  }
+  function decorateJournal(locked) {
+    const dialog = document.getElementById('modal');
+    const detail = dialog.querySelector('.journal-detail');
+    if (isShared(active())) {
+      const identity = document.createElement('span');
+      identity.className = 'journal-current-author';
+      identity.textContent = `我的身份：${name(active(), viewer())}`;
+      detail.querySelector('.journal-identity-row label').replaceWith(identity);
+    }
+    const tabs = document.createElement('nav');
+    tabs.className = 'journal-tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', '手账内容');
+    const labels = ['照片', '感受', '留言'];
+    tabs.innerHTML = journalTabs.map((type, i) => `<button type="button" id="journal-tab-${type}" role="tab" aria-controls="journal-panel-${type}" aria-selected="${session.tab === type}" tabindex="${session.tab === type ? 0 : -1}" data-action="journal-tab" data-value="${type}">${labels[i]}</button>`).join('');
+    detail.querySelector('.journal-section').before(tabs);
+    detail.querySelectorAll('.journal-section').forEach((section, i) => {
+      const type = journalTabs[i];
+      section.id = `journal-panel-${type}`;
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', `journal-tab-${type}`);
+      section.hidden = session.tab !== type;
+      section.querySelector('h3').textContent = labels[i];
+      const form = section.querySelector('form');
+      if (!form || locked) return;
+      form.hidden = !session.editing[type];
+      const input = form.querySelector('textarea');
+      if (input && session.drafts[type] !== undefined) input.value = session.drafts[type];
+      const edit = document.createElement('button');
+      edit.className = 'button light journal-edit';
+      edit.dataset.action = session.editing[type] ? 'journal-edit-cancel' : 'journal-edit';
+      edit.dataset.value = type;
+      edit.textContent = session.editing[type] ? '收起编辑（保留草稿）' : ['添加照片', '编辑我的感受', '写留言'][i];
+      form.before(edit);
+    });
+    tabs.onkeydown = event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const index = journalTabs.indexOf(session.tab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index + (event.key === 'ArrowRight' ? 1 : -1) + 3) % 3;
+      actions['journal-tab'](journalTabs[next]);
+    };
+    renderPendingPhotos();
+    setJournalBusy(busy);
+    requestAnimationFrame(() => {
+      dialog.scrollTop = session?.scroll[session.tab] || 0;
+      dialog.querySelector(`#journal-tab-${session?.tab}`)?.focus({ preventScroll: true });
+    });
+  }
   const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   const name = (a, id) => a.members.find(m => m.id === id)?.name || a.formerMembers?.[id] || '原活动成员';
   const ownId = a => getState().identities[a.id] || a.hostId;
@@ -117,12 +206,17 @@ window.createMeetPointJournal = function (ctx) {
       if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       for (const holder of slideshows) if (holder.isConnected && !holder.matches(':focus-within') && !(matchMedia('(hover: hover)').matches && holder.matches(':hover')) && Date.now() - Number(holder.dataset.lastChange || 0) >= 4000) advance(holder, 1);
     }, 4000);
-    for (const img of document.querySelectorAll('img[data-remote-photo]')) {
+    const remoteImages = [...document.querySelectorAll('img[data-remote-photo]')];
+    let nextImage = 0;
+    const loadRemote = async () => { while (nextImage < remoteImages.length) {
+      const img = remoteImages[nextImage++];
+      img.loading = 'lazy'; img.decoding = 'async';
       try {
         const source = await sharedPhotoUrl(img.dataset.remotePhoto, img.dataset.photo);
         if (img.isConnected) { img.src = source; img.classList.remove('photo-loading'); }
       } catch { if (img.isConnected) { img.alt = '照片暂时无法读取'; img.classList.add('photo-missing'); } }
-    }
+    } };
+    await Promise.all(Array.from({ length: Math.min(3, remoteImages.length) }, loadRemote));
   }
   const dateLabel = value => `${Number(value.slice(5, 7))} 月 ${Number(value.slice(8))} 日`;
   const timeLabel = value => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
@@ -161,11 +255,15 @@ window.createMeetPointJournal = function (ctx) {
       <aside class="day-paper day-paper-illustration"><img src="./assets/calendar-companion.png" alt="手绘人物陪伴日历中的相聚时刻"><p>把下一次见面，留在日历里。</p></aside></div>
       <section class="memory-shelf"><div class="section-heading"><div><span class="eyebrow">LITTLE MOMENTS, LONG MEMORIES</span><h2>那些想再翻一遍的日子</h2></div><button class="text-button" data-action="view" data-value="overview">所有活动 ${icon('arrow')}</button></div><div class="memory-strip">${completed.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(a => `<button class="memory-card" data-action="open-journal" data-value="${a.id}"><span class="paper-tape"></span>${cover(a)}<span class="memory-date">${esc(a.date.replaceAll('-', '.'))} ${a.isExample ? ' / 示例手账' : ''}</span><strong>${esc(a.title)}</strong><span>${a.members.length} 位伙伴 · ${a.journal.photos.length} 张照片 · ${a.journal.comments.length} 条留言</span></button>`).join('') || '<p class="empty-memories">确定集合点后，这场相聚就会出现在这里。</p>'}</div></section><p class="journal-storage-note">多人活动的照片与手账保存在服务器；标为本机示例的历史记录仍保存在当前浏览器。</p>`;
   }
-  function open(id = active().id) {
-    clearPendingPhotos();
+  function open(id = active().id, preserve = false) {
     const a = visibleActivities().find(a => a.id === id);
     if (!a || !allowed(a)) return toast('该身份已超过未完成活动的恢复期限');
-    activate(a.id, 'calendar'); selectedDate = a.date; month = a.date.slice(0, 7); render();
+    if (!preserve) {
+      if (session && !beforeClose()) return;
+      clearPendingPhotos();
+      session = { id, tab: 'photo', editing: {}, drafts: {}, scroll: {}, origin: ctx.captureLocation?.() };
+      activate(a.id, ctx.currentView?.() || 'calendar');
+    }
     const current = viewer(), mine = a.journal.feelings.find(f => f.memberId === current);
     const locked = a.status === 'cancelled' || !ctx.canWrite(a), location = a.candidates.find(p => p.id === a.winningCandidateId)?.name || '地点还在商量中';
     openModal('这一页，属于我们', `<article class="journal-detail" data-journal-id="${a.id}"><div class="journal-detail-head"><span class="eyebrow">${esc(a.date.replaceAll('-', '.'))} / ${esc(a.time)} ${a.isExample ? '· 示例活动' : ''}</span><h2>${esc(a.title)}</h2><p>${icon('pin')} ${esc(location)} <span class="status">${statusText(a)}</span></p></div>
@@ -177,6 +275,7 @@ window.createMeetPointJournal = function (ctx) {
       <section class="journal-section"><div class="section-heading"><h3>02 / 当时的心情</h3><span>每个人，都有自己的这一页</span></div><div class="feeling-list">${a.journal.feelings.map(f => `<blockquote><p>${esc(f.text)}</p><footer>${esc(name(a, f.memberId))}<span>${timeLabel(f.updatedAt)}</span></footer></blockquote>`).join('') || '<p class="journal-empty-text">等你写下第一段感受。</p>'}</div>${!locked ? `<form id="feeling-form"><label>${mine ? '编辑我的感受' : '写下我的感受'}<textarea name="text" rows="3" maxlength="1000" required placeholder="想记住的，或许只是一个很小的瞬间……">${esc(mine?.text || '')}</textarea></label><button type="submit" class="button primary">${mine ? '保存修改' : '收进手账'} ${icon('check')}</button></form>` : ''}</section>
       <section class="journal-section"><div class="section-heading"><h3>03 / 留给彼此的话</h3><span>${a.journal.comments.length} 条留言</span></div><div class="journal-comments">${a.journal.comments.map(c => `<article class="journal-comment">${avatar({ name: name(a, c.memberId) }, Math.max(0, a.members.findIndex(m => m.id === c.memberId)), true)}<div><header><strong>${esc(name(a, c.memberId))}</strong><time>${timeLabel(c.createdAt)}</time></header><p>${esc(c.text)}</p>${c.memberId === current && !locked ? `<button class="text-button muted" data-action="comment-delete" data-value="${c.id}">删除我的留言</button>` : ''}</div></article>`).join('') || '<p class="journal-empty-text">说一句「下次还要一起」，也很好。</p>'}</div>${!locked ? '<form id="comment-form"><label>给伙伴留句话<textarea name="text" rows="2" maxlength="1000" required placeholder="今天很开心，下次见！"></textarea></label><button type="submit" class="button primary">留下这句话 →</button></form>' : ''}</section></article>`, true);
     document.getElementById('modal').classList.add('journal-modal');
+    decorateJournal(locked);
     hydrate();
   }
   async function submit(form) {
@@ -184,9 +283,11 @@ window.createMeetPointJournal = function (ctx) {
     const activityId = form.closest('[data-journal-id]').dataset.journalId, actorId = viewer();
     const data = new FormData(form);
     if (busy) return true;
+    rememberJournal();
     let stored = [];
     try {
       busy = true;
+      setJournalBusy(true);
       const getLatest = () => getState().activities.find(a => a.id === activityId);
       if (form.getAttribute('id') === 'photo-form') {
         const files = pendingPhotos.map(photo => photo.file);
@@ -212,7 +313,11 @@ window.createMeetPointJournal = function (ctx) {
           stored = [];
         }
       } else await perform(form.getAttribute('id') === 'feeling-form' ? 'feeling' : 'comment', { text: data.get('text') });
-      render(); open(activityId); toast(form.getAttribute('id') === 'photo-form' ? '照片已收进这一天，刷新后仍可查看' : '已经把这句话好好留下了');
+      const type = form.id.replace('-form', '');
+      session.editing[type] = false;
+      delete session.drafts[type];
+      if (type === 'photo') clearPendingPhotos();
+      render(); open(activityId, true); toast(type === 'photo' ? '照片已保存' : type === 'feeling' ? '感受已保存' : '留言已发布');
     } catch (error) {
       await Promise.allSettled(stored.map(id => media.remove(id)));
       toast(error.message);
@@ -221,6 +326,7 @@ window.createMeetPointJournal = function (ctx) {
       if (form.getAttribute('id') === 'photo-form') renderPendingPhotos('未保存，请检查后重试。');
     } finally {
       busy = false;
+      setJournalBusy(false);
       if (form.getAttribute('id') === 'photo-form') renderPendingPhotos();
     }
     return true;
@@ -239,12 +345,16 @@ window.createMeetPointJournal = function (ctx) {
     }));
   }
   const actions = {
+    'journal-tab': value => { if (!session || !journalTabs.includes(value) || value === session.tab) return; rememberJournal(); session.tab = value; open(session.id, true); },
+    'journal-edit': value => { if (!session || !journalTabs.includes(value)) return; session.editing[value] = true; refreshJournal(); requestAnimationFrame(() => document.querySelector(`#${value}-form textarea,#${value}-form input`)?.focus()); },
+    'journal-edit-cancel': value => { if (!session) return; session.editing[value] = false; refreshJournal(); },
+    'journal-photo-close': () => document.getElementById('journal-photo-dialog')?.close(),
     'calendar-date': value => { setDate(value); render(); revealSelectedDay(); },
     'month-prev': () => shift(-1), 'month-next': () => shift(1),
     'month-today': () => { setDate(M.dateKey()); render(); },
     'create-on-date': () => create(selectedDate),
-    'open-journal': open,
-    'journal-planning': id => { document.getElementById('modal').close(); activate(id, 'recommend'); render(); },
+    'open-journal': id => open(id),
+    'journal-planning': id => { if (!beforeClose()) return; session.origin = null; document.getElementById('modal').close(); document.body.classList.remove('modal-open'); activate(id, 'recommend'); render(); },
     'photo-pending-remove': id => {
       const photo = pendingPhotos.find(item => item.id === id);
       if (!photo) return;
@@ -252,22 +362,28 @@ window.createMeetPointJournal = function (ctx) {
       pendingPhotos = pendingPhotos.filter(item => item.id !== id);
       renderPendingPhotos(`已移除“${photo.file.name}”。`);
     },
-    'comment-delete': async id => { await perform('delete-comment', { id }); open(); render(); },
+    'comment-delete': async id => { await perform('delete-comment', { id }); refreshJournal(); render(); },
     'photo-delete': async id => {
       if (!confirm('删除这张自己上传的照片？此操作无法撤销。')) return;
       const shared = isShared(active());
       await perform('delete-photo', { id });
       if (!shared) await media.remove(id);
       else forgetSharedPhoto(id);
-      open(); render();
+      refreshJournal(); render();
     },
     'photo-open': async id => {
       const p = active().journal.photos.find(p => p.id === id);
       if (!p || !allowed(active())) return;
-      clearPendingPhotos();
+      rememberJournal();
       const source = isShared(active()) ? await sharedPhotoUrl(active().id, id) : await media.url(id);
       if (!source) return toast('这张照片的文件已不存在');
-      openModal('这一刻', `<div class="photo-lightbox"><img src="${esc(source)}" alt="${esc(p.name)}"><p>${esc(p.name)} · ${esc(name(active(), p.memberId))}</p><button class="button light" data-action="open-journal" data-value="${active().id}">返回这一天</button></div>`, true);
+      if (!session || !document.getElementById('modal').open || document.getElementById('journal-photo-dialog')) return;
+      const trigger = document.activeElement, lightbox = document.createElement('dialog');
+      lightbox.id = 'journal-photo-dialog'; lightbox.className = 'journal-photo-dialog';
+      lightbox.setAttribute('aria-label', '照片大图');
+      lightbox.innerHTML = `<button class="icon-button" data-action="journal-photo-close" aria-label="关闭大图">${icon('close')}</button><img src="${esc(source)}" alt="${esc(p.name)}"><p>${esc(p.name)} · ${esc(name(active(), p.memberId))}</p>`;
+      lightbox.addEventListener('close', () => { lightbox.remove(); if (trigger?.isConnected) trigger.focus({ preventScroll: true }); });
+      document.body.append(lightbox); lightbox.showModal();
     }
   };
   async function change(target) {
@@ -279,9 +395,17 @@ window.createMeetPointJournal = function (ctx) {
     }
     if (target.id === 'calendar-month' && /^\d{4}-\d{2}$/.test(target.value)) { setDate(target.value + '-01'); render(); }
     if (target.id === 'journal-identity' && !isShared(active())) {
+      if (!beforeClose()) { target.value = viewer(); return; }
       getState().identities[active().id] = target.value; ctx.save(); open();
     }
   }
-  document.getElementById('modal').addEventListener('close', clearPendingPhotos);
-  return { page, open, submit, actions, change, setDate, hydrate };
+  document.getElementById('modal').addEventListener('close', () => {
+    if (!session) return;
+    const origin = session.origin;
+    session = null; clearPendingPhotos();
+    document.getElementById('journal-photo-dialog')?.close();
+    if (origin) ctx.restoreLocation?.(origin);
+  });
+  window.addEventListener('beforeunload', event => { if (hasJournalChanges()) { event.preventDefault(); event.returnValue = ''; } });
+  return { page, open, submit, actions, change, setDate, hydrate, beforeClose };
 };
