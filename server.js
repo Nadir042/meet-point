@@ -7,6 +7,8 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const allowed = new Set(['index.html', 'styles.css', 'journal.css', 'layout.css', 'core.js', 'app.js', 'journal.js', 'media.js', 'assets/autumn.svg', 'assets/cafe.svg', 'assets/lake.svg', 'assets/landing-people.png', 'assets/landing-routes.png', 'assets/landing-routes-complete.png', 'assets/landing-vote.png', 'assets/landing-vote-orange.png', 'assets/landing-vote-black.png', 'assets/landing-city-paris.png', 'assets/landing-city-sydney.png', 'assets/workspace-graduate.png', 'assets/workspace-idea.png', 'assets/workspace-ticket.png', 'assets/calendar-companion.png', 'assets/members-meeting.png', 'assets/recommend-companion.png', 'assets/feedback-idea.png']);
 allowed.add('select-ui.js');
 allowed.add('buttons.css');
+allowed.add('theme.js');
+allowed.add('theme.css');
 const sendJson = (res, status, body) => {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   res.end(JSON.stringify(body));

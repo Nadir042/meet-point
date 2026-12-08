@@ -172,8 +172,12 @@ window.createMeetPointJournal = function (ctx) {
       month = next.slice(0, 7);
       const scroll = window.scrollY;
       render();
-      document.querySelector(`.calendar-day[data-value="${next}"]`)?.focus({ preventScroll: true });
       window.scrollTo(0, scroll);
+      const target = document.querySelector(`.calendar-day[data-value="${next}"]`);
+      target?.focus({ preventScroll: true });
+      const rect = target?.getBoundingClientRect();
+      const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+      if (rect && (rect.top < headerBottom || rect.bottom > innerHeight)) target.scrollIntoView({ block: 'nearest' });
     };
     clearInterval(slideshowTimer);
     const slideshows = [...document.querySelectorAll('[data-journal-slideshow]')];
@@ -339,10 +343,12 @@ window.createMeetPointJournal = function (ctx) {
   }
   function setDate(value) { if (M.validDate(value)) { selectedDate = focusedDate = value; month = value.slice(0, 7); } }
   function revealSelectedDay() {
-    requestAnimationFrame(() => document.querySelector('.calendar-selected-day')?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      block: 'center'
-    }));
+    requestAnimationFrame(() => {
+      document.getElementById('calendar-selected-title')?.focus({ preventScroll: true });
+      document.querySelector('.calendar-selected-day')?.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'
+      });
+    });
   }
   const actions = {
     'journal-tab': value => { if (!session || !journalTabs.includes(value) || value === session.tab) return; rememberJournal(); session.tab = value; open(session.id, true); },
@@ -354,7 +360,7 @@ window.createMeetPointJournal = function (ctx) {
     'month-today': () => { setDate(M.dateKey()); render(); },
     'create-on-date': () => create(selectedDate),
     'open-journal': id => open(id),
-    'journal-planning': id => { if (!beforeClose()) return; session.origin = null; document.getElementById('modal').close(); document.body.classList.remove('modal-open'); activate(id, 'recommend'); render(); },
+    'journal-planning': id => { if (!beforeClose()) return; session.origin = null; document.getElementById('modal').close(); afterClose(); document.body.classList.remove('modal-open'); activate(id, 'recommend'); render(); },
     'photo-pending-remove': id => {
       const photo = pendingPhotos.find(item => item.id === id);
       if (!photo) return;
@@ -374,8 +380,10 @@ window.createMeetPointJournal = function (ctx) {
     'photo-open': async id => {
       const p = active().journal.photos.find(p => p.id === id);
       if (!p || !allowed(active())) return;
+      const openingSession = session;
       rememberJournal();
       const source = isShared(active()) ? await sharedPhotoUrl(active().id, id) : await media.url(id);
+      if (!session || session !== openingSession) return;
       if (!source) return toast('这张照片的文件已不存在');
       if (!session || !document.getElementById('modal').open || document.getElementById('journal-photo-dialog')) return;
       const trigger = document.activeElement, lightbox = document.createElement('dialog');
@@ -399,13 +407,14 @@ window.createMeetPointJournal = function (ctx) {
       getState().identities[active().id] = target.value; ctx.save(); open();
     }
   }
-  document.getElementById('modal').addEventListener('close', () => {
+  function afterClose() {
     if (!session) return;
     const origin = session.origin;
     session = null; clearPendingPhotos();
     document.getElementById('journal-photo-dialog')?.close();
     if (origin) ctx.restoreLocation?.(origin);
-  });
+  }
+  document.getElementById('modal').addEventListener('close', () => { if (!document.getElementById('modal').open) afterClose(); });
   window.addEventListener('beforeunload', event => { if (hasJournalChanges()) { event.preventDefault(); event.returnValue = ''; } });
-  return { page, open, submit, actions, change, setDate, hydrate, beforeClose };
+  return { page, open, submit, actions, change, setDate, hydrate, beforeClose, afterClose };
 };

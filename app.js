@@ -924,6 +924,9 @@
     if (appSurface === 'landing') {
       document.body.classList.remove('landing-ready');
       $('#app').innerHTML = landingPage();
+      const appearance = document.createElement('button');
+      appearance.className = 'text-button'; appearance.dataset.action = 'theme-settings'; appearance.textContent = '外观设置';
+      document.querySelector('.landing-footer')?.append(appearance);
       syncLandingHeader();
       requestAnimationFrame(() => {
         updateLandingPageTurn();
@@ -1022,6 +1025,7 @@
   function closeModal() {
     if ($('#modal').classList.contains('journal-modal') && !journal.beforeClose()) return false;
     $('#modal').close();
+    journal.afterClose();
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
   }
@@ -1246,6 +1250,7 @@
       if (!accountAuth) return openAccount('login');
       appSurface = 'workspace'; view = 'overview'; menuOpen = false; window.scrollTo(0, 0); render();
     },
+    'theme-settings': () => openModal('外观设置', window.MeetPointTheme.controls()),
     create, invite, requirements, details, manage, navigate, join: () => join(),
     'join-current': () => join(active().code),
     'close-modal': closeModal,
@@ -1260,6 +1265,7 @@
     'reject-request': id => openModal('拒绝申请并说明原因', `<form id="reject-form"><input type="hidden" name="id" value="${esc(id)}"><label>原因（所有成员可见）<textarea name="reason" maxlength="300" required></textarea></label><button type="submit" class="button primary">确认拒绝</button></form>`),
     'recommend-group': value => { group = value; selectedPoi = null; render(); document.getElementById(`tab-${value}`)?.focus({ preventScroll: true }); },
     'identity-info': () => {
+      queueMicrotask(() => $('#modal .modal-body')?.insertAdjacentHTML('beforeend', window.MeetPointTheme.controls()));
       if (accountAuth?.admin) {
         openModal('我的账号', `<div class="identity-settings"><p class="identity-current">管理员 <strong>${esc(accountAuth.username)}</strong></p><div class="identity-actions"><button class="button light" data-action="edit-avatar">修改头像</button><button class="text-button" data-action="account-logout">退出登录</button></div></div>`);
         return;
@@ -1399,7 +1405,7 @@
     restoreLocation: origin => {
       if (state.activities.some(a => a.id === origin.id)) state.activeId = origin.id;
       view = origin.view; save(); render();
-      requestAnimationFrame(() => { window.scrollTo(0, origin.scroll); if (origin.action) document.querySelector(`[data-action="${CSS.escape(origin.action)}"]${origin.value ? `[data-value="${CSS.escape(origin.value)}"]` : ''}`)?.focus({ preventScroll: true }); });
+      requestAnimationFrame(() => { if (view !== origin.view || state.activeId !== origin.id) return; window.scrollTo(0, origin.scroll); if (origin.action) document.querySelector(`[data-action="${CSS.escape(origin.action)}"]${origin.value ? `[data-value="${CSS.escape(origin.value)}"]` : ''}`)?.focus({ preventScroll: true }); });
     } });
   Object.assign(actions, journal.actions);
   document.addEventListener('click', async event => {
@@ -1409,7 +1415,7 @@
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['create','join','invite','copy','view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
-    readActions.add('journal-tab'); readActions.add('journal-photo-close');
+    readActions.add('journal-tab'); readActions.add('journal-photo-close'); readActions.add('theme-settings');
     const accountAction = button.dataset.action.startsWith('admin-') || ['claim-guest', 'claim-guest-confirm', 'account-logout', 'edit-avatar', 'reset-avatar'].includes(button.dataset.action);
     if (!accountAuth && (accountAction || (!isShared(active()) && !readActions.has(button.dataset.action)))) { openAccount('login'); return; }
     try { await actions[button.dataset.action]?.(button.dataset.value, button); } catch (error) { toast(error.message); }

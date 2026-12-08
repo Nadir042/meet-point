@@ -1337,6 +1337,7 @@ body[data-surface="landing"] .landing-cta-bottom{will-change:opacity,transform;t
 .calendar-activity h4{font-size:16px;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
 .calendar-activity time,.calendar-activity p{font-size:13px;color:var(--muted);line-height:1.6}
 .calendar-activity .button{flex-shrink:0;min-height:44px}
+.calendar-day{scroll-margin-block:100px 20px}
 .calendar-day:focus-visible{outline:2px solid var(--green-dark);outline-offset:-3px}
 body[data-surface="workspace"] .month-actions input{min-height:44px}
 @media(max-width:480px){.calendar-activity{align-items:start;flex-direction:column;gap:10px}.calendar-activity .button{align-self:stretch}.calendar-selected-day{scroll-margin-top:88px}}

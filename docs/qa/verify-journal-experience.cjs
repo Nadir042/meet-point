@@ -14,7 +14,7 @@ const M = require('../../core');
       const activities = [activity];
       if (scenario === 'multiple') for (let i = 1; i < 3; i++) activities.push({ ...structuredClone(activity), id: M.uid(), title: `当天第 ${i + 1} 场活动` });
       const state = { version: 2, activities, activeId: activity.id, identities: Object.fromEntries(activities.map(a => [a.id, a.hostId])), feedback: [] };
-      const context = await browser.newContext({ viewport: { width, height: width === 320 ? 700 : 900 }, reducedMotion: 'reduce' });
+      const context = await browser.newContext({ viewport: { width, height: width === 320 ? 700 : width === 390 ? 844 : 900 }, reducedMotion: 'reduce', colorScheme: process.env.UI_THEME === 'dark' ? 'dark' : 'light' });
       const page = await context.newPage();
       await page.goto('http://127.0.0.1:3100/index.html', { waitUntil: 'networkidle' });
       await page.locator('[data-action="browse"]').evaluate(el => el.click());
@@ -55,7 +55,7 @@ const M = require('../../core');
         assert.equal(result.actionClipped, false);
         if (width <= 390) { assert.ok(result.cardHeight <= 260); assert.ok(result.calendarTop <= (width === 320 ? 700 : 900)); }
       }
-      await page.screenshot({ path: `docs/qa/journal-home-${width}-${scenario}.png` });
+      await page.screenshot({ path: `docs/qa/journal-home-${process.env.UI_THEME || 'light'}-${width}-${scenario}.png` });
       if (process.argv.includes('--assert')) {
         assert.equal(await page.locator('.calendar-day[tabindex="0"]').count(), 1);
         assert.equal(await page.locator('.calendar-selected-day .calendar-activity').count(), scenario === 'empty' ? 0 : scenario === 'multiple' ? 3 : 1);
