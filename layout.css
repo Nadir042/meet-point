@@ -1489,6 +1489,34 @@ body[data-surface="workspace"] .header-account .avatar{background:#f9d8bd;color:
   body[data-surface="workspace"] .workspace-brand-word{font-size:18px}
   body[data-surface="workspace"] .menu-toggle-icon{display:inline-grid;place-items:center}
 }
+@media(max-width:480px){
+  body[data-surface="workspace"] .journal-hero{gap:0;margin:0 0 12px;padding:8px 0}
+  body[data-surface="workspace"] .journal-label{display:none}
+  body[data-surface="workspace"] .journal-hero .hero-copy h1{font-size:32px;line-height:1.12}
+  body[data-surface="workspace"] .journal-hero .hero-copy>p{margin-top:8px;font-size:14px;line-height:1.65}
+  body[data-surface="workspace"] .journal-hero .hero-actions{margin-top:12px}
+  body[data-surface="workspace"] .journal-hero-day{margin:20px 0 4px;padding:14px 12px;max-height:none;overflow:visible;box-shadow:0 5px 16px #6e493114}
+  body[data-surface="workspace"] .journal-hero-day::before{display:none}
+  body[data-surface="workspace"] .journal-hero-day::after{width:24px;height:24px}
+  body[data-surface="workspace"] .journal-hero-day .day-heading{margin-bottom:8px;padding-bottom:8px}
+  body[data-surface="workspace"] .journal-hero-day .day-heading h2{font-size:21px}
+  body[data-surface="workspace"] .journal-hero-day .day-entry{grid-template-columns:56px minmax(0,1fr);gap:5px 10px}
+  body[data-surface="workspace"] .journal-hero-day .day-entry:nth-of-type(n+2){display:none}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.mini-polaroid{grid-column:1;grid-row:1 / span 3;order:0;padding:0;border:0;background:transparent;box-shadow:none;align-self:start}
+  body[data-surface="workspace"] .journal-hero-day .mini-polaroid>img{height:64px;border-radius:6px}
+  body[data-surface="workspace"] .journal-hero-day .mini-polaroid small{display:none}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.inline,
+  body[data-surface="workspace"] .journal-hero-day .day-entry>h3,
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.day-members{grid-column:2}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.inline{flex-wrap:wrap;gap:4px}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>h3{font-family:var(--font);font-size:16px;line-height:1.4;margin:0;-webkit-line-clamp:2}
+  body[data-surface="workspace"] .journal-hero-day .day-members .avatar{display:none}
+  body[data-surface="workspace"] .journal-hero-day .day-entry>.button{grid-column:1 / -1;margin-top:4px}
+  body[data-surface="workspace"] .journal-hero-day .blank-day{grid-template-columns:minmax(0,1fr);gap:8px;padding:0}
+  body[data-surface="workspace"] .journal-hero-day .blank-day .handwritten{font-size:18px;line-height:1.4}
+  body[data-surface="workspace"] .journal-hero-day .blank-day br{display:none}
+  body[data-surface="workspace"] .journal-summary{margin-bottom:8px}
+}
 @supports ((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){
   body[data-surface="workspace"] .site-header{background:rgba(250,249,244,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
   body[data-surface="workspace"] .menu-toggle.button.light{background:rgba(250,249,244,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
