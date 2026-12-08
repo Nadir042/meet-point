@@ -829,7 +829,6 @@
     const members = M.visibleMembers(a, viewer());
     return `${activityHeader()}<section class="panel members-page"><div class="panel-heading"><h3>每个人的出行偏好</h3><button class="button primary" data-action="requirements" ${terminal(a) || a.paused ? 'disabled' : ''}>编辑我的需求</button></div>
       <div class="member-table-wrap"><table><thead><tr><th>成员</th><th>出发地</th><th>交通方式</th><th>个人偏好</th><th>人均预算区间</th><th>状态</th></tr></thead><tbody>${members.map((m, i) => `<tr><td><div class="inline">${avatar(m, i, true)}<strong>${esc(m.name)}</strong>${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</div></td><td>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? '已隐藏' : '待填写'}</td><td>${esc(M.memberModes(m).join('、'))}</td><td>${esc(M.memberPreferences(m).join('、'))}</td><td>${M.memberBudget(m) ? `¥${M.memberBudget(m).min}－${M.memberBudget(m).max}` : '待填写'}</td><td><span class="status">${a.members[i].ready || a.members[i].origin ? '需求已就绪' : '待完善'}</span></td></tr>`).join('')}</tbody></table></div>
-      <div class="notice">${icon('lock')} 具体出发地只对本人或经本人授权的其他成员展示。此 Demo 的身份切换仅用于演示。</div>
       <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="button light" data-action="manage">管理活动</button>` : ''}<button class="button light" data-action="view" data-value="recommend">查看推荐集合点</button><button class="button light danger" data-action="leave">退出活动</button></div></section>`;
   }
   function feedbackPage() {
