@@ -3,6 +3,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { randomBytes, createHash, createHmac, scryptSync, timingSafeEqual, randomUUID, randomInt } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 const M = require('./core');
 
 const digest = token => createHash('sha256').update(token).digest('hex');
@@ -617,6 +618,10 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
           preferences: input.preferences, preference: input.preference, preferenceDetail: input.preferenceDetail,
           budget: input.budget, budgetMin: input.budgetMin, budgetMax: input.budgetMax, shared: input.shared === true
         });
+        const previous = activity.members.find(member => member.id === memberId);
+        const next = a.members.find(member => member.id === memberId);
+        if (isDeepStrictEqual({ ...previous, lastActiveAt: undefined }, { ...next, lastActiveAt: undefined }))
+          return { activity: project(activity, memberId) };
         update.run(JSON.stringify(a), id);
         return { activity: project(a, memberId) };
       });

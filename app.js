@@ -1029,7 +1029,9 @@
     openModal(registering ? '创建 MeetPoint 账号' : '欢迎回到 MeetPoint', `<div class="auth-intro"><p>${registering ? '保存你参与的活动，换一台设备也能继续。' : '登录后继续查看和管理你的相聚活动。'}</p></div><div class="auth-mode" role="tablist" aria-label="账号入口"><button type="button" role="tab" aria-selected="${!registering}" class="${!registering ? 'active' : ''}" data-action="account-login">登录</button><button type="button" role="tab" aria-selected="${registering}" class="${registering ? 'active' : ''}" data-action="account-register">注册</button></div><form id="account-${registering ? 'register' : 'login'}-form" class="auth-form"><label>账号名称<input name="username" minlength="3" maxlength="30" required autocomplete="username" placeholder="3—30 个字符" autofocus></label><label>${registering ? '设置密码' : '密码'}<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label><p class="auth-error" role="alert" aria-live="polite"></p><button class="button primary full auth-submit" type="submit">${registering ? '注册并进入工作台' : '登录并进入工作台'} ${icon('arrow')}</button></form><p class="auth-note">账号仅用于恢复活动记录；出发地是否公开仍由你自己决定。</p>`, false, 'auth-dialog');
   }
   let selectedOrigin = null;
+  let requirementsSaving = false;
   function requirements() {
+    if (requirementsSaving) return toast('正在保存需求并检查推荐，请稍候');
     selectedOrigin = self()?.origin || null;
     const a = active(), m = self();
     if (!m) return toast('请先加入活动');
@@ -1461,6 +1463,7 @@
     const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(form.id) || form.id.startsWith('admin-');
     if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(form.id)))) { openAccount('login'); return; }
     if (await journal.submit(form)) return;
+    if (form.id === 'requirements-form' && requirementsSaving) return;
     const data = new FormData(form);
     const membershipSubmit = ['create-form', 'join-form'].includes(form.id) ? form.querySelector('button[type="submit"]') : null;
     if (membershipSubmit?.disabled) return;
@@ -1515,7 +1518,26 @@
       } else if (form.getAttribute('id') === 'requirements-form') {
         form.dataset.validationActive = 'true';
         if (!validateRequirements(form, true)) return;
-        if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+        requirementsSaving = true;
+        const controls = [...form.elements], disabled = controls.map(control => control.disabled);
+        const submit = form.querySelector('button[type="submit"]'), label = submit.innerHTML;
+        controls.forEach(control => { control.disabled = true; });
+        submit.textContent = '正在保存并检查推荐…';
+        form.setAttribute('aria-busy', 'true');
+        const status = document.createElement('p');
+        status.className = 'notice';
+        status.setAttribute('role', 'status');
+        status.textContent = '正在保存需求。若全员已填写完成，将自动生成集合点推荐，请稍候。';
+        form.append(status);
+        try {
+          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+        } finally {
+          requirementsSaving = false;
+          controls.forEach((control, index) => { control.disabled = disabled[index]; });
+          submit.innerHTML = label;
+          form.removeAttribute('aria-busy');
+          status.remove();
+        }
       } else if (form.getAttribute('id') === 'rename-form') {
         if (await run('rename', { name: data.get('name') }, '昵称已更新')) {
           sessionFor(active().id).name = self().name;
