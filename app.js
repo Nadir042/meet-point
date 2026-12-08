@@ -811,7 +811,7 @@
     const candidates = (a.groups[group] || []).map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
     return `<div class="recommend-page">${activityHeader()}${resultBanner()}
       <section class="recommend-toolbar" aria-label="推荐方案"><div class="group-tabs" role="tablist" aria-label="推荐方案">${M.GROUPS.map(g => `<button id="tab-${g.id}" role="tab" aria-controls="recommend-map" aria-selected="${g.id === group}" tabindex="${g.id === group ? 0 : -1}" class="${g.id === group ? 'selected' : ''}" data-action="recommend-group" data-value="${g.id}"><strong>${g.name}</strong><small>TOP ${a.groups[g.id]?.length || 0}</small></button>`).join('')}</div>
-      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
+      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
       ${(a.warnings || []).map(w => `<p class="notice">${esc(w)}</p>`).join('')}<div class="recommend-intro"><img src="./assets/workspace-idea.png" alt="" aria-hidden="true"><p class="group-description">${selectedGroup.description} 点击地点标记查看详情并投票。</p></div>
       <div id="recommend-map" role="tabpanel" aria-labelledby="tab-${group}">
       <div class="recommend-stage-grid">
@@ -1093,6 +1093,33 @@
       showAccountDisabled();
     } catch { /* Offline: keep the current session and retry on the next tick. */ }
   }
+  // One gate for every "推荐还不能生成" explanation. It is shared by the nav entry, the
+  // generate button and the moment requirements are saved, so all three explain the same state.
+  function recommendationGate() {
+    const a = active();
+    const progress = a.recommendationProgress || M.recommendationProgress(a);
+    const mine = self();
+    // Mirror core.ready() for one member: 出发地、交通方式、偏好、预算四项齐全。
+    const mineReady = !!(mine?.origin && M.memberModes(mine).length && M.memberPreferences(mine).length && M.memberBudget(mine));
+    return { a, progress, mineReady };
+  }
+  function showRecommendationNotice() {
+    const { a, progress, mineReady } = recommendationGate();
+    const button = (variant, label, action, value = '') =>
+      `<button class="button ${variant}" data-action="${action}"${value ? ` data-value="${value}"` : ''}>${label}</button>`;
+    const footer = (...buttons) => `<div class="modal-actions">${buttons.join('')}</div>`;
+
+    if (progress.total < 2) {
+      return openModal('等待更多伙伴加入', `<p class="modal-intro">当前活动只有 ${progress.total} 位成员。至少需要 2 位成员加入并各自填写出行需求，才能生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), ...(isHost() ? [button('primary', '邀请伙伴', 'invite')] : []))}`);
+    }
+    if (!mineReady) {
+      return openModal('请先完善出行需求', `<p class="modal-intro">为了找到适合所有人的集合点，需要先填写你的出发地、交通方式、个人偏好和预算。</p>${footer(button('light', '稍后填写', 'close-modal'), button('primary', '填写我的需求', 'requirements'))}`);
+    }
+    if (!ready(a)) {
+      return openModal('等待伙伴完善出行需求', `<p class="modal-intro">你的出行需求已提交。目前 ${progress.readyCount}/${progress.total} 位成员完成填写，全部成员提交后即可生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), button('primary', '查看成员状态', 'view', 'members'))}`);
+    }
+    return openModal('推荐暂未生成', `<p class="modal-intro">所有成员的出行需求已齐备，推荐可能正在生成，或上一次生成失败。${isHost() ? '可以再生成一次。' : '发起者可以重新生成。'}</p>${footer(button('light', '稍后查看', 'close-modal'), isHost() ? button('primary', '重新生成', 'recommend') : button('primary', '进入推荐页面', 'show-generated-recommendation'))}`);
+  }
   function openAccount(mode = 'login') {
     const registering = mode === 'register';
     openModal(registering ? '创建 MeetPoint 账号' : '欢迎回到 MeetPoint', `<div class="auth-intro"><p>${registering ? '保存你参与的活动，换一台设备也能继续。' : '登录后继续查看和管理你的相聚活动。'}</p></div><div class="auth-mode" role="tablist" aria-label="账号入口"><button type="button" role="tab" aria-selected="${!registering}" class="${!registering ? 'active' : ''}" data-action="account-login">登录</button><button type="button" role="tab" aria-selected="${registering}" class="${registering ? 'active' : ''}" data-action="account-register">注册</button></div><form id="account-${registering ? 'register' : 'login'}-form" class="auth-form"><label>账号名称<input name="username" minlength="3" maxlength="30" required autocomplete="username" placeholder="3—30 个字符" autofocus></label><label>${registering ? '设置密码' : '密码'}<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label><p class="auth-error" role="alert" aria-live="polite"></p><button class="button primary full auth-submit" type="submit">${registering ? '注册并进入工作台' : '登录并进入工作台'} ${icon('arrow')}</button></form><p class="auth-note">账号仅用于恢复活动记录；出发地是否公开仍由你自己决定。</p>`, false, 'auth-dialog');
@@ -1296,11 +1323,10 @@
     browse: async () => { await selectProfile(profiles.lastGuestId || 'examples'); appSurface = 'workspace'; view = 'overview'; render(); },
     view: value => {
       if (value === 'overview') renewGuestPresence();
-      if (value === 'recommend' && isHost() && !active().candidates.length) {
-        const progress = M.recommendationProgress(active());
-        const reason = progress.total < 2 ? '至少需要两位成员加入活动。' : !ready(active()) ? `目前 ${progress.readyCount}/${progress.total} 位成员已完成需求，请等待所有人填写完成。` : '需求已齐备，推荐可能正在生成或上次生成失败。请稍后查看，也可以进入推荐页面检查状态并重试。';
-        return openModal('集合点推荐尚未生成', `<p class="modal-intro">${esc(reason)}</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button><button class="button primary" data-action="show-generated-recommendation">进入推荐页面</button></div>`);
-      }
+      // Every member gets this notice, not only the host: a member who taps 集合点推荐 before
+      // the requirements are complete used to jump straight into an empty page with no
+      // explanation, which looked like the tap had been ignored on mobile.
+      if (value === 'recommend' && !active().candidates.length) return showRecommendationNotice();
       view = value; selectedPoi = null; menuOpen = false; render();
     },
     'landing-home': () => { renewGuestPresence(); appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
@@ -1324,7 +1350,12 @@
     'close-poi': () => closePoi(),
     'toggle-menu': () => { menuOpen = !menuOpen; $('#primary-nav').classList.toggle('is-open', menuOpen); $('[data-action="toggle-menu"]').setAttribute('aria-expanded', String(menuOpen)); },
     vote: value => run('vote', { round: active().round, candidateId: value }, '选票已保存，截止前仍可改票'),
-    recommend: () => run('recommend', {}, '推荐已生成，24 小时投票已开启'),
+    recommend: () => {
+      // The button stays clickable while requirements are missing so the tap always explains
+      // itself instead of a disabled control that silently ignores the user.
+      if (!ready(active())) return showRecommendationNotice();
+      return run('recommend', {}, '推荐已生成，24 小时投票已开启');
+    },
     'approve-request': id => run('review-request', { requestId: id, decision: 'approved' }, '已开始新一轮投票'),
     request: () => openModal('申请重新推荐', `<form id="request-form"><input type="hidden" name="round" value="${active().round}"><label>告诉大家为什么想换一组地点<textarea name="reason" maxlength="300" required placeholder="例如：出发地变了，希望大家的路程更均衡。"></textarea></label><button type="submit" class="button primary">提交申请</button></form>`),
     'reject-request': id => openModal('拒绝申请并说明原因', `<form id="reject-form"><input type="hidden" name="id" value="${esc(id)}"><label>原因（所有成员可见）<textarea name="reason" maxlength="300" required></textarea></label><button type="submit" class="button primary">确认拒绝</button></form>`),
@@ -1612,7 +1643,13 @@
         status.textContent = '正在保存需求。若全员已填写完成，将自动生成集合点推荐，请稍候。';
         form.append(status);
         try {
-          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) {
+            closeModal();
+            // Saving is the moment a member learns that everyone else still has to submit; it
+            // only fires on an explicit save, never on the periodic refresh.
+            const submitted = active();
+            if (isShared(submitted) && !submitted.candidates.length && recommendationGate().mineReady && !ready(submitted)) showRecommendationNotice();
+          }
         } finally {
           requirementsSaving = false;
           controls.forEach((control, index) => { control.disabled = disabled[index]; });
