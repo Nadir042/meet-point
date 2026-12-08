@@ -22,7 +22,7 @@ const M = require('../../core');
       await page.evaluate(state => {
         const esc = value => { const el = document.createElement('span'); el.textContent = String(value); return el.innerHTML; };
         let journal;
-        const render = () => { document.querySelector('.workspace-main').innerHTML = journal.page(); };
+        const render = () => { document.querySelector('.workspace-main').innerHTML = journal.page(); journal.hydrate(); };
         journal = window.createMeetPointJournal({ M: window.MeetPoint, esc,
           icon: () => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
           avatar: member => `<span class="avatar small">${esc(member.name.slice(0, 1))}</span>`,
@@ -32,6 +32,13 @@ const M = require('../../core');
         journal.setDate(window.MeetPoint.dateKey());
         render();
         window.journalQA = journal;
+        window.renderJournalQA = render;
+        document.querySelector('.workspace-main').addEventListener('click', event => {
+          const button = event.target.closest('[data-action]');
+          if (!button || !journal.actions[button.dataset.action]) return;
+          event.stopPropagation();
+          journal.actions[button.dataset.action](button.dataset.value);
+        });
       }, state);
       await page.evaluate(() => scrollTo(0, 0));
       const result = await page.evaluate(() => {
@@ -49,6 +56,21 @@ const M = require('../../core');
         if (width <= 390) { assert.ok(result.cardHeight <= 260); assert.ok(result.calendarTop <= (width === 320 ? 700 : 900)); }
       }
       await page.screenshot({ path: `docs/qa/journal-home-${width}-${scenario}.png` });
+      if (process.argv.includes('--assert')) {
+        assert.equal(await page.locator('.calendar-day[tabindex="0"]').count(), 1);
+        assert.equal(await page.locator('.calendar-selected-day .calendar-activity').count(), scenario === 'empty' ? 0 : scenario === 'multiple' ? 3 : 1);
+        assert.equal(await page.locator('.calendar-grid').getAttribute('role'), 'grid');
+        const dimensions = await page.locator('.calendar-day').first().evaluate(el => ({ w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height }));
+        assert.ok(Math.abs(dimensions.w - dimensions.h) < 1);
+        if (scenario === 'multiple') {
+          await page.evaluate(() => { journalQA.setDate('2028-01-31'); renderJournalQA(); });
+          await page.locator('.calendar-day[tabindex="0"]').focus();
+          await page.keyboard.press('PageDown');
+          assert.equal(await page.locator(':focus').getAttribute('data-value'), '2028-02-29');
+          await page.keyboard.press('Enter');
+          assert.equal(await page.locator('.calendar-day[aria-selected="true"]').getAttribute('data-value'), '2028-02-29');
+        }
+      }
       await context.close();
     }
   } finally { await browser.close(); }
