@@ -2,6 +2,16 @@
 
 按版本记录 MeetPoint Demo 的变化。当前运行与演示方法请参阅 [README](README.md)；旧版本的技术要求和存储说明仅描述发布时的行为。
 
+## 未发布 · 权限移交契约补齐
+
+活动发起者权限移交在代码中早已实现（`core.js` 的 `transfer` 分支、`shared-store.js` 的接任资格校验、`app.js` 的管理弹窗），但统一活动操作接口的 OpenAPI 契约一直没有登记这个动作。本次只补齐契约与测试，不新增独立路由，权限移交继续走 `POST /api/activities/{activityId}/actions`。
+
+- 接口文档：[Sprint 2 OpenAPI](docs/meetpoint-sprint2.openapi.yaml) 的 `/actions` 请求体 `oneOf` 补齐 `transfer`、`leave`、`remove`、`cancel`、`schedule`、`rename` 六个此前只有实现、没有契约的操作，并补充请求示例、移交后的成功响应示例和 409 错误示例。
+- 错误码：接任成员无效不再回退成 `INVALID_REQUEST`，改为专属 `INVALID_SUCCESSOR`（409）；新增 `TRANSFER_REQUIRED`（发起者未移交就想退出或移除自己）与 `MEMBERS_LOCKED`（投票期间退出或移除成员），均为 409。
+- 业务规则写进契约：移交只改写 `hostId`，成员名单、选票、轮次、候选和暂停状态都不变；原发起者保留普通成员身份、令牌继续有效但立即失去管理权限；收集需求、投票、暂停期间均可移交；已完成或已取消的活动不允许移交；发起者必须先移交才能退出。
+- 测试：新增 [tests/transfer.test.js](tests/transfer.test.js)，覆盖移交前后权限转移、普通成员越权、移交自身/跨活动/已禁用/已过期成员、投票与暂停期间移交、移交后退出、并发移交，以及重启后的持久化。
+
+
 ## 0.3.0 · 多人共享流程（2026-10-28）
 
 从 [原有 Demo 页面](index.html) 新建活动，可在不同浏览器中通过邀请码加入，并共同完成需求、三组 Top3 推荐、申请审批、投票、确定地点、日历及手账。新活动由 Node.js 服务和 SQLite 保存；服务器校验成员令牌，其他成员的私密出发地不会返回给当前用户。

@@ -7,7 +7,7 @@ const { isDeepStrictEqual } = require('node:util');
 const M = require('./core');
 
 const digest = token => createHash('sha256').update(token).digest('hex');
-const fail = (status, message) => { const error = new Error(message); error.status = status; throw error; };
+const fail = (status, message, code) => { const error = new Error(message); error.status = status; if (code) error.code = code; throw error; };
 const GUEST_IDENTITY_TTL = 7 * M.DAY;
 const codePattern = /^[A-Z0-9]{6}$/;
 const jpegFrames = new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
@@ -694,7 +694,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         if (input.action === 'rename' && activity.members.find(m => m.id === memberId)?.identityType !== 'account')
           fail(403, '游客昵称在创建或加入活动时确定');
         if (input.action === 'transfer' && memberId === activity.hostId && !effectiveMembers(activity).some(m => m.id === data.id && m.id !== memberId))
-          fail(409, '该成员当前不能接任，请重新选择');
+          fail(409, '该成员当前不能接任，请重新选择', 'INVALID_SUCCESSOR');
         if(input.action==='recommend'||input.data?.recommendation) fail(400,'推荐数据只能由服务端生成');
         const now = Date.now();
         const eligible = ['finish', 'revote'].includes(input.action) ? effectiveMembers(activity, now) : activity.members;

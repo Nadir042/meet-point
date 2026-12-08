@@ -354,7 +354,7 @@
       host(); a.status = 'cancelled'; a.paused = false; a.deadline = null; a.remainingMs = null;
       archiveRound(a, 'cancelled', now);
     } else if (action === 'transfer') {
-      host(); assert(a.members.some(m => m.id === data.id && m.id !== actorId && access(a, m.id, now).allowed), '请选择其他有效成员');
+      host(); assert(a.members.some(m => m.id === data.id && m.id !== actorId && access(a, m.id, now).allowed), '请选择其他有效成员', 'INVALID_SUCCESSOR');
       a.hostId = data.id;
     } else {
       assert(!a.paused, '活动已暂停，请发起者恢复后继续', 'ACTIVITY_PAUSED');
@@ -368,10 +368,10 @@
         }
         case 'remove':
         case 'leave': {
-          assert(a.status !== 'voting', '投票期间不能退出或移除成员');
+          assert(a.status !== 'voting', '投票期间不能退出或移除成员', 'MEMBERS_LOCKED');
           const target = action === 'leave' ? actorId : data.id;
           if (action === 'remove') host();
-          assert(target !== a.hostId, '发起者需要先移交权限才能退出');
+          assert(target !== a.hostId, '发起者需要先移交权限才能退出', 'TRANSFER_REQUIRED');
           assert(a.members.some(m => m.id === target), '成员不存在');
           a.members = a.members.filter(m => m.id !== target);
           delete a.votes[target];
