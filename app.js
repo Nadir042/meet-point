@@ -1075,12 +1075,12 @@
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
   }
-  // Shown both when a signed-in session is disabled mid-use and when a disabled account
-  // tries to log in; the copy follows the existing modal pattern (title + body + actions).
+  // Same shape as the existing notice dialogs: openModal() + one .modal-intro paragraph
+  // + .modal-actions with a single light "知道了" button wired to the close-modal action.
   function showAccountDisabled() {
     const signedIn = !!accountAuth;
     if (signedIn) startFreshGuest();
-    openModal('账号已停用', `<p class="modal-intro">这个账号已被管理员停用，暂时不能登录或继续使用${signedIn ? '，已为你切换回游客身份' : ''}。</p><p class="panel-tip">账号此前的活动记录仍保存在服务器上。如需恢复使用，请联系管理员在「账号管理」中解除停用，然后重新登录。</p><div class="modal-actions"><button class="button primary" data-action="close-modal">知道了</button></div>`, false, 'account-disabled-dialog');
+    openModal('账号已停用', `<p class="modal-intro">这个账号已被管理员停用，暂时不能登录或继续使用${signedIn ? '，已切换回游客身份' : ''}。账号此前的活动记录仍保存在服务器上；如需恢复使用，请联系管理员在「账号管理」中解除停用，然后重新登录。</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button></div>`);
   }
   async function checkAccountDisabled() {
     if (!accountAuth || accountAuth.admin || document.hidden || $('#modal').open) return;
