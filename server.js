@@ -178,9 +178,13 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
       try { store.settleExpiredRounds?.(); }
       catch (error) { console.error('轮次计票失败', error.message); }
     };
-    store.pruneExpiredGuests();
+    const cleanup = () => {
+      try { store.pruneExpiredGuests(); }
+      catch (error) { console.error('活动清理失败', error.message); }
+    };
+    cleanup();
     settle();
-    cleanupTimer = setInterval(() => store.pruneExpiredGuests(), 60000).unref();
+    cleanupTimer = setInterval(cleanup, 60000).unref();
     timer = setInterval(settle, 1000).unref();
   });
   server.on('close', () => { clearInterval(timer); clearInterval(cleanupTimer); });
