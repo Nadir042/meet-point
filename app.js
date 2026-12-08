@@ -266,7 +266,7 @@
     sharedPhotoUrls.clear();
     state.activities = state.activities.filter(a => !sharedActivityIds.has(a.id));
     await renewGuestPresence();
-    const results = await restoreProfile();
+    const results = await restoreProfile().catch(error => { if (!error?.handled) throw error; return []; });
     const activities = visibleActivities();
     state.activeId = activities.find(a => a.id === currentProfile()?.lastActivityId)?.id || activities[0]?.id || state.activeId;
     selectedPoi = null;
@@ -361,7 +361,13 @@
       body: data ? JSON.stringify(data) : undefined
     });
     const result = await response.json();
-    if (!response.ok) { const error = new Error(result.error?.message || result.error || '服务器请求失败'); error.status = response.status; error.code = result.error?.code; throw error; }
+    if (!response.ok) {
+      const error = new Error(result.error?.message || result.error || '服务器请求失败');
+      error.status = response.status;
+      error.code = result.error?.code ?? result.code;
+      if (error.code === 'ACCOUNT_DISABLED') { error.handled = true; showAccountDisabled(); }
+      throw error;
+    }
     return result.success ? result.data : result;
   }
   function acceptShared(result) {
@@ -407,7 +413,7 @@
   function refreshCurrentView() {
     if (accountAuth?.admin || document.hidden || $('#modal').open) return;
     const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
-    refresh?.catch(error => toast(error.message));
+    refresh?.catch(error => { if (!error.handled) toast(error.message); });
   }
   async function perform(action, data = {}) {
     if (!accountAuth && !isShared(active())) { openAccount('login'); throw new Error('请先注册或登录后使用此功能'); }
@@ -527,7 +533,7 @@
       if (['ROUND_STALE', 'VOTING_CLOSED', 'ACTIVITY_COMPLETED'].includes(error.code)) {
         await refreshShared().catch(() => {});
       }
-      toast(error.message);
+      if (!error.handled) toast(error.message);
       return false;
     } finally {
       if(generates){clearInterval(timer);recommendationJob=null;updateRecommendationJob();}
@@ -1068,6 +1074,24 @@
     journal.afterClose();
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
+  }
+  // Shown both when a signed-in session is disabled mid-use and when a disabled account
+  // tries to log in; the copy follows the existing modal pattern (title + body + actions).
+  function showAccountDisabled() {
+    const signedIn = !!accountAuth;
+    if (signedIn) startFreshGuest();
+    openModal('账号已停用', `<p class="modal-intro">这个账号已被管理员停用，暂时不能登录或继续使用${signedIn ? '，已为你切换回游客身份' : ''}。</p><p class="panel-tip">账号此前的活动记录仍保存在服务器上。如需恢复使用，请联系管理员在「账号管理」中解除停用，然后重新登录。</p><div class="modal-actions"><button class="button primary" data-action="close-modal">知道了</button></div>`, false, 'account-disabled-dialog');
+  }
+  async function checkAccountDisabled() {
+    if (!accountAuth || accountAuth.admin || document.hidden || $('#modal').open) return;
+    const token = accountAuth.token;
+    try {
+      const response = await fetch('/api/account', { headers: { Authorization: `Bearer ${token}` } });
+      if (response.ok) return;
+      const body = await response.json().catch(() => ({}));
+      if ((body.error?.code ?? body.code) !== 'ACCOUNT_DISABLED' || accountAuth?.token !== token) return;
+      showAccountDisabled();
+    } catch { /* Offline: keep the current session and retry on the next tick. */ }
   }
   function openAccount(mode = 'login') {
     const registering = mode === 'register';
@@ -1661,7 +1685,9 @@
           if (submit.dataset.label) submit.innerHTML = submit.dataset.label;
         }
         const message = form.querySelector('.auth-error');
-        if (message) message.textContent = error.message;
+        if (message && !error.handled) message.textContent = error.message;
+      } else if (error.handled) {
+        // The disabled-account dialog above already explains it.
       } else if (form.id === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     } finally {
@@ -1832,7 +1858,8 @@
   synchronizeTime(); render();
   setInterval(synchronizeTime, 1000);
   setInterval(refreshCurrentView, 5000);
-  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); } });
+  setInterval(checkAccountDisabled, 20000);
+  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); checkAccountDisabled(); } });
   if (storageWarning) toast(storageWarning);
   function showLogoutNotice() {
     if (document.hidden) return;
@@ -1870,6 +1897,6 @@
       history.replaceState(null, '', url);
     }
   }).catch(async error => {
-    toast(error.message);
+    if (!error.handled) toast(error.message);
   });
 })();

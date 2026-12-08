@@ -26,12 +26,45 @@ test('管理员精确查询、停用和恢复账号，原活动保留且所有�
   assert.throws(() => store.setAccountDisabled(admin, 'admin', true), { status: 403 });
   store.setAccountDisabled(admin, user.username, true);
   assert.equal(store.lookupAccount(admin, user.username).disabled, true);
-  assert.throws(() => store.login(user), { status: 403 });
-  assert.throws(() => store.get(activity.id, first), { status: 401 });
+  assert.throws(() => store.login(user), { status: 403, code: 'ACCOUNT_DISABLED' });
+  assert.throws(() => store.get(activity.id, first), { status: 403, code: 'ACCOUNT_DISABLED' });
   store.setAccountDisabled(admin, user.username, false);
   for (const token of [first, second])
     assert.throws(() => store.account(token), { status: 401 });
   assert.equal(store.listAccountActivities(store.login(user).token).activities[0].id, activity.id);
+});
+
+test('停用账号在登录与被踢出时都返回 ACCOUNT_DISABLED，恢复后回到普通过期', async t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  const server = createServer(store);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const password = 'password123';
+  const admin = store.register({ username: 'admin_notice', password }).token;
+  store.grantAdmin('admin_notice');
+  const member = store.register({ username: 'member_notice', password }).token;
+  store.create({ title: '停用演示', nickname: '小陈' }, member);
+
+  store.setAccountDisabled(admin, 'member_notice', true);
+  const login = await fetch(base + '/api/account/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'member_notice', password })
+  });
+  const loginBody = await login.json();
+  assert.equal(login.status, 403);
+  assert.equal(loginBody.code, 'ACCOUNT_DISABLED', '登录需要可识别的停用错误码');
+  assert.equal(loginBody.error, '账号已停用');
+
+  const kicked = await fetch(base + '/api/account/activities', { headers: { Authorization: `Bearer ${member}` } });
+  assert.equal(kicked.status, 403, '页面内旧令牌要能区分停用与过期');
+  assert.equal((await kicked.json()).code, 'ACCOUNT_DISABLED');
+
+  store.setAccountDisabled(admin, 'member_notice', false);
+  const expired = await fetch(base + '/api/account/activities', { headers: { Authorization: `Bearer ${member}` } });
+  assert.equal(expired.status, 401, '解除停用后旧令牌仍然是普通过期登录');
 });
 
 test('管理员只能巡查目标账号参与的活动及目标账号发布的手账内容', t => {

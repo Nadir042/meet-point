@@ -125,6 +125,9 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     CREATE TABLE IF NOT EXISTS account_sessions (
       token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS disabled_sessions (
+      token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, created_at INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS feedback (
       id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id),
       category TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL,
@@ -193,6 +196,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
   const guestActivity = db.prepare('SELECT activity_id FROM sessions WHERE token_hash = ?');
   const findAccount = db.prepare('SELECT * FROM accounts WHERE username = ?');
   const findAccountSession = db.prepare('SELECT account_id, expires_at FROM account_sessions WHERE token_hash = ?');
+  const findDisabledSession = db.prepare('SELECT account_id FROM disabled_sessions WHERE token_hash = ?');
   const findAccountMember = db.prepare('SELECT member_id FROM account_memberships WHERE account_id = ? AND activity_id = ?');
   const accountActivities = db.prepare('SELECT a.payload, m.member_id FROM account_memberships m JOIN activities a ON a.id = m.activity_id WHERE m.account_id = ?');
   const expiredGuestMember = db.prepare(`SELECT 1 FROM sessions s
@@ -215,7 +219,13 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
   const accountFor = token => {
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) fail(401, '请先登录账号');
     const session = findAccountSession.get(digest(token));
-    if (!session || session.expires_at <= Date.now()) fail(401, '账号登录已过期，请重新登录');
+    if (!session || session.expires_at <= Date.now()) {
+      // Disabling an account deletes its sessions. The tombstone lets the browser tell
+      // "your account was disabled" apart from a plain expired login.
+      if (!session && findDisabledSession.get(digest(token))) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
+      fail(401, '账号登录已过期，请重新登录');
+    }
+    if (isDisabled(session.account_id)) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
     return session.account_id;
   };
   const isAdmin = id => !!db.prepare('SELECT 1 FROM administrators WHERE account_id = ?').get(id);
@@ -265,7 +275,10 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
   const authenticate = (id, token) => {
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) fail(401, '请先以活动成员身份加入');
     const row = findSession.get(digest(token), id);
-    if (!row && !findAccountSession.get(digest(token))) fail(401, '活动身份无效或已过期');
+    if (!row && !findAccountSession.get(digest(token))) {
+      if (findDisabledSession.get(digest(token))) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
+      fail(401, '活动身份无效或已过期');
+    }
     const accountId = row ? null : accountFor(token);
     const memberId = row?.member_id || findAccountMember.get(accountId, id)?.member_id;
     if (!memberId) fail(403, '该账号尚未加入此活动');
@@ -403,7 +416,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       const supplied = scryptSync(password, account.salt, 64);
       if (!timingSafeEqual(supplied, Buffer.from(account.password_hash, 'hex'))) fail(401, '账号或密码不正确');
       return withWrite(() => {
-        if (isDisabled(account.id)) fail(403, '账号已停用');
+        if (isDisabled(account.id)) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
         return { account: { id: account.id, username, admin: isAdmin(account.id) }, token: issueAccountToken(account.id) };
       });
     },
@@ -486,7 +499,13 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         if (typeof disabled !== 'boolean') fail(400, '账号状态无效');
         if (disabled) {
           db.prepare('INSERT OR IGNORE INTO disabled_accounts VALUES (?)').run(target.id);
+          // Remember the sessions we revoke so the next request can say "account disabled"
+          // instead of a generic expired login. Tombstones expire with the session window.
+          const revoked = db.prepare('SELECT token_hash FROM account_sessions WHERE account_id = ?').all(target.id);
           db.prepare('DELETE FROM account_sessions WHERE account_id = ?').run(target.id);
+          const remember = db.prepare('INSERT OR REPLACE INTO disabled_sessions VALUES (?, ?, ?)');
+          for (const row of revoked) remember.run(row.token_hash, target.id, Date.now());
+          db.prepare('DELETE FROM disabled_sessions WHERE created_at < ?').run(Date.now() - 7 * M.DAY);
         } else {
           if (isDisabled(target.id)) {
             for (const row of accountActivities.all(target.id)) {
@@ -497,6 +516,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
             }
           }
           db.prepare('DELETE FROM disabled_accounts WHERE account_id = ?').run(target.id);
+          db.prepare('DELETE FROM disabled_sessions WHERE account_id = ?').run(target.id);
         }
         return accountStatus(target);
       });
