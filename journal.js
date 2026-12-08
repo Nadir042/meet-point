@@ -383,7 +383,7 @@ window.createMeetPointJournal = function (ctx) {
     'journal-photo-close': () => document.getElementById('journal-photo-dialog')?.close(),
     'calendar-date': value => { setDate(value); render(); revealSelectedDay(); },
     'month-prev': () => shift(-1), 'month-next': () => shift(1),
-    'month-today': () => { setDate(M.dateKey()); render(); },
+    'month-today': () => { setDate(M.dateKey()); render(); document.querySelector('[data-action="month-today"]')?.focus({ preventScroll: true }); },
     'create-on-date': () => create(selectedDate),
     'open-journal': id => open(id),
     'journal-planning': id => { if (!beforeClose()) return; session.origin = null; document.getElementById('modal').close(); afterClose(); document.body.classList.remove('modal-open'); activate(id, 'recommend'); render(); },
@@ -427,7 +427,7 @@ window.createMeetPointJournal = function (ctx) {
       if (activity) appendPendingPhotos([...target.files], activity);
       target.value = '';
     }
-    if (target.id === 'calendar-month' && /^\d{4}-\d{2}$/.test(target.value)) { setDate(target.value + '-01'); render(); }
+    if (target.id === 'calendar-month' && /^\d{4}-\d{2}$/.test(target.value)) { setDate(target.value + '-01'); render(); document.getElementById('calendar-month')?.focus({ preventScroll: true }); }
     if (target.id === 'journal-identity' && !isShared(active())) {
       if (!beforeClose()) { target.value = viewer(); return; }
       getState().identities[active().id] = target.value; ctx.save(); open();

@@ -7,6 +7,9 @@ const { buildDemoActivities, DEMO_MARKER } = require('../../demo-data');
 (async()=>{
   const store=openStore(':memory:');
   const entry=buildDemoActivities().find(item=>item.activity.status==='collecting' && item.activity.members.length>1);
+  entry.activity.title='和许久未见的伙伴一起探索城市街角，留下值得反复翻阅的相聚回忆，'.repeat(2).slice(0,40);
+  entry.activity.members[1].name='这是最长十六个汉字昵称的伙伴甲乙'.slice(0,16);
+  entry.activity.members[2].name='abcdefghijklmnop';
   store.replaceDemoAccount({marker:DEMO_MARKER,username:'surface_qa',password:'password123',entries:[entry]});
   const server=createServer(store,{});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({channel:'msedge'});

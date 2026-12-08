@@ -12,7 +12,8 @@
   function identitySnapshot() {
     const profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
     const sessions = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}');
-    const credentials = Object.keys(sessions).sort().map(key => [key, sessions[key].token]);
+    // Account activity memberships can change without changing the signed-in identity.
+    const credentials = profiles?.activeId?.startsWith('account:') ? [] : Object.keys(sessions).sort().map(key => [key, sessions[key].token]);
     return JSON.stringify([localStorage.getItem(ACCOUNT_KEY), profiles?.activeId, profiles?.lastGuestId,
       profiles?.list?.map(profile => profile.id).sort(), credentials]);
   }
@@ -185,35 +186,49 @@
   const currentProfile = () => profiles.list.find(profile => profile.id === profiles.activeId);
   const isAccount = () => currentProfile()?.kind === 'account';
   const visibleActivities = () => state.activities.filter(a => profiles.activeId === 'examples' ? !sharedActivityIds.has(a.id) : !!sessionFor(a.id));
-  async function restoreProfile() {
+  async function restoreActivities(calendarOnly = false) {
     const profileId = profiles.activeId;
+    const canRestore = () => profiles.activeId === profileId && (!calendarOnly || view === 'calendar' && !$('#modal').open);
     if (isAccount()) {
       const token = accountAuth.token;
       if (accountAuth.admin) {
         await api('/api/account', 'GET', undefined, token);
         return [];
       }
+      const snapshots = new Map(state.activities.map(activity => [activity.id, JSON.stringify(activity)]));
       const result = await api('/api/account/activities', 'GET', null, token);
-      if (accountAuth?.token !== token || profiles.activeId !== profileId) return [];
-      for (const key of Object.keys(sharedSessions)) if (key.startsWith(`${profileId}|`)) delete sharedSessions[key];
+      if (accountAuth?.token !== token || !canRestore()) return [];
+      const incomingIds = new Set(result.activities.map(activity => activity.id));
+      for (const key of Object.keys(sharedSessions)) {
+        const id = sessionActivityId(key);
+        if (key.startsWith(`${profileId}|`) && !incomingIds.has(id) && JSON.stringify(state.activities.find(activity => activity.id === id)) === snapshots.get(id)) delete sharedSessions[key];
+      }
       for (const activity of result.activities) {
+        if (JSON.stringify(state.activities.find(item => item.id === activity.id)) !== snapshots.get(activity.id)) continue;
         sharedSessions[sessionKey(profileId, activity.id)] = { token: accountAuth.token, title: activity.title, name: activity.members.find(m => m.id === activity.viewerId)?.name, profileId };
         if (profiles.activeId === profileId) acceptShared({ activity });
       }
       saveProfiles();
-      const feedback = await api('/api/feedback', 'GET', undefined, token);
-      if (accountAuth?.token === token) accountFeedback = feedback.items;
       return [];
     }
     return Promise.allSettled(Object.entries(sharedSessions).filter(([, session]) => session.profileId === profileId).map(async ([key, session]) => {
       try {
         const result = await api(`/api/activities/${sessionActivityId(key)}`, 'GET', null, session.token);
-        if (profiles.activeId === profileId) acceptShared(result);
+        if (canRestore()) acceptShared(result);
       } catch (error) {
         if (error.status === 403 || error.status === 401) { delete sharedSessions[key]; saveProfiles(); return; }
         throw error;
       }
     }));
+  }
+  async function restoreProfile() {
+    const profileId = profiles.activeId, token = accountAuth?.token;
+    const results = await restoreActivities();
+    if (token && !accountAuth?.admin && accountAuth?.token === token && profiles.activeId === profileId) {
+      const feedback = await api('/api/feedback', 'GET', undefined, token);
+      if (accountAuth?.token === token) accountFeedback = feedback.items;
+    }
+    return results;
   }
   function guestSessions(profileId) {
     return Object.entries(sharedSessions).filter(([, session]) => session.profileId === profileId);
@@ -368,6 +383,31 @@
       acceptShared(result);
       if (show) render();
     }
+  }
+  let calendarRefreshing = false;
+  async function refreshCalendarActivities() {
+    if (calendarRefreshing || profiles.activeId === 'examples') return;
+    calendarRefreshing = true;
+    const profileId = profiles.activeId;
+    const before = JSON.stringify(visibleActivities());
+    try {
+      const results = await restoreActivities(true);
+      if (profileId !== profiles.activeId || view !== 'calendar' || $('#modal').open) return;
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
+      if (before === JSON.stringify(visibleActivities())) return;
+      const focused = document.activeElement;
+      const selector = focused.id ? `#${CSS.escape(focused.id)}` : focused.dataset.action ? `[data-action="${CSS.escape(focused.dataset.action)}"]${focused.dataset.value ? `[data-value="${CSS.escape(focused.dataset.value)}"]` : ''}` : null;
+      const scroll = window.scrollY;
+      render();
+      if (selector) document.querySelector(selector)?.focus({ preventScroll: true });
+      window.scrollTo(0, scroll);
+    } finally { calendarRefreshing = false; }
+  }
+  function refreshCurrentView() {
+    if (accountAuth?.admin || document.hidden || $('#modal').open) return;
+    const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
+    refresh?.catch(error => toast(error.message));
   }
   async function perform(action, data = {}) {
     if (!accountAuth && !isShared(active())) { openAccount('login'); throw new Error('请先注册或登录后使用此功能'); }
@@ -1397,7 +1437,7 @@
       try { await navigator.clipboard.writeText(url.href); toast(isShared(active()) ? '邀请链接已复制，可发送给其他设备' : '本机示例链接已复制，仅当前浏览器可用'); }
       catch { openModal('复制邀请链接', `<p class="modal-intro">请手动复制下方链接。${isShared(active()) ? '其他设备可通过链接加入。' : '本机示例仅当前浏览器可用。'}</p><label>邀请链接<input readonly value="${esc(url.href)}" onclick="this.select()"></label>`); }
     },
-    about: () => openModal('关于这本相聚手账', '<p class="modal-intro">根据 7-eleven engineering 的 MeetPoint SRS V1.1 实现的演示。</p><ul class="about-list"><li>新建活动可跨设备完成邀请、需求、三组 Top3 推荐、申请审批、多轮投票与手账记录。</li><li>共享活动由服务器和 SQLite 保存；游客可以创建和加入活动、填写需求及投票。</li><li>旧示例活动只保存在当前浏览器。登录后的示例手账为独立只读内容，不计入个人活动。</li><li>反馈表单仍为本机演示数据；管理员流程尚未接入共享服务。</li><li>共享活动的地点、路线与静态地图来自高德；本机示例仍使用演示数据。</li><li>演示环境将登录令牌保存在本浏览器；正式部署还需要 HTTPS、访问频率限制和数据库备份。</li></ul>')
+    about: () => openModal('关于这本相聚手账', '<p class="modal-intro">根据 7-eleven engineering 的 MeetPoint SRS V1.1 实现的演示。</p><ul class="about-list"><li>新建活动可跨设备完成邀请、需求、三组 Top3 推荐、申请审批、多轮投票与手账记录。</li><li>共享活动由服务器和 SQLite 保存；游客可以创建和加入活动、填写需求及投票。</li><li>旧示例活动只保存在当前浏览器。登录后的示例手账为独立只读内容，不计入个人活动。</li><li>登录账号提交的反馈保存在服务器，管理员可查看并处理；提交人可以查看自己的处理状态。</li><li>共享活动的地点、路线与静态地图来自高德；本机示例仍使用演示数据。</li><li>演示环境将登录令牌保存在本浏览器；正式部署还需要 HTTPS、访问频率限制和数据库备份。</li></ul>')
   };
   function activate(id, nextView = 'calendar') {
     state.activeId = id; state.identities[id] ||= active().hostId; selectedPoi = null; view = nextView; save();
@@ -1792,8 +1832,8 @@
   try { save(); } catch (error) { storageWarning = error.message; }
   synchronizeTime(); render();
   setInterval(synchronizeTime, 1000);
-  setInterval(() => { if (!accountAuth?.admin && !document.hidden && !$('#modal').open && isShared(active())) refreshShared().catch(error => toast(error.message)); }, 5000);
-  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); if (isShared(active())) refreshShared().catch(error => toast(error.message)); } });
+  setInterval(refreshCurrentView, 5000);
+  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); } });
   if (storageWarning) toast(storageWarning);
   function showLogoutNotice() {
     if (document.hidden) return;
