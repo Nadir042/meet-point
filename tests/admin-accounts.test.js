@@ -67,6 +67,25 @@ test('停用账号在登录与被踢出时都返回 ACCOUNT_DISABLED，恢复后
   assert.equal(expired.status, 401, '解除停用后旧令牌仍然是普通过期登录');
 });
 
+test('活动页会把被停用成员标注为账号已停用', () => {
+  const store = openStore(':memory:');
+  try {
+    const admin = store.register({ username: 'flag_admin', password: 'password123' }).token;
+    store.grantAdmin('flag_admin');
+    const host = store.register({ username: 'flag_host', password: 'password123' }).token;
+    const guest = store.register({ username: 'flag_member', password: 'password123' }).token;
+    const { activity } = store.create({ title: '停用标记', nickname: '甲', date: '2026-12-20', time: '18:30' }, host);
+    store.join({ code: activity.code, nickname: '乙' }, guest);
+    store.setAccountDisabled(admin, 'flag_member', true);
+
+    const view = store.get(activity.id, host).activity;
+    const disabled = view.members.find(member => member.name === '乙');
+    assert.equal(disabled.disabled, true, '其他成员要能看到停用标记');
+    assert.equal(view.members.find(member => member.name === '甲').disabled, undefined);
+    assert.equal(view.voteStatus.totalMembers, 1, '停用成员不再计入有效成员');
+  } finally { store.close(); }
+});
+
 test('管理员只能巡查目标账号参与的活动及目标账号发布的手账内容', t => {
   const store = openStore(':memory:');
   t.after(() => store.close());

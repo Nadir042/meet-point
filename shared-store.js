@@ -263,12 +263,15 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     const participants = { ...activity, members: eligible };
     const voteStatus = M.voteStatus(activity, viewerId, eligible);
     const visibleRoutes = new Set(a.members.filter(m => m.shared || m.id === viewerId).map(m => m.id));
+    // Disabled members drop out of recommendations and votes; flag them so the activity
+    // page can explain the missing seat instead of silently hiding a person.
+    const disabled = new Set(disabledMembers.all(a.id).map(row => row.member_id));
     return {
       ...activity, viewerId, ...(viewerId === a.hostId ? { successorIds: eligible.filter(m => m.id !== a.hostId).map(m => m.id) } : {}), requirementsReady: M.ready(participants), recommendationProgress: M.recommendationProgress(participants), voteStatus,
       votes: voteStatus.myVote ? { [viewerId]: voteStatus.myVote } : {},
       candidates: activity.candidates.map(p => ({ ...p, routes: (p.routes || []).filter(r => visibleRoutes.has(r.memberId)) })),
       members: M.visibleMembers(a, viewerId).map((m, i) => ({
-        ...m, ready: !!a.members[i].origin, originReady: !!a.members[i].origin
+        ...m, ready: !!a.members[i].origin, originReady: !!a.members[i].origin, ...(disabled.has(m.id) ? { disabled: true } : {})
       }))
     };
   };
