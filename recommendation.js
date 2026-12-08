@@ -6,6 +6,10 @@ const fail = (code, message, retryable = false) => Object.assign(new Error(messa
 const valid = p => p && Number.isFinite(p.lng) && Number.isFinite(p.lat) && Math.abs(p.lng) <= 180 && Math.abs(p.lat) <= 90;
 const distance = (a,b) => Math.hypot((a.lng-b.lng)*Math.cos(a.lat*Math.PI/180)*111320,(a.lat-b.lat)*111320);
 const score = n => Math.round(Math.max(0,Math.min(10,n))*10)/10;
+const FAIRNESS_HALF_SCORE_MINUTES = 30;
+const CONVENIENCE_HALF_SCORE_MINUTES = 90;
+const TRANSFER_PENALTY_MINUTES = 9;
+const travelScore = (minutes, halfScoreMinutes) => score(10 * 2 ** (-minutes / halfScoreMinutes));
 const venueCost = p => p.venueCostStatus==='known'&&Number.isFinite(p.venueCost)&&p.venueCost>=0?p.venueCost:null;
 function memberSearchPreferences(member,type){
   const explicit=Array.isArray(member.preferenceSelections);
@@ -49,17 +53,36 @@ function rank(activity, places, round, selections=activity.members.map(m=>member
   const pool = places.map(p => {
     const times = p.routes.map(r=>r.minutes), minMinutes=Math.min(...times), maxMinutes=Math.max(...times);
     const averageMinutes=times.reduce((a,b)=>a+b,0)/times.length, gapMinutes=maxMinutes-minMinutes;
+    const variance=times.reduce((sum,minutes)=>sum+(minutes-averageMinutes)**2,0)/times.length;
+    const standardDeviationMinutes=Math.sqrt(variance);
+    const maxAdjustedMinutes=Math.max(...p.routes.map(route=>route.minutes + (route.transfers || 0) * TRANSFER_PENALTY_MINUTES));
     const matches=selections.map(({presets,custom,unrestricted})=>{
       if(unrestricted)return p.rating==null?null:score(p.rating*2);
       const terms=[...presets,...custom];
       return terms.length?(terms.some(preference=>matchesPreference(p,preference))?10:4):null;
     }).filter(Number.isFinite);
-    const dimensions={fairness:score(10-gapMinutes/6),time:score(10-averageMinutes/9),preference:matches.length?score(matches.reduce((a,b)=>a+b,0)/matches.length):null,convenience:score(10-maxMinutes/9-Math.max(...p.routes.map(r=>r.transfers||0)))};
+    const dimensions={
+      fairness:travelScore(standardDeviationMinutes,FAIRNESS_HALF_SCORE_MINUTES),
+      time:score(10-averageMinutes/9),
+      preference:matches.length?score(matches.reduce((a,b)=>a+b,0)/matches.length):null,
+      convenience:travelScore(maxAdjustedMinutes,CONVENIENCE_HALF_SCORE_MINUTES)
+    };
+    const routeSummary={averageMinutes,minMinutes,maxMinutes,gapMinutes,standardDeviationMinutes,maxAdjustedMinutes};
     const values=Object.values(dimensions).filter(Number.isFinite);
-    return {...p,venueCost:venueCost(p),venueCostStatus:venueCost(p)===null?'unknown':'known',budgetStatus:budgetStatus(activity,p),id:`c_${round}_${p.placeId}`,round,average:Math.round(averageMinutes),gap:gapMinutes,area:p.address,subtitle:p.category,line:'高德路线',illustration:'building',x:50,y:50,routeSummary:{averageMinutes:Math.round(averageMinutes),minMinutes,maxMinutes,gapMinutes},dimensions,score:score(values.reduce((a,b)=>a+b,0)/values.length),reasons:[gapMinutes<=12?'全体成员预计出行时间较接近':'已综合比较全体成员的出行时间', ...(dimensions.preference>=8?['地点类别或名称较符合成员偏好']:[]),...(dimensions.convenience>=7?['整体出行较方便']:[]),...candidateNotes(activity,p,preferences),'评分按可获取的有效维度等权计算']};
+    return {...p,venueCost:venueCost(p),venueCostStatus:venueCost(p)===null?'unknown':'known',budgetStatus:budgetStatus(activity,p),id:`c_${round}_${p.placeId}`,round,average:Math.round(averageMinutes),gap:gapMinutes,area:p.address,subtitle:p.category,line:'高德路线',illustration:'building',x:50,y:50,routeSummary,dimensions,score:score(values.reduce((a,b)=>a+b,0)/values.length),reasons:[gapMinutes<=12?'全体成员预计出行时间较接近':'已综合比较全体成员的出行时间', ...(dimensions.preference>=8?['地点类别或名称较符合成员偏好']:[]),...(dimensions.convenience>=7?['整体出行较方便']:[]),...candidateNotes(activity,p,preferences),'评分按可获取的有效维度等权计算']};
   }).sort((a,b)=>budgetPriority(a,b)||b.score-a.score||a.placeId.localeCompare(b.placeId));
   pool.forEach((p,i)=>p.overallRank=i+1);
-  const groups=Object.fromEntries(['fairness','preference','convenience'].map(k=>[k,[...pool].sort((a,b)=>budgetPriority(a,b)||(b.dimensions[k]??-1)-(a.dimensions[k]??-1)||b.score-a.score||a.placeId.localeCompare(b.placeId)).slice(0,3).map(p=>p.id)]));
+  // Compare travel metrics before rounding the scores shown in the UI.
+  const compare={
+    fairness:(a,b)=>a.routeSummary.standardDeviationMinutes-b.routeSummary.standardDeviationMinutes||a.gap-b.gap,
+    preference:(a,b)=>(b.dimensions.preference??-1)-(a.dimensions.preference??-1),
+    convenience:(a,b)=>a.routeSummary.maxAdjustedMinutes-b.routeSummary.maxAdjustedMinutes||
+      a.routeSummary.averageMinutes-b.routeSummary.averageMinutes
+  };
+  const groups=Object.fromEntries(Object.entries(compare).map(([group,metric])=>[
+    group,[...pool].sort((a,b)=>budgetPriority(a,b)||metric(a,b)||b.score-a.score||a.placeId.localeCompare(b.placeId))
+      .slice(0,3).map(p=>p.id)
+  ]));
   const ids=new Set(Object.values(groups).flat());
   return {round,groups,candidates:pool.filter(p=>ids.has(p.id)),warnings:pool.length<3?['可用候选不足三个，已返回实际数量']:[]};
 }

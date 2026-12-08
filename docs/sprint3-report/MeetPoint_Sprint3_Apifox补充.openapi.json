@@ -1,0 +1,633 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MeetPoint Sprint 3 管理员与反馈接口补充",
+    "version": "3.0.0",
+    "description": "补充原 Sprint 2 契约中缺失的 8 项操作。代码对照版，未代替 Apifox 实际执行验收。错误响应不使用 success/data 包装。请配置独立测试环境，停用账号会使其旧会话失效。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "security": [
+    {
+      "accountBearer": []
+    }
+  ],
+  "paths": {
+    "/api/feedback": {
+      "post": {
+        "summary": "提交用户反馈",
+        "tags": [
+          "用户反馈"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要登录账号令牌。",
+        "responses": {
+          "201": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Feedback"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "功能建议",
+                      "体验问题",
+                      "推荐结果",
+                      "其他反馈"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "服务端 trim 后校验"
+                  }
+                },
+                "required": [
+                  "category",
+                  "content"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "submitFeedback"
+      },
+      "get": {
+        "summary": "查询本人反馈",
+        "tags": [
+          "用户反馈"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要登录账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Feedback"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listMyFeedback"
+      }
+    },
+    "/api/admin/feedback": {
+      "get": {
+        "summary": "查询所有用户反馈",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminFeedback"
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listAdminFeedback"
+      }
+    },
+    "/api/admin/feedback/{feedbackId}": {
+      "patch": {
+        "summary": "将反馈标记为已处理",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "已处理"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "feedbackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "已处理"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "updateFeedbackStatus"
+      }
+    },
+    "/api/admin/account": {
+      "get": {
+        "summary": "精确查询账号状态",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "完整用户名，精确查询"
+          }
+        ],
+        "operationId": "lookupAccount"
+      },
+      "patch": {
+        "summary": "停用或恢复普通账号",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "disabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "username",
+                  "disabled"
+                ]
+              }
+            }
+          }
+        },
+        "operationId": "setAccountDisabled"
+      }
+    },
+    "/api/admin/account/activities": {
+      "get": {
+        "summary": "巡查目标账号活动与其本人手账",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "成功，直接返回对象，不使用 success/data 包装",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "activities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "time": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "paused": {
+                            "type": "boolean"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "feelings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "comments": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "photos": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "完整用户名，精确查询"
+          }
+        ],
+        "operationId": "reviewAccountActivities"
+      }
+    },
+    "/api/admin/account/activities/{activityId}/photos/{photoId}": {
+      "get": {
+        "summary": "读取目标账号发布的手账照片",
+        "tags": [
+          "管理员"
+        ],
+        "description": "依据 main 83562a4 的 server.js、shared-store.js。需要管理员账号令牌。",
+        "responses": {
+          "200": {
+            "description": "照片原始字节；仅允许目标账号发布的照片",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "错误响应，参见服务端 HTTP 状态码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "完整用户名，精确查询"
+          },
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "operationId": "reviewAccountPhoto"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accountBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "登录账号令牌，不是活动成员令牌"
+      }
+    },
+    "schemas": {
+      "Feedback": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "功能建议",
+              "体验问题",
+              "推荐结果",
+              "其他反馈"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unix 毫秒"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "待处理",
+              "已处理"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "content",
+          "createdAt",
+          "status"
+        ]
+      },
+      "AccountStatus": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "admin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "username",
+          "disabled",
+          "admin"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "AdminFeedback": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Feedback"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "username"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -189,6 +189,10 @@
     const profileId = profiles.activeId;
     if (isAccount()) {
       const token = accountAuth.token;
+      if (accountAuth.admin) {
+        await api('/api/account', 'GET', undefined, token);
+        return [];
+      }
       const result = await api('/api/account/activities', 'GET', null, token);
       if (accountAuth?.token !== token || profiles.activeId !== profileId) return [];
       for (const key of Object.keys(sharedSessions)) if (key.startsWith(`${profileId}|`)) delete sharedSessions[key];
@@ -521,9 +525,9 @@
       : [['overview', '我的活动', 'grid'], ['feedback', '意见反馈', 'chat']];
     return `<header class="site-header">
       <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>
-      <div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>
+      ${accountAuth?.admin ? '' : `<div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>`}
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
-      <button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>
+      ${accountAuth?.admin ? '' : `<button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>`}
     </header>`;
   }
   function activityHeader() {
@@ -902,7 +906,20 @@
       <footer class="landing-footer"><a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top"><span>Meet</span><i></i><span>Point</span></a><p>让每个人，都离相聚更近一点。</p><small>© 2026 7-eleven engineering</small></footer>
     </div>`;
   }
+  function adminWorkspace() {
+    return `<div class="app-shell admin-workspace">${header()}
+      <main><section class="admin-intro"><div><h1>管理工作台<span>.</span></h1><p>巡查账号与手账，处理用户反馈。</p></div><img src="./assets/members-meeting.png" alt=""></section>
+        <nav class="admin-tools" aria-label="管理功能">
+          <button class="admin-tool" data-action="admin-accounts"><span class="admin-tool-copy"><strong>账号管理</strong><span>查询账号、查看手账和管理账号状态</span><span class="admin-link">管理账号 ${icon('arrow')}</span></span><img src="./assets/workspace-ticket.png" alt=""></button>
+          <button class="admin-tool" data-action="admin-feedback"><span class="admin-tool-copy"><strong>用户反馈</strong><span>阅读用户意见，更新处理状态</span><span class="admin-link">查看反馈 ${icon('arrow')}</span></span><img src="./assets/feedback-idea.png" alt=""></button>
+        </nav></main></div>`;
+  }
   function render() {
+    if (accountAuth?.admin && appSurface === 'workspace') {
+      document.body.dataset.surface = 'workspace';
+      $('#app').innerHTML = adminWorkspace();
+      return;
+    }
     document.body.dataset.surface = appSurface;
     if (appSurface === 'landing') {
       document.body.classList.remove('landing-ready');
@@ -1170,8 +1187,14 @@
   }
   function scoreDetails(p) {
     const a=active();
-    return '<div class="detail-score"><span>综合参考分</span><strong>'+p.score.toFixed(1)+'</strong><p>有效维度等权平均；预算无可靠消费数据时不扣分。</p></div>'+
+    const metrics = p.routeSummary;
+    const hasTravelMetrics = Number.isFinite(metrics?.standardDeviationMinutes) && Number.isFinite(metrics?.maxAdjustedMinutes);
+    const travelDetails = hasTravelMetrics ? `<p>耗时标准差 ${formatScore(metrics.standardDeviationMinutes)} 分钟，最长与最短相差 ${esc(metrics.gapMinutes)} 分钟。</p>
+    <p>最长预计用时 ${esc(metrics.maxMinutes)} 分钟，最高折算用时 ${metrics.maxAdjustedMinutes} 分钟（每次换乘计入 9 分钟）。</p>` : '';
+    const scoreNote = hasTravelMetrics ? '综合分取有效维度平均值，榜单优先展示确认符合预算的地点。' : '有效维度等权平均；预算无可靠消费数据时不扣分。';
+    return '<div class="detail-score"><span>综合参考分</span><strong>'+p.score.toFixed(1)+'</strong><p>'+scoreNote+'</p></div>'+
     '<div>'+Object.entries(p.dimensions).map(([key,value])=>'<p>'+esc(({fairness:'公平性',time:'整体耗时',preference:'偏好匹配',convenience:'便利性'})[key]||key)+'：'+formatScore(value)+'</p>').join('')+'</div>'+
+    travelDetails+
     '<p>'+esc((p.reasons||[]).join('；'))+'</p><table><tr><th>成员</th><th>交通方式</th><th>时间</th><th>费用</th></tr>'+p.routes.map(r=>'<tr><td>'+esc(a.members.find(m=>m.id===r.memberId)?.name||'成员')+'</td><td>'+esc(r.mode||'未知')+'</td><td>'+r.minutes+' 分钟</td><td>'+(r.costStatus==='known'?esc(String(r.cost))+' 元':r.costStatus==='not_applicable'?'不适用':'未知')+'</td></tr>').join('')+'</table><p>仅显示本人和公开位置成员的路线；多选交通方式时采用耗时最短的有效路线。地图费用为预计费用，驾车油费和停车费未知。</p>';
   }
   function details(id) {
@@ -1234,6 +1257,10 @@
     'reject-request': id => openModal('拒绝申请并说明原因', `<form id="reject-form"><input type="hidden" name="id" value="${esc(id)}"><label>原因（所有成员可见）<textarea name="reason" maxlength="300" required></textarea></label><button type="submit" class="button primary">确认拒绝</button></form>`),
     'recommend-group': value => { group = value; selectedPoi = null; render(); document.getElementById(`tab-${value}`)?.focus({ preventScroll: true }); },
     'identity-info': () => {
+      if (accountAuth?.admin) {
+        openModal('我的账号', `<div class="identity-settings"><p class="identity-current">管理员 <strong>${esc(accountAuth.username)}</strong></p><div class="identity-actions"><button class="button light" data-action="edit-avatar">修改头像</button><button class="text-button" data-action="account-logout">退出登录</button></div></div>`);
+        return;
+      }
       if (profiles.activeId === 'examples') {
         const a = active();
         openModal('身份与示例视角', `<p class="modal-intro">小林等成员和历史活动是功能引导数据，不代表真实登录。</p><label>示例成员视角<select id="identity" aria-label="切换示例成员视角">${a.members.map(m => `<option value="${m.id}" ${m.id === viewer() ? 'selected' : ''}>${esc(m.name)}${m.id === a.hostId ? ' · 发起者' : ' · 成员'}</option>`).join('')}</select></label><p class="panel-tip">此处仅改变示例活动的演示视角。</p><button class="text-button" data-action="account-login">注册／登录</button>`);
@@ -1241,7 +1268,7 @@
       }
       const a = active(), belongs = visibleActivities().some(item => item.id === a.id);
       const renameActivity = belongs && isShared(a) ? `<details class="identity-activity"><summary>修改本活动昵称</summary><form id="rename-form" class="identity-form"><label>本活动昵称<input name="name" maxlength="16" required value="${esc(self().name)}"></label><button type="submit" class="button light">保存活动昵称</button></form></details>` : '';
-      const accountSettings = `<p class="identity-current">账号 <strong>${esc(currentProfile().name)}</strong>${belongs ? `<span>本活动昵称：${esc(self().name)}</span>` : ''}</p>${renameActivity}<div class="identity-actions"><button class="button light" data-action="edit-avatar">修改头像</button><button class="button light" data-action="sample-journal">查看示例手账</button>${guestSessions(accountAuth?.previousProfileId).length ? '<button class="button light" data-action="claim-guest">归入游客活动</button>' : ''}${accountAuth?.admin ? '<button class="button light" data-action="admin-accounts">账号管理</button><button class="button light" data-action="admin-feedback">反馈管理</button>' : ''}<button class="text-button" data-action="account-logout">退出登录</button></div>`;
+      const accountSettings = `<p class="identity-current">账号 <strong>${esc(currentProfile().name)}</strong>${belongs ? `<span>本活动昵称：${esc(self().name)}</span>` : ''}</p>${renameActivity}<div class="identity-actions"><button class="button light" data-action="edit-avatar">修改头像</button><button class="button light" data-action="sample-journal">查看示例手账</button>${guestSessions(accountAuth?.previousProfileId).length ? '<button class="button light" data-action="claim-guest">归入游客活动</button>' : ''}<button class="text-button" data-action="account-logout">退出登录</button></div>`;
       const guestSettings = `<p class="identity-current">游客${belongs && isShared(a) ? `<span>本活动昵称：${esc(self().name)}</span>` : ''}</p><p class="identity-help">使用当前浏览器可恢复游客活动，登录后可将活动归入账号。</p><button class="button light" data-action="account-login">注册／登录</button>`;
       openModal(isAccount() ? '我的账号' : '游客身份', `<div class="identity-settings">${isAccount() ? accountSettings : guestSettings}</div>`);
     },
@@ -1532,6 +1559,7 @@
         appSurface = 'workspace';
         closeModal(); await selectProfile(id);
         const pendingNotice = guestSessions(previousProfileId).length ? '。仍有游客记录，可在「我的账号」选择是否归入' : '';
+        if (accountAuth?.admin) { toast('管理员已登录'); return; }
         toast((claimResult.failed.length ? `账号已登录，${claimResult.claimed} 场已归入；${claimResult.failed.map(item => `${item.title}：${item.message}`).join('；')}` : claimResult.claimed ? `账号已登录，${claimResult.claimed} 场游客活动已归入` : '账号已登录') + pendingNotice);
       } else if (form.getAttribute('id') === 'transfer-form') {
         if (await run('transfer', { id: data.get('id') }, '权限已移交，你现在是普通成员')) closeModal();
@@ -1707,6 +1735,7 @@
   window.addEventListener('online', renewGuestPresence);
   document.addEventListener('visibilitychange', renewGuestPresence);
   function synchronizeTime() {
+    if (accountAuth?.admin) return;
     let changed = false;
     state.activities = state.activities.map(a => { if (isShared(a)) return a; const next = M.tick(a); if (next.status !== a.status) changed = true; return next; });
     const accessNow = canAccess();
@@ -1721,8 +1750,8 @@
   try { save(); } catch (error) { storageWarning = error.message; }
   synchronizeTime(); render();
   setInterval(synchronizeTime, 1000);
-  setInterval(() => { if (!document.hidden && !$('#modal').open && isShared(active())) refreshShared().catch(error => toast(error.message)); }, 5000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { synchronizeTime(); if (isShared(active())) refreshShared().catch(error => toast(error.message)); } });
+  setInterval(() => { if (!accountAuth?.admin && !document.hidden && !$('#modal').open && isShared(active())) refreshShared().catch(error => toast(error.message)); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); if (isShared(active())) refreshShared().catch(error => toast(error.message)); } });
   if (storageWarning) toast(storageWarning);
   function showLogoutNotice() {
     if (document.hidden) return;
@@ -1736,6 +1765,7 @@
   document.addEventListener('visibilitychange', showLogoutNotice);
   showLogoutNotice();
   renewGuestPresence().then(() => restoreProfile()).then(results => {
+    if (accountAuth?.admin) { render(); return; }
     const invited = invitation && state.activities.find(a => isShared(a) && a.code === invitation);
     const mine = visibleActivities();
     const previous = mine.find(a => a.id === state.activeId);
