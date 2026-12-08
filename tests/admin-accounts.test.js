@@ -123,6 +123,15 @@ test('管理员更新反馈后，只有对应提交人能在我的反馈看到�
   assert.equal((await request(`/api/admin/feedback/${randomUUID()}`, admin, 'PATCH', resolved)).status, 404);
   assert.equal((await (await request('/api/feedback', author)).json()).items[0].status, '待处理');
 
+  const replyUrl = url + '/reply';
+  const reply = { reply: '已修正提醒时间，请刷新查看。' };
+  assert.equal((await request(replyUrl, author, 'PUT', reply)).status, 403);
+  assert.equal((await request(replyUrl, admin, 'PUT', { reply: '  ' })).status, 400);
+  assert.equal((await request(replyUrl, admin, 'PUT', reply)).status, 200);
+  const pending = (await (await request('/api/feedback', author)).json()).items[0];
+  assert.equal(pending.reply, reply.reply);
+  assert.equal(pending.status, '待处理');
+
   for (let attempt = 0; attempt < 2; attempt++) {
     const response = await request(url, admin, 'PATCH', resolved);
     assert.equal(response.status, 200);
@@ -130,5 +139,9 @@ test('管理员更新反馈后，只有对应提交人能在我的反馈看到�
   }
   assert.equal((await (await request('/api/admin/feedback', admin)).json()).items[0].status, '已处理');
   assert.equal((await (await request('/api/feedback', author)).json()).items[0].status, '已处理');
+  const amended = { reply: '已确认修复生效。' };
+  assert.equal((await request(replyUrl, admin, 'PUT', amended)).status, 200);
+  assert.equal((await (await request('/api/feedback', author)).json()).items[0].reply, amended.reply);
+  assert.equal((await (await request('/api/admin/feedback', admin)).json()).items[0].reply, amended.reply);
   assert.deepEqual((await (await request('/api/feedback', other)).json()).items, []);
 });
