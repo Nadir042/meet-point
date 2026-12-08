@@ -7,7 +7,7 @@ const { isDeepStrictEqual } = require('node:util');
 const M = require('./core');
 
 const digest = token => createHash('sha256').update(token).digest('hex');
-const fail = (status, message) => { const error = new Error(message); error.status = status; throw error; };
+const fail = (status, message, code) => { const error = new Error(message); error.status = status; if (code) error.code = code; throw error; };
 const GUEST_IDENTITY_TTL = 7 * M.DAY;
 const codePattern = /^[A-Z0-9]{6}$/;
 const jpegFrames = new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
@@ -125,6 +125,9 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     CREATE TABLE IF NOT EXISTS account_sessions (
       token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS disabled_sessions (
+      token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL, created_at INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS feedback (
       id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id),
       category TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL,
@@ -193,6 +196,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
   const guestActivity = db.prepare('SELECT activity_id FROM sessions WHERE token_hash = ?');
   const findAccount = db.prepare('SELECT * FROM accounts WHERE username = ?');
   const findAccountSession = db.prepare('SELECT account_id, expires_at FROM account_sessions WHERE token_hash = ?');
+  const findDisabledSession = db.prepare('SELECT account_id FROM disabled_sessions WHERE token_hash = ?');
   const findAccountMember = db.prepare('SELECT member_id FROM account_memberships WHERE account_id = ? AND activity_id = ?');
   const accountActivities = db.prepare('SELECT a.payload, m.member_id FROM account_memberships m JOIN activities a ON a.id = m.activity_id WHERE m.account_id = ?');
   const expiredGuestMember = db.prepare(`SELECT 1 FROM sessions s
@@ -215,7 +219,13 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
   const accountFor = token => {
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) fail(401, '请先登录账号');
     const session = findAccountSession.get(digest(token));
-    if (!session || session.expires_at <= Date.now()) fail(401, '账号登录已过期，请重新登录');
+    if (!session || session.expires_at <= Date.now()) {
+      // Disabling an account deletes its sessions. The tombstone lets the browser tell
+      // "your account was disabled" apart from a plain expired login.
+      if (!session && findDisabledSession.get(digest(token))) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
+      fail(401, '账号登录已过期，请重新登录');
+    }
+    if (isDisabled(session.account_id)) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
     return session.account_id;
   };
   const isAdmin = id => !!db.prepare('SELECT 1 FROM administrators WHERE account_id = ?').get(id);
@@ -253,19 +263,25 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     const participants = { ...activity, members: eligible };
     const voteStatus = M.voteStatus(activity, viewerId, eligible);
     const visibleRoutes = new Set(a.members.filter(m => m.shared || m.id === viewerId).map(m => m.id));
+    // Disabled members drop out of recommendations and votes; flag them so the activity
+    // page can explain the missing seat instead of silently hiding a person.
+    const disabled = new Set(disabledMembers.all(a.id).map(row => row.member_id));
     return {
       ...activity, viewerId, ...(viewerId === a.hostId ? { successorIds: eligible.filter(m => m.id !== a.hostId).map(m => m.id) } : {}), requirementsReady: M.ready(participants), recommendationProgress: M.recommendationProgress(participants), voteStatus,
       votes: voteStatus.myVote ? { [viewerId]: voteStatus.myVote } : {},
       candidates: activity.candidates.map(p => ({ ...p, routes: (p.routes || []).filter(r => visibleRoutes.has(r.memberId)) })),
       members: M.visibleMembers(a, viewerId).map((m, i) => ({
-        ...m, ready: !!a.members[i].origin, originReady: !!a.members[i].origin
+        ...m, ready: !!a.members[i].origin, originReady: !!a.members[i].origin, ...(disabled.has(m.id) ? { disabled: true } : {})
       }))
     };
   };
   const authenticate = (id, token) => {
     if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) fail(401, '请先以活动成员身份加入');
     const row = findSession.get(digest(token), id);
-    if (!row && !findAccountSession.get(digest(token))) fail(401, '活动身份无效或已过期');
+    if (!row && !findAccountSession.get(digest(token))) {
+      if (findDisabledSession.get(digest(token))) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
+      fail(401, '活动身份无效或已过期');
+    }
     const accountId = row ? null : accountFor(token);
     const memberId = row?.member_id || findAccountMember.get(accountId, id)?.member_id;
     if (!memberId) fail(403, '该账号尚未加入此活动');
@@ -421,7 +437,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       const supplied = scryptSync(password, account.salt, 64);
       if (!timingSafeEqual(supplied, Buffer.from(account.password_hash, 'hex'))) fail(401, '账号或密码不正确');
       return withWrite(() => {
-        if (isDisabled(account.id)) fail(403, '账号已停用');
+        if (isDisabled(account.id)) fail(403, '账号已停用', 'ACCOUNT_DISABLED');
         return { account: { id: account.id, username, admin: isAdmin(account.id) }, token: issueAccountToken(account.id) };
       });
     },
@@ -504,7 +520,13 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         if (typeof disabled !== 'boolean') fail(400, '账号状态无效');
         if (disabled) {
           db.prepare('INSERT OR IGNORE INTO disabled_accounts VALUES (?)').run(target.id);
+          // Remember the sessions we revoke so the next request can say "account disabled"
+          // instead of a generic expired login. Tombstones expire with the session window.
+          const revoked = db.prepare('SELECT token_hash FROM account_sessions WHERE account_id = ?').all(target.id);
           db.prepare('DELETE FROM account_sessions WHERE account_id = ?').run(target.id);
+          const remember = db.prepare('INSERT OR REPLACE INTO disabled_sessions VALUES (?, ?, ?)');
+          for (const row of revoked) remember.run(row.token_hash, target.id, Date.now());
+          db.prepare('DELETE FROM disabled_sessions WHERE created_at < ?').run(Date.now() - 7 * M.DAY);
         } else {
           if (isDisabled(target.id)) {
             for (const row of accountActivities.all(target.id)) {
@@ -515,6 +537,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
             }
           }
           db.prepare('DELETE FROM disabled_accounts WHERE account_id = ?').run(target.id);
+          db.prepare('DELETE FROM disabled_sessions WHERE account_id = ?').run(target.id);
         }
         return accountStatus(target);
       });
@@ -712,7 +735,7 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         if (input.action === 'rename' && activity.members.find(m => m.id === memberId)?.identityType !== 'account')
           fail(403, '游客昵称在创建或加入活动时确定');
         if (input.action === 'transfer' && memberId === activity.hostId && !effectiveMembers(activity).some(m => m.id === data.id && m.id !== memberId))
-          fail(409, '该成员当前不能接任，请重新选择');
+          fail(409, '该成员当前不能接任，请重新选择', 'INVALID_SUCCESSOR');
         if(input.action==='recommend'||input.data?.recommendation) fail(400,'推荐数据只能由服务端生成');
         const now = Date.now();
         const eligible = ['finish', 'revote'].includes(input.action) ? effectiveMembers(activity, now) : activity.members;

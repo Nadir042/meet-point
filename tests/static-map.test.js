@@ -20,9 +20,25 @@ test('Amap static map returns image bytes and keeps the key inside the provider 
   assert.equal(requested.searchParams.get('key'),'server-only-key');
   assert.equal(requested.searchParams.get('size'),'640*350');
   assert.equal(requested.searchParams.get('scale'),'2');
-  assert.match(requested.searchParams.get('markers'),/^large,0x1F191A,1:/);
-  assert.match(requested.searchParams.get('markers'),/\|large,0x1F191A,2:/);
+  assert.match(requested.searchParams.get('markers'),/^large,0xF26843,1:/);
+  assert.match(requested.searchParams.get('markers'),/\|large,0xF26843,2:/);
   assert.match(requested.searchParams.get('markers'),/121\.475200,31\.219400/);
+  assert.equal(requested.searchParams.get('location'),'121.462850,31.221550');
+  assert.ok(Number(requested.searchParams.get('zoom')) >= 10);
+});
+
+test('static map fits spread candidates into the viewport instead of trusting the default zoom', async () => {
+  const zooms = [];
+  const provider = createAmap({key:'server-only-key',fetchImpl:async url => {
+    zooms.push(Number(new URL(url).searchParams.get('zoom')));
+    return new Response(Uint8Array.from([137,80,78,71]),{status:200,headers:{'Content-Type':'image/png'}});
+  }});
+  await provider.staticMap([{lng:121.4700,lat:31.2300,label:'1'},{lng:121.4710,lat:31.2305,label:'2'}]);
+  await provider.staticMap([{lng:121.4000,lat:31.2000,label:'1'},{lng:121.5500,lat:31.2800,label:'2'}]);
+  await provider.staticMap([{lng:121.4700,lat:31.2300,label:'1'}]);
+  assert.ok(zooms[0] > zooms[1], `相近的候选需要更高缩放：${zooms.join(' / ')}`);
+  assert.equal(zooms[2], 15, '单个候选使用街道级默认缩放');
+  zooms.forEach(zoom => assert.ok(zoom >= 10 && zoom <= 15, `缩放越界：${zoom}`));
 });
 
 test('static map provider errors explain failures without exposing upstream secrets', async () => {

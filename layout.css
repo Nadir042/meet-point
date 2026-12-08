@@ -633,6 +633,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a6
 .avatar-1{background:#f2e9d9;color:#816544}.avatar-2{background:#efe3de;color:#865f51}.avatar-3{background:#e0ebea;color:#496d69}.avatar-4{background:#e9e4ef;color:#6e5e81}
 .status,.count-badge,.host-tag{background:var(--green-soft);color:var(--green-dark);border-color:#d9e2d1;border-radius:5px;font-size:12px}
 .status.neutral{background:var(--surface-soft);color:var(--muted);border-color:var(--line)}
+.status.danger{background:#fdece6;border-color:#f0b9a8;color:#b03a1c}
+.member-row .status{font-size:10px;padding:1px 6px}
 .status i{background:var(--green)}
 .activity-info h2{font-size:18px;line-height:1.5}
 .activity-info p{font-size:13px;color:var(--muted)}

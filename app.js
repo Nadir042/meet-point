@@ -266,7 +266,7 @@
     sharedPhotoUrls.clear();
     state.activities = state.activities.filter(a => !sharedActivityIds.has(a.id));
     await renewGuestPresence();
-    const results = await restoreProfile();
+    const results = await restoreProfile().catch(error => { if (!error?.handled) throw error; return []; });
     const activities = visibleActivities();
     state.activeId = activities.find(a => a.id === currentProfile()?.lastActivityId)?.id || activities[0]?.id || state.activeId;
     selectedPoi = null;
@@ -361,7 +361,13 @@
       body: data ? JSON.stringify(data) : undefined
     });
     const result = await response.json();
-    if (!response.ok) { const error = new Error(result.error?.message || result.error || '服务器请求失败'); error.status = response.status; error.code = result.error?.code; throw error; }
+    if (!response.ok) {
+      const error = new Error(result.error?.message || result.error || '服务器请求失败');
+      error.status = response.status;
+      error.code = result.error?.code ?? result.code;
+      if (error.code === 'ACCOUNT_DISABLED') { error.handled = true; showAccountDisabled(); }
+      throw error;
+    }
     return result.success ? result.data : result;
   }
   function acceptShared(result) {
@@ -407,7 +413,7 @@
   function refreshCurrentView() {
     if (accountAuth?.admin || document.hidden || $('#modal').open) return;
     const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
-    refresh?.catch(error => toast(error.message));
+    refresh?.catch(error => { if (!error.handled) toast(error.message); });
   }
   async function perform(action, data = {}) {
     if (!accountAuth && !isShared(active())) { openAccount('login'); throw new Error('请先注册或登录后使用此功能'); }
@@ -527,7 +533,7 @@
       if (['ROUND_STALE', 'VOTING_CLOSED', 'ACTIVITY_COMPLETED'].includes(error.code)) {
         await refreshShared().catch(() => {});
       }
-      toast(error.message);
+      if (!error.handled) toast(error.message);
       return false;
     } finally {
       if(generates){clearInterval(timer);recommendationJob=null;updateRecommendationJob();}
@@ -759,7 +765,7 @@
     const a = active();
     const members = M.visibleMembers(a, viewer());
     return `<section class="panel member-panel"><div class="panel-heading"><h3>一起出发的伙伴</h3><span class="count-badge">${a.members.length} / 10</span></div>
-      <div class="member-list">${members.map((m, i) => `<div class="member-row">${avatar(m, i)}<div class="member-copy"><strong>${esc(m.name)} ${m.id === viewer() ? '<small>我</small>' : ''}${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</strong><p>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? `${icon('lock')} 出发地已隐藏` : '待填写出行需求'}</p><span class="member-check ${(m.id === viewer() && a.votes[m.id]) ? 'is-voted' : ''}" title="${(m.id === viewer() && a.votes[m.id]) ? '已投票' : a.members[i].ready || a.members[i].origin ? '已填写需求' : '待填写'}">${(m.id === viewer() && a.votes[m.id]) ? `${icon('check')} 已投票` : a.members[i].ready || a.members[i].origin ? '需求已就绪' : '等待填写'}</span></div></div>`).join('')}</div>
+      <div class="member-list">${members.map((m, i) => `<div class="member-row">${avatar(m, i)}<div class="member-copy"><strong>${esc(m.name)} ${m.id === viewer() ? '<small>我</small>' : ''}${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}${m.disabled ? '<span class="status danger">账号已停用</span>' : ''}</strong><p>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? `${icon('lock')} 出发地已隐藏` : '待填写出行需求'}</p><span class="member-check ${(m.id === viewer() && a.votes[m.id]) ? 'is-voted' : ''}" title="${(m.id === viewer() && a.votes[m.id]) ? '已投票' : a.members[i].ready || a.members[i].origin ? '已填写需求' : '待填写'}">${(m.id === viewer() && a.votes[m.id]) ? `${icon('check')} 已投票` : a.members[i].ready || a.members[i].origin ? '需求已就绪' : '等待填写'}</span></div></div>`).join('')}</div>
       <button class="button full light" data-action="requirements" ${terminal(a) || a.paused ? 'disabled' : ''}>${icon('settings')} 编辑我的出行需求</button>
       <p class="panel-tip">${isShared(a) ? '每位成员在自己的浏览器填写和投票。' : '通过右上角身份切换，可演示每位成员的填写与投票。'}</p></section>`;
   }
@@ -805,7 +811,7 @@
     const candidates = (a.groups[group] || []).map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
     return `<div class="recommend-page">${activityHeader()}${resultBanner()}
       <section class="recommend-toolbar" aria-label="推荐方案"><div class="group-tabs" role="tablist" aria-label="推荐方案">${M.GROUPS.map(g => `<button id="tab-${g.id}" role="tab" aria-controls="recommend-map" aria-selected="${g.id === group}" tabindex="${g.id === group ? 0 : -1}" class="${g.id === group ? 'selected' : ''}" data-action="recommend-group" data-value="${g.id}"><strong>${g.name}</strong><small>TOP ${a.groups[g.id]?.length || 0}</small></button>`).join('')}</div>
-      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
+      <button class="button primary recommendation-generate" data-action="${M.recommendEntry(isHost(), a.round) === 'request' ? 'request' : 'recommend'}" ${terminal(a) || a.paused ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : isHost() ? '生成推荐' : '等待发起者生成'}</button></section>
       ${(a.warnings || []).map(w => `<p class="notice">${esc(w)}</p>`).join('')}<div class="recommend-intro"><img src="./assets/workspace-idea.png" alt="" aria-hidden="true"><p class="group-description">${selectedGroup.description} 点击地点标记查看详情并投票。</p></div>
       <div id="recommend-map" role="tabpanel" aria-labelledby="tab-${group}">
       <div class="recommend-stage-grid">
@@ -828,8 +834,7 @@
     const a = active();
     const members = M.visibleMembers(a, viewer());
     return `${activityHeader()}<section class="panel members-page"><div class="panel-heading"><h3>每个人的出行偏好</h3><button class="button primary" data-action="requirements" ${terminal(a) || a.paused ? 'disabled' : ''}>编辑我的需求</button></div>
-      <div class="member-table-wrap"><table><thead><tr><th>成员</th><th>出发地</th><th>交通方式</th><th>个人偏好</th><th>人均预算区间</th><th>状态</th></tr></thead><tbody>${members.map((m, i) => `<tr><td><div class="inline">${avatar(m, i, true)}<strong>${esc(m.name)}</strong>${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</div></td><td>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? '已隐藏' : '待填写'}</td><td>${esc(M.memberModes(m).join('、'))}</td><td>${esc(M.memberPreferences(m).join('、'))}</td><td>${M.memberBudget(m) ? `¥${M.memberBudget(m).min}－${M.memberBudget(m).max}` : '待填写'}</td><td><span class="status">${a.members[i].ready || a.members[i].origin ? '需求已就绪' : '待完善'}</span></td></tr>`).join('')}</tbody></table></div>
-      <div class="notice">${icon('lock')} 具体出发地只对本人或经本人授权的其他成员展示。此 Demo 的身份切换仅用于演示。</div>
+      <div class="member-table-wrap"><table><thead><tr><th>成员</th><th>出发地</th><th>交通方式</th><th>个人偏好</th><th>人均预算区间</th><th>状态</th></tr></thead><tbody>${members.map((m, i) => `<tr><td><div class="inline">${avatar(m, i, true)}<strong>${esc(m.name)}</strong>${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</div></td><td>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? '已隐藏' : '待填写'}</td><td>${esc(M.memberModes(m).join('、'))}</td><td>${esc(M.memberPreferences(m).join('、'))}</td><td>${M.memberBudget(m) ? `¥${M.memberBudget(m).min}－${M.memberBudget(m).max}` : '待填写'}</td><td><span class="status${m.disabled ? ' danger' : ''}">${m.disabled ? '账号已停用' : a.members[i].ready || a.members[i].origin ? '需求已就绪' : '待完善'}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="button light" data-action="manage">管理活动</button>` : ''}<button class="button light" data-action="view" data-value="recommend">查看推荐集合点</button><button class="button light danger" data-action="leave">退出活动</button></div></section>`;
   }
   function feedbackPage() {
@@ -1070,6 +1075,51 @@
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
   }
+  // Same shape as the existing notice dialogs: openModal() + one .modal-intro paragraph
+  // + .modal-actions with a single light "知道了" button wired to the close-modal action.
+  function showAccountDisabled() {
+    const signedIn = !!accountAuth;
+    if (signedIn) startFreshGuest();
+    openModal('账号已停用', `<p class="modal-intro">账号已被管理员停用${signedIn ? '，已切换回游客身份' : ''}。请联系管理员恢复。</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button></div>`);
+  }
+  async function checkAccountDisabled() {
+    if (!accountAuth || accountAuth.admin || document.hidden || $('#modal').open) return;
+    const token = accountAuth.token;
+    try {
+      const response = await fetch('/api/account', { headers: { Authorization: `Bearer ${token}` } });
+      if (response.ok) return;
+      const body = await response.json().catch(() => ({}));
+      if ((body.error?.code ?? body.code) !== 'ACCOUNT_DISABLED' || accountAuth?.token !== token) return;
+      showAccountDisabled();
+    } catch { /* Offline: keep the current session and retry on the next tick. */ }
+  }
+  // One gate for every "推荐还不能生成" explanation. It is shared by the nav entry, the
+  // generate button and the moment requirements are saved, so all three explain the same state.
+  function recommendationGate() {
+    const a = active();
+    const progress = a.recommendationProgress || M.recommendationProgress(a);
+    const mine = self();
+    // Mirror core.ready() for one member: 出发地、交通方式、偏好、预算四项齐全。
+    const mineReady = !!(mine?.origin && M.memberModes(mine).length && M.memberPreferences(mine).length && M.memberBudget(mine));
+    return { a, progress, mineReady };
+  }
+  function showRecommendationNotice() {
+    const { a, progress, mineReady } = recommendationGate();
+    const button = (variant, label, action, value = '') =>
+      `<button class="button ${variant}" data-action="${action}"${value ? ` data-value="${value}"` : ''}>${label}</button>`;
+    const footer = (...buttons) => `<div class="modal-actions">${buttons.join('')}</div>`;
+
+    if (progress.total < 2) {
+      return openModal('等待更多伙伴加入', `<p class="modal-intro">当前活动只有 ${progress.total} 位成员。至少需要 2 位成员加入并各自填写出行需求，才能生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), ...(isHost() ? [button('primary', '邀请伙伴', 'invite')] : []))}`);
+    }
+    if (!mineReady) {
+      return openModal('请先完善出行需求', `<p class="modal-intro">为了找到适合所有人的集合点，需要先填写你的出发地、交通方式、个人偏好和预算。</p>${footer(button('light', '稍后填写', 'close-modal'), button('primary', '填写我的需求', 'requirements'))}`);
+    }
+    if (!ready(a)) {
+      return openModal('等待伙伴完善出行需求', `<p class="modal-intro">你的出行需求已提交。目前 ${progress.readyCount}/${progress.total} 位成员完成填写，全部成员提交后即可生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), button('primary', '进入推荐页面', 'show-generated-recommendation'))}`);
+    }
+    return openModal('推荐暂未生成', `<p class="modal-intro">所有成员的出行需求已齐备，推荐可能正在生成，或上一次生成失败。${isHost() ? '可以再生成一次。' : '发起者可以重新生成。'}</p>${footer(button('light', '稍后查看', 'close-modal'), isHost() ? button('primary', '重新生成', 'recommend') : button('primary', '进入推荐页面', 'show-generated-recommendation'))}`);
+  }
   function openAccount(mode = 'login') {
     const registering = mode === 'register';
     openModal(registering ? '创建 MeetPoint 账号' : '欢迎回到 MeetPoint', `<div class="auth-intro"><p>${registering ? '保存你参与的活动，换一台设备也能继续。' : '登录后继续查看和管理你的相聚活动。'}</p></div><div class="auth-mode" role="tablist" aria-label="账号入口"><button type="button" role="tab" aria-selected="${!registering}" class="${!registering ? 'active' : ''}" data-action="account-login">登录</button><button type="button" role="tab" aria-selected="${registering}" class="${registering ? 'active' : ''}" data-action="account-register">注册</button></div><form id="account-${registering ? 'register' : 'login'}-form" class="auth-form"><label>账号名称<input name="username" minlength="3" maxlength="30" required autocomplete="username" placeholder="3—30 个字符" autofocus></label><label>${registering ? '设置密码' : '密码'}<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label><p class="auth-error" role="alert" aria-live="polite"></p><button class="button primary full auth-submit" type="submit">${registering ? '注册并进入工作台' : '登录并进入工作台'} ${icon('arrow')}</button></form><p class="auth-note">账号仅用于恢复活动记录；出发地是否公开仍由你自己决定。</p>`, false, 'auth-dialog');
@@ -1273,11 +1323,10 @@
     browse: async () => { await selectProfile(profiles.lastGuestId || 'examples'); appSurface = 'workspace'; view = 'overview'; render(); },
     view: value => {
       if (value === 'overview') renewGuestPresence();
-      if (value === 'recommend' && isHost() && !active().candidates.length) {
-        const progress = M.recommendationProgress(active());
-        const reason = progress.total < 2 ? '至少需要两位成员加入活动。' : !ready(active()) ? `目前 ${progress.readyCount}/${progress.total} 位成员已完成需求，请等待所有人填写完成。` : '需求已齐备，推荐可能正在生成或上次生成失败。请稍后查看，也可以进入推荐页面检查状态并重试。';
-        return openModal('集合点推荐尚未生成', `<p class="modal-intro">${esc(reason)}</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button><button class="button primary" data-action="show-generated-recommendation">进入推荐页面</button></div>`);
-      }
+      // Every member gets this notice, not only the host: a member who taps 集合点推荐 before
+      // the requirements are complete used to jump straight into an empty page with no
+      // explanation, which looked like the tap had been ignored on mobile.
+      if (value === 'recommend' && !active().candidates.length) return showRecommendationNotice();
       view = value; selectedPoi = null; menuOpen = false; render();
     },
     'landing-home': () => { renewGuestPresence(); appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
@@ -1301,7 +1350,14 @@
     'close-poi': () => closePoi(),
     'toggle-menu': () => { menuOpen = !menuOpen; $('#primary-nav').classList.toggle('is-open', menuOpen); $('[data-action="toggle-menu"]').setAttribute('aria-expanded', String(menuOpen)); },
     vote: value => run('vote', { round: active().round, candidateId: value }, '选票已保存，截止前仍可改票'),
-    recommend: () => run('recommend', {}, '推荐已生成，24 小时投票已开启'),
+    recommend: () => {
+      const a = active();
+      // Members never post a generate request: the gate explains the state and its primary
+      // button leads into the map page. Before the first round exists the tap must not fall
+      // through to the 申请重新推荐 form, which would submit round 0 and be rejected.
+      if (M.recommendEntry(isHost(), a.round) !== 'generate' || !ready(a)) return showRecommendationNotice();
+      return run('recommend', {}, '推荐已生成，24 小时投票已开启');
+    },
     'approve-request': id => run('review-request', { requestId: id, decision: 'approved' }, '已开始新一轮投票'),
     request: () => openModal('申请重新推荐', `<form id="request-form"><input type="hidden" name="round" value="${active().round}"><label>告诉大家为什么想换一组地点<textarea name="reason" maxlength="300" required placeholder="例如：出发地变了，希望大家的路程更均衡。"></textarea></label><button type="submit" class="button primary">提交申请</button></form>`),
     'reject-request': id => openModal('拒绝申请并说明原因', `<form id="reject-form"><input type="hidden" name="id" value="${esc(id)}"><label>原因（所有成员可见）<textarea name="reason" maxlength="300" required></textarea></label><button type="submit" class="button primary">确认拒绝</button></form>`),
@@ -1589,7 +1645,13 @@
         status.textContent = '正在保存需求。若全员已填写完成，将自动生成集合点推荐，请稍候。';
         form.append(status);
         try {
-          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) {
+            closeModal();
+            // Saving is the moment a member learns that everyone else still has to submit; it
+            // only fires on an explicit save, never on the periodic refresh.
+            const submitted = active();
+            if (isShared(submitted) && !submitted.candidates.length && recommendationGate().mineReady && !ready(submitted)) showRecommendationNotice();
+          }
         } finally {
           requirementsSaving = false;
           controls.forEach((control, index) => { control.disabled = disabled[index]; });
@@ -1662,7 +1724,9 @@
           if (submit.dataset.label) submit.innerHTML = submit.dataset.label;
         }
         const message = form.querySelector('.auth-error');
-        if (message) message.textContent = error.message;
+        if (message && !error.handled) message.textContent = error.message;
+      } else if (error.handled) {
+        // The disabled-account dialog above already explains it.
       } else if (form.id === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     } finally {
@@ -1833,7 +1897,8 @@
   synchronizeTime(); render();
   setInterval(synchronizeTime, 1000);
   setInterval(refreshCurrentView, 5000);
-  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); } });
+  setInterval(checkAccountDisabled, 20000);
+  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); checkAccountDisabled(); } });
   if (storageWarning) toast(storageWarning);
   function showLogoutNotice() {
     if (document.hidden) return;
@@ -1871,6 +1936,6 @@
       history.replaceState(null, '', url);
     }
   }).catch(async error => {
-    toast(error.message);
+    if (!error.handled) toast(error.message);
   });
 })();

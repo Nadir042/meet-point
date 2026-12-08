@@ -68,7 +68,9 @@
 :root[data-theme="dark"] .journal-tabs [role="tab"]{color:var(--muted)}
 :root[data-theme="dark"] .journal-tabs [aria-selected="true"]{color:var(--green-dark);border-bottom-color:var(--green-dark)}
 :root[data-theme="dark"] :is(.notice,.auth-note,.static-map-wait){background:#443225;border-color:#a57c52;color:#ffe0ae}
-:root[data-theme="dark"] :is(.status,.status.neutral,.role-tag){background:#383e2c;border-color:#71835b;color:#d7e9bd}
+:root[data-theme="dark"] :is(.status,.role-tag){background:#4b3024;border-color:#9d694a;color:#ffd7bc}
+:root[data-theme="dark"] .status.neutral{background:#3a3330;border-color:#594b43;color:#d0bfb4}
+:root[data-theme="dark"] .status.danger{background:#4a2620;border-color:#a5604c;color:#ffb6a3}
 :root[data-theme="dark"] :is(.field-error,.auth-error,.field-alert-mark){color:#ffab94}
 :root[data-theme="dark"] body[data-surface] :is(.button,.text-button,.icon-button,.landing-menu-toggle):hover:not(:disabled){background:#4c3b31;border-color:#bc8b6d;color:var(--ink)}
 :root[data-theme="dark"] body[data-surface] :is(.button.primary,.landing-cta){background:#b94728;border-color:#b94728;color:#fff}
