@@ -524,7 +524,7 @@
       ? [['overview', '返回活动目录', 'arrow', 'nav-back'], ['members', '成员与需求', 'people'], ['recommend', '集合点推荐', 'pin'], ['feedback', '意见反馈', 'chat']]
       : [['overview', '我的活动', 'grid'], ['feedback', '意见反馈', 'chat']];
     return `<header class="site-header">
-      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>
+      <div class="header-brand-group"><a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>${window.MeetPointTheme.toggleButton()}</div>
       ${accountAuth?.admin ? '' : `<div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>`}
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
       ${accountAuth?.admin ? '' : `<button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>`}
@@ -821,7 +821,7 @@
       : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="landing-guest" data-action="browse">游客浏览</button>`;
     return `<header class="landing-header">
       <div class="landing-header-inner">
-        <a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>
+        <div class="header-brand-group"><a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>${window.MeetPointTheme.toggleButton()}</div>
         <nav id="primary-nav" class="landing-nav ${menuOpen ? 'is-open' : ''}" aria-label="首页导航">
           <button class="landing-nav-link" data-action="landing-section" data-value="about-meetpoint">了解 MeetPoint</button>
           <button class="landing-nav-link" data-action="landing-section" data-value="how-it-works">使用指南</button>
@@ -1023,6 +1023,7 @@
     requestAnimationFrame(() => dialog.querySelector('.modal-body input, .modal-body select, .modal-body textarea, .modal-body button, .modal-header button')?.focus({ preventScroll: true }));
   }
   function closeModal() {
+    if ($('#modal').classList.contains('journal-modal') && !journal.checkIdentity()) return false;
     if ($('#modal').classList.contains('journal-modal') && !journal.beforeClose()) return false;
     $('#modal').close();
     journal.afterClose();
@@ -1251,6 +1252,7 @@
       appSurface = 'workspace'; view = 'overview'; menuOpen = false; window.scrollTo(0, 0); render();
     },
     'theme-settings': () => openModal('外观设置', window.MeetPointTheme.controls()),
+    'toggle-theme': () => window.MeetPointTheme.toggle(),
     create, invite, requirements, details, manage, navigate, join: () => join(),
     'join-current': () => join(active().code),
     'close-modal': closeModal,
@@ -1401,6 +1403,9 @@
     state.activeId = id; state.identities[id] ||= active().hostId; selectedPoi = null; view = nextView; save();
   }
   const journal = window.createMeetPointJournal({ M, esc, icon, avatar, getState: () => state, visibleActivities, active, viewer, activate, replace, perform, isShared, uploadSharedPhoto, sharedPhotoUrl, forgetSharedPhoto, save, render, openModal, toast, create, statusText, canWrite: a => !!accountAuth || isShared(a), currentView: () => view,
+    getPrivateDiary: id => api(`/api/activities/${id}/private-diary`, 'GET', undefined, sessionFor(id).token),
+    savePrivateDiary: (id, text) => api(`/api/activities/${id}/private-diary`, 'PUT', { text }, sessionFor(id).token),
+    getJournalIdentity: id => savedIdentity === undefined || identitySnapshot() === savedIdentity ? sessionFor(id)?.token : null,
     captureLocation: () => ({ id: state.activeId, view, scroll: window.scrollY, action: document.activeElement?.dataset.action, value: document.activeElement?.dataset.value }),
     restoreLocation: origin => {
       if (state.activities.some(a => a.id === origin.id)) state.activeId = origin.id;
@@ -1415,7 +1420,7 @@
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['create','join','invite','copy','view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
-    readActions.add('journal-tab'); readActions.add('journal-photo-close'); readActions.add('theme-settings');
+    readActions.add('journal-tab'); readActions.add('journal-photo-close'); readActions.add('theme-settings'); readActions.add('toggle-theme');
     const accountAction = button.dataset.action.startsWith('admin-') || ['claim-guest', 'claim-guest-confirm', 'account-logout', 'edit-avatar', 'reset-avatar'].includes(button.dataset.action);
     if (!accountAuth && (accountAction || (!isShared(active()) && !readActions.has(button.dataset.action)))) { openAccount('login'); return; }
     try { await actions[button.dataset.action]?.(button.dataset.value, button); } catch (error) { toast(error.message); }

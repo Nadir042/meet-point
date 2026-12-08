@@ -23,11 +23,11 @@ window.createMeetPointJournal = function (ctx) {
   let pendingPhotos = [];
   let slideshowTimer;
   let session = null;
-  const journalTabs = ['photo', 'feeling', 'comment'];
+  const journalTabs = ['photo', 'comment', 'diary'];
   function rememberJournal() {
     if (!session) return;
     session.scroll[session.tab] = document.getElementById('modal').scrollTop;
-    for (const type of ['feeling', 'comment']) {
+    for (const type of ['diary', 'comment']) {
       const input = document.querySelector(`#${type}-form textarea`);
       if (input) session.drafts[type] = input.value;
     }
@@ -35,9 +35,8 @@ window.createMeetPointJournal = function (ctx) {
   function hasJournalChanges() {
     rememberJournal();
     if (!session) return false;
-    const activity = getState().activities.find(item => item.id === session.id);
-    const original = activity?.journal.feelings.find(item => item.memberId === viewer())?.text || '';
-    return pendingPhotos.length > 0 || (session.drafts.feeling !== undefined && session.drafts.feeling !== original) || !!session.drafts.comment?.trim();
+    const original = session.diary?.text || '';
+    return pendingPhotos.length > 0 || (session.drafts.diary !== undefined && session.drafts.diary !== original) || !!session.drafts.comment?.trim();
   }
   function beforeClose() {
     if (!session) return true;
@@ -75,7 +74,7 @@ window.createMeetPointJournal = function (ctx) {
     tabs.className = 'journal-tabs';
     tabs.setAttribute('role', 'tablist');
     tabs.setAttribute('aria-label', '手账内容');
-    const labels = ['照片', '感受', '留言'];
+    const labels = ['照片', '留言', '私密日记'];
     tabs.innerHTML = journalTabs.map((type, i) => `<button type="button" id="journal-tab-${type}" role="tab" aria-controls="journal-panel-${type}" aria-selected="${session.tab === type}" tabindex="${session.tab === type ? 0 : -1}" data-action="journal-tab" data-value="${type}">${labels[i]}</button>`).join('');
     detail.querySelector('.journal-section').before(tabs);
     detail.querySelectorAll('.journal-section').forEach((section, i) => {
@@ -94,7 +93,7 @@ window.createMeetPointJournal = function (ctx) {
       edit.className = 'button light journal-edit';
       edit.dataset.action = session.editing[type] ? 'journal-edit-cancel' : 'journal-edit';
       edit.dataset.value = type;
-      edit.textContent = session.editing[type] ? '收起编辑（保留草稿）' : ['添加照片', '编辑我的感受', '写留言'][i];
+      edit.textContent = session.editing[type] ? '收起编辑（保留草稿）' : ['添加照片', '写留言', '编辑我的日记'][i];
       form.before(edit);
     });
     tabs.onkeydown = event => {
@@ -259,16 +258,37 @@ window.createMeetPointJournal = function (ctx) {
       <aside class="day-paper day-paper-illustration"><img src="./assets/calendar-companion.png" alt="手绘人物陪伴日历中的相聚时刻"><p>把下一次见面，留在日历里。</p></aside></div>
       <section class="memory-shelf"><div class="section-heading"><div><span class="eyebrow">LITTLE MOMENTS, LONG MEMORIES</span><h2>那些想再翻一遍的日子</h2></div><button class="text-button" data-action="view" data-value="overview">所有活动 ${icon('arrow')}</button></div><div class="memory-strip">${completed.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(a => `<button class="memory-card" data-action="open-journal" data-value="${a.id}"><span class="paper-tape"></span>${cover(a)}<span class="memory-date">${esc(a.date.replaceAll('-', '.'))} ${a.isExample ? ' / 示例手账' : ''}</span><strong>${esc(a.title)}</strong><span>${a.members.length} 位伙伴 · ${a.journal.photos.length} 张照片 · ${a.journal.comments.length} 条留言</span></button>`).join('') || '<p class="empty-memories">确定集合点后，这场相聚就会出现在这里。</p>'}</div></section><p class="journal-storage-note">多人活动的照片与手账保存在服务器；标为本机示例的历史记录仍保存在当前浏览器。</p>`;
   }
+  function publicMessages(a, locked, current) {
+    const messages = [...a.journal.feelings.map(item => ({ ...item, createdAt: item.updatedAt, legacy: true })), ...a.journal.comments].sort((a,b) => a.createdAt-b.createdAt);
+    return `<section class="journal-section"><div class="section-heading"><h3>留言</h3><span>${messages.length} 条 · 活动成员可见</span></div><div class="journal-comments">${messages.map(c => `<article class="journal-comment">${avatar({ name: name(a, c.memberId) }, Math.max(0, a.members.findIndex(m => m.id === c.memberId)), true)}<div><header><strong>${esc(name(a, c.memberId))}</strong><time>${timeLabel(c.createdAt)}</time></header>${c.legacy ? '<small class="journal-legacy-label">原公开感受</small>' : ''}<p>${esc(c.text)}</p>${!c.legacy && c.memberId === current && !locked ? `<button class="text-button muted" data-action="comment-delete" data-value="${c.id}">删除我的留言</button>` : ''}</div></article>`).join('') || '<p class="journal-empty-text">给一起见面的伙伴留句话吧。</p>'}</div>${!locked ? '<form id="comment-form"><label>公开留言<textarea name="text" rows="3" maxlength="1000" required placeholder="写下这次相聚的感受，或对伙伴说的话……"></textarea></label><button type="submit" class="button primary">发布留言</button></form>' : ''}</section>`;
+  }
+  function privateDiary(a, locked) {
+    let content;
+    if (!isShared(a)) content = '<p class="journal-empty-text">本机示例不保存私密日记。创建或加入共享活动后，可以写下仅自己可见的记录。</p>';
+    else if (session.diaryLoading) content = '<p class="journal-empty-text" role="status">正在读取你的日记…</p>';
+    else if (session.diaryError) content = `<p class="journal-empty-text" role="alert">${esc(session.diaryError)}</p><button class="button light" data-action="journal-diary-retry">重新读取</button>`;
+    else content = `<div class="private-diary-text">${session.diary?.text ? `<p>${esc(session.diary.text)}</p><small>更新于 ${timeLabel(session.diary.updatedAt)}</small>` : '<p class="journal-empty-text">这一页留给自己，记下不必分享的心情。</p>'}</div>${!locked ? `<form id="diary-form"><label>我的私密日记<textarea name="text" rows="6" maxlength="2000" placeholder="只写给自己看……">${esc(session.diary?.text || '')}</textarea></label><p class="panel-tip">最多 2000 字。清空后保存可删除正文。</p><button type="submit" class="button primary">保存日记</button></form>` : ''}`;
+    return `<section class="journal-section"><div class="section-heading"><h3>私密日记</h3><span class="journal-private-label">${icon('lock')} 仅自己可见</span></div>${content}</section>`;
+  }
+  async function loadPrivateDiary() {
+    const target = session;
+    if (!target || target.diaryLoading || !isShared(active())) return;
+    target.diaryLoading = true; target.diaryError = null;
+    if (target.tab === 'diary') refreshJournal();
+    try { const diary = await ctx.getPrivateDiary(target.id); if (checkJournalIdentity() && session === target) target.diary = diary; }
+    catch (error) { if (checkJournalIdentity() && session === target) target.diaryError = error.message; }
+    finally { if (session === target) { target.diaryLoading = false; if (target.tab === 'diary') refreshJournal(); } }
+  }
   function open(id = active().id, preserve = false) {
     const a = visibleActivities().find(a => a.id === id);
     if (!a || !allowed(a)) return toast('该身份已超过未完成活动的恢复期限');
     if (!preserve) {
       if (session && !beforeClose()) return;
       clearPendingPhotos();
-      session = { id, tab: 'photo', editing: {}, drafts: {}, scroll: {}, origin: ctx.captureLocation?.() };
+      session = { id, identity: ctx.getJournalIdentity?.(id), tab: 'photo', editing: {}, drafts: {}, scroll: {}, origin: ctx.captureLocation?.() };
       activate(a.id, ctx.currentView?.() || 'calendar');
     }
-    const current = viewer(), mine = a.journal.feelings.find(f => f.memberId === current);
+    const current = viewer();
     const locked = a.status === 'cancelled' || !ctx.canWrite(a), location = a.candidates.find(p => p.id === a.winningCandidateId)?.name || '地点还在商量中';
     openModal('这一页，属于我们', `<article class="journal-detail" data-journal-id="${a.id}"><div class="journal-detail-head"><span class="eyebrow">${esc(a.date.replaceAll('-', '.'))} / ${esc(a.time)} ${a.isExample ? '· 示例活动' : ''}</span><h2>${esc(a.title)}</h2><p>${icon('pin')} ${esc(location)} <span class="status">${statusText(a)}</span></p></div>
       <div class="journal-participants"><span>这天的伙伴</span><div>${a.members.map((m, i) => `<span>${avatar(m, i, true)}${esc(m.name)}</span>`).join('')}</div></div>
@@ -276,14 +296,13 @@ window.createMeetPointJournal = function (ctx) {
       ${a.status === 'cancelled' ? '<div class="notice">已取消的活动只保留记录，不能新增照片或留言。</div>' : !ctx.canWrite(a) ? '<div class="notice">此手账仅供查看。</div>' : ''}
       <section class="journal-section"><div class="section-heading"><h3>01 / 把这一刻留下</h3><span>${a.journal.photos.length} / 12 张</span></div>${a.journal.photos.length ? `<div class="journal-gallery">${a.journal.photos.map(p => `<figure class="journal-photo"><button class="photo-open" data-action="photo-open" data-value="${p.id}" aria-label="放大查看${esc(p.name)}"><img data-photo="${p.id}" ${isShared(a) ? `data-remote-photo="${a.id}"` : ''} alt="${esc(p.name)}" class="photo-loading"></button><figcaption>${esc(name(a, p.memberId))}<span>${esc(p.name)}</span></figcaption>${p.memberId === current && !locked ? `<button class="text-button danger" data-action="photo-delete" data-value="${p.id}">删除照片</button>` : ''}</figure>`).join('')}</div>` : '<div class="photo-empty"><span>▧</span><p>还没有照片。把今天的光线、笑脸和小确幸，贴在这里。</p></div>'}
       ${!locked ? `<form id="photo-form" class="photo-upload"><label>添加聚会照片<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label><div class="pending-photo-summary"><span data-photo-preview-count>尚未选择照片</span><small data-photo-preview-slots>本场还可继续选择 ${12 - a.journal.photos.length} 张</small></div><div class="pending-photo-grid" data-photo-preview hidden></div><p class="panel-tip">JPG / PNG / WebP，每张不超过 8 MB。保存时自动压缩，每场最多 12 张；${isShared(a) ? '上传后供活动成员查看。' : '本机示例仅存于当前浏览器。'}</p><button type="submit" class="button light" disabled>＋ 保存选中的照片</button><span id="photo-progress" role="status" aria-live="polite"></span></form>` : ''}</section>
-      <section class="journal-section"><div class="section-heading"><h3>02 / 当时的心情</h3><span>每个人，都有自己的这一页</span></div><div class="feeling-list">${a.journal.feelings.map(f => `<blockquote><p>${esc(f.text)}</p><footer>${esc(name(a, f.memberId))}<span>${timeLabel(f.updatedAt)}</span></footer></blockquote>`).join('') || '<p class="journal-empty-text">等你写下第一段感受。</p>'}</div>${!locked ? `<form id="feeling-form"><label>${mine ? '编辑我的感受' : '写下我的感受'}<textarea name="text" rows="3" maxlength="1000" required placeholder="想记住的，或许只是一个很小的瞬间……">${esc(mine?.text || '')}</textarea></label><button type="submit" class="button primary">${mine ? '保存修改' : '收进手账'} ${icon('check')}</button></form>` : ''}</section>
-      <section class="journal-section"><div class="section-heading"><h3>03 / 留给彼此的话</h3><span>${a.journal.comments.length} 条留言</span></div><div class="journal-comments">${a.journal.comments.map(c => `<article class="journal-comment">${avatar({ name: name(a, c.memberId) }, Math.max(0, a.members.findIndex(m => m.id === c.memberId)), true)}<div><header><strong>${esc(name(a, c.memberId))}</strong><time>${timeLabel(c.createdAt)}</time></header><p>${esc(c.text)}</p>${c.memberId === current && !locked ? `<button class="text-button muted" data-action="comment-delete" data-value="${c.id}">删除我的留言</button>` : ''}</div></article>`).join('') || '<p class="journal-empty-text">说一句「下次还要一起」，也很好。</p>'}</div>${!locked ? '<form id="comment-form"><label>给伙伴留句话<textarea name="text" rows="2" maxlength="1000" required placeholder="今天很开心，下次见！"></textarea></label><button type="submit" class="button primary">留下这句话 →</button></form>' : ''}</section></article>`, true);
+      ${publicMessages(a, locked, current)}${privateDiary(a, locked)}</article>`, true);
     document.getElementById('modal').classList.add('journal-modal');
     decorateJournal(locked);
     hydrate();
   }
   async function submit(form) {
-    if (!['photo-form', 'feeling-form', 'comment-form'].includes(form.getAttribute('id'))) return false;
+    if (!['photo-form', 'diary-form', 'comment-form'].includes(form.getAttribute('id'))) return false;
     const activityId = form.closest('[data-journal-id]').dataset.journalId, actorId = viewer();
     const data = new FormData(form);
     if (busy) return true;
@@ -316,14 +335,20 @@ window.createMeetPointJournal = function (ctx) {
           replace(M.act(getLatest(), actorId, 'photos', { photos: prepared }));
           stored = [];
         }
-      } else await perform(form.getAttribute('id') === 'feeling-form' ? 'feeling' : 'comment', { text: data.get('text') });
+      } else if (form.id === 'diary-form') {
+        const diary = await ctx.savePrivateDiary(activityId, data.get('text'));
+        if (!checkJournalIdentity()) return true;
+        session.diary = diary;
+      }
+      else await perform('comment', { text: data.get('text') });
       const type = form.id.replace('-form', '');
       session.editing[type] = false;
       delete session.drafts[type];
       if (type === 'photo') clearPendingPhotos();
-      render(); open(activityId, true); toast(type === 'photo' ? '照片已保存' : type === 'feeling' ? '感受已保存' : '留言已发布');
+      render(); open(activityId, true); toast(type === 'photo' ? '照片已保存' : type === 'diary' ? '私密日记已保存' : '留言已发布');
     } catch (error) {
       await Promise.allSettled(stored.map(id => media.remove(id)));
+      if (!checkJournalIdentity()) return true;
       toast(error.message);
       const button = form.querySelector('button[type="submit"]'); if (button) button.disabled = false;
       const progress = document.getElementById('photo-progress'); if (progress) progress.textContent = '未保存，请检查后重试。';
@@ -351,7 +376,8 @@ window.createMeetPointJournal = function (ctx) {
     });
   }
   const actions = {
-    'journal-tab': value => { if (!session || !journalTabs.includes(value) || value === session.tab) return; rememberJournal(); session.tab = value; open(session.id, true); },
+    'journal-tab': value => { if (!session || !journalTabs.includes(value) || value === session.tab) return; rememberJournal(); session.tab = value; if (value === 'diary' && session.diary === undefined && !session.diaryError && isShared(active())) { loadPrivateDiary(); return; } open(session.id, true); },
+    'journal-diary-retry': loadPrivateDiary,
     'journal-edit': value => { if (!session || !journalTabs.includes(value)) return; session.editing[value] = true; refreshJournal(); requestAnimationFrame(() => document.querySelector(`#${value}-form textarea,#${value}-form input`)?.focus()); },
     'journal-edit-cancel': value => { if (!session) return; session.editing[value] = false; refreshJournal(); },
     'journal-photo-close': () => document.getElementById('journal-photo-dialog')?.close(),
@@ -414,7 +440,15 @@ window.createMeetPointJournal = function (ctx) {
     document.getElementById('journal-photo-dialog')?.close();
     if (origin) ctx.restoreLocation?.(origin);
   }
+  function checkJournalIdentity() {
+    if (!session || session.identity === ctx.getJournalIdentity?.(session.id)) return !!session;
+    session.origin = null;
+    document.getElementById('modal').close(); afterClose();
+    document.body.classList.remove('modal-open');
+    return false;
+  }
+  window.addEventListener('storage', () => queueMicrotask(checkJournalIdentity));
   document.getElementById('modal').addEventListener('close', () => { if (!document.getElementById('modal').open) afterClose(); });
-  window.addEventListener('beforeunload', event => { if (hasJournalChanges()) { event.preventDefault(); event.returnValue = ''; } });
-  return { page, open, submit, actions, change, setDate, hydrate, beforeClose, afterClose };
+  window.addEventListener('beforeunload', event => { if (checkJournalIdentity() && hasJournalChanges()) { event.preventDefault(); event.returnValue = ''; } });
+  return { page, open, submit, actions, change, setDate, hydrate, beforeClose, afterClose, checkIdentity: checkJournalIdentity };
 };

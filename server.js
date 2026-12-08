@@ -125,6 +125,9 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
         res.writeHead(200, { 'Content-Type': image.contentType, 'Content-Length': image.body.length, 'Cache-Control': 'private, max-age=300', 'X-Content-Type-Options': 'nosniff' });
         return res.end(image.body);
       }
+      const diary = /^api\/activities\/([0-9a-f-]{36})\/private-diary$/.exec(name);
+      if (diary && req.method === 'GET') return sendSuccess(res, 200, store.privateDiary(diary[1], token));
+      if (diary && req.method === 'PUT') return sendSuccess(res, 200, store.savePrivateDiary(diary[1], token, await bodyJson(req)));
       const match = /^api\/activities\/([0-9a-f-]{36})(\/(requirements|actions|vote-history))?$/.exec(name);
       if (match && !match[2] && req.method === 'GET') return sendJson(res, 200, { success: true, data: store.get(match[1], token) });
       if (match && match[3] === 'vote-history' && req.method === 'GET')
