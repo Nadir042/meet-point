@@ -50,14 +50,19 @@
     const result = URL.createObjectURL(blob); urls.set(id, result); return result;
   }
   async function hydrate(container = document) {
-    for (const img of container.querySelectorAll('img[data-photo]:not([data-remote-photo])')) {
+    const images = [...container.querySelectorAll('img[data-photo]:not([data-remote-photo])')];
+    let next = 0;
+    const worker = async () => { while (next < images.length) {
+      const img = images[next++];
+      img.loading = 'lazy'; img.decoding = 'async';
       try {
         const source = await url(img.dataset.photo);
         if (!img.isConnected) continue;
         if (source) { img.src = source; img.classList.remove('photo-loading'); }
         else { img.alt = '照片文件已被清理'; img.classList.add('photo-missing'); }
       } catch { img.alt = '照片暂时无法读取'; img.classList.add('photo-missing'); }
-    }
+    } };
+    await Promise.all(Array.from({ length: Math.min(3, images.length) }, worker));
   }
   window.MeetPointMedia = { prepare, put, remove, url, hydrate };
 })();

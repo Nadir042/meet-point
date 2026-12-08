@@ -12,7 +12,8 @@
   function identitySnapshot() {
     const profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
     const sessions = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}');
-    const credentials = Object.keys(sessions).sort().map(key => [key, sessions[key].token]);
+    // Account activity memberships can change without changing the signed-in identity.
+    const credentials = profiles?.activeId?.startsWith('account:') ? [] : Object.keys(sessions).sort().map(key => [key, sessions[key].token]);
     return JSON.stringify([localStorage.getItem(ACCOUNT_KEY), profiles?.activeId, profiles?.lastGuestId,
       profiles?.list?.map(profile => profile.id).sort(), credentials]);
   }
@@ -185,35 +186,49 @@
   const currentProfile = () => profiles.list.find(profile => profile.id === profiles.activeId);
   const isAccount = () => currentProfile()?.kind === 'account';
   const visibleActivities = () => state.activities.filter(a => profiles.activeId === 'examples' ? !sharedActivityIds.has(a.id) : !!sessionFor(a.id));
-  async function restoreProfile() {
+  async function restoreActivities(calendarOnly = false) {
     const profileId = profiles.activeId;
+    const canRestore = () => profiles.activeId === profileId && (!calendarOnly || view === 'calendar' && !$('#modal').open);
     if (isAccount()) {
       const token = accountAuth.token;
       if (accountAuth.admin) {
         await api('/api/account', 'GET', undefined, token);
         return [];
       }
+      const snapshots = new Map(state.activities.map(activity => [activity.id, JSON.stringify(activity)]));
       const result = await api('/api/account/activities', 'GET', null, token);
-      if (accountAuth?.token !== token || profiles.activeId !== profileId) return [];
-      for (const key of Object.keys(sharedSessions)) if (key.startsWith(`${profileId}|`)) delete sharedSessions[key];
+      if (accountAuth?.token !== token || !canRestore()) return [];
+      const incomingIds = new Set(result.activities.map(activity => activity.id));
+      for (const key of Object.keys(sharedSessions)) {
+        const id = sessionActivityId(key);
+        if (key.startsWith(`${profileId}|`) && !incomingIds.has(id) && JSON.stringify(state.activities.find(activity => activity.id === id)) === snapshots.get(id)) delete sharedSessions[key];
+      }
       for (const activity of result.activities) {
+        if (JSON.stringify(state.activities.find(item => item.id === activity.id)) !== snapshots.get(activity.id)) continue;
         sharedSessions[sessionKey(profileId, activity.id)] = { token: accountAuth.token, title: activity.title, name: activity.members.find(m => m.id === activity.viewerId)?.name, profileId };
         if (profiles.activeId === profileId) acceptShared({ activity });
       }
       saveProfiles();
-      const feedback = await api('/api/feedback', 'GET', undefined, token);
-      if (accountAuth?.token === token) accountFeedback = feedback.items;
       return [];
     }
     return Promise.allSettled(Object.entries(sharedSessions).filter(([, session]) => session.profileId === profileId).map(async ([key, session]) => {
       try {
         const result = await api(`/api/activities/${sessionActivityId(key)}`, 'GET', null, session.token);
-        if (profiles.activeId === profileId) acceptShared(result);
+        if (canRestore()) acceptShared(result);
       } catch (error) {
         if (error.status === 403 || error.status === 401) { delete sharedSessions[key]; saveProfiles(); return; }
         throw error;
       }
     }));
+  }
+  async function restoreProfile() {
+    const profileId = profiles.activeId, token = accountAuth?.token;
+    const results = await restoreActivities();
+    if (token && !accountAuth?.admin && accountAuth?.token === token && profiles.activeId === profileId) {
+      const feedback = await api('/api/feedback', 'GET', undefined, token);
+      if (accountAuth?.token === token) accountFeedback = feedback.items;
+    }
+    return results;
   }
   function guestSessions(profileId) {
     return Object.entries(sharedSessions).filter(([, session]) => session.profileId === profileId);
@@ -368,6 +383,31 @@
       acceptShared(result);
       if (show) render();
     }
+  }
+  let calendarRefreshing = false;
+  async function refreshCalendarActivities() {
+    if (calendarRefreshing || profiles.activeId === 'examples') return;
+    calendarRefreshing = true;
+    const profileId = profiles.activeId;
+    const before = JSON.stringify(visibleActivities());
+    try {
+      const results = await restoreActivities(true);
+      if (profileId !== profiles.activeId || view !== 'calendar' || $('#modal').open) return;
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
+      if (before === JSON.stringify(visibleActivities())) return;
+      const focused = document.activeElement;
+      const selector = focused.id ? `#${CSS.escape(focused.id)}` : focused.dataset.action ? `[data-action="${CSS.escape(focused.dataset.action)}"]${focused.dataset.value ? `[data-value="${CSS.escape(focused.dataset.value)}"]` : ''}` : null;
+      const scroll = window.scrollY;
+      render();
+      if (selector) document.querySelector(selector)?.focus({ preventScroll: true });
+      window.scrollTo(0, scroll);
+    } finally { calendarRefreshing = false; }
+  }
+  function refreshCurrentView() {
+    if (accountAuth?.admin || document.hidden || $('#modal').open) return;
+    const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
+    refresh?.catch(error => toast(error.message));
   }
   async function perform(action, data = {}) {
     if (!accountAuth && !isShared(active())) { openAccount('login'); throw new Error('请先注册或登录后使用此功能'); }
@@ -524,7 +564,7 @@
       ? [['overview', '返回活动目录', 'arrow', 'nav-back'], ['members', '成员与需求', 'people'], ['recommend', '集合点推荐', 'pin'], ['feedback', '意见反馈', 'chat']]
       : [['overview', '我的活动', 'grid'], ['feedback', '意见反馈', 'chat']];
     return `<header class="site-header">
-      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>
+      <div class="header-brand-group"><a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>${window.MeetPointTheme.toggleButton()}</div>
       ${accountAuth?.admin ? '' : `<div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>`}
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
       ${accountAuth?.admin ? '' : `<button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>`}
@@ -821,7 +861,7 @@
       : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="landing-guest" data-action="browse">游客浏览</button>`;
     return `<header class="landing-header">
       <div class="landing-header-inner">
-        <a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>
+        <div class="header-brand-group"><a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>${window.MeetPointTheme.toggleButton()}</div>
         <nav id="primary-nav" class="landing-nav ${menuOpen ? 'is-open' : ''}" aria-label="首页导航">
           <button class="landing-nav-link" data-action="landing-section" data-value="about-meetpoint">了解 MeetPoint</button>
           <button class="landing-nav-link" data-action="landing-section" data-value="how-it-works">使用指南</button>
@@ -924,6 +964,9 @@
     if (appSurface === 'landing') {
       document.body.classList.remove('landing-ready');
       $('#app').innerHTML = landingPage();
+      const appearance = document.createElement('button');
+      appearance.className = 'text-button'; appearance.dataset.action = 'theme-settings'; appearance.textContent = '外观设置';
+      document.querySelector('.landing-footer')?.append(appearance);
       syncLandingHeader();
       requestAnimationFrame(() => {
         updateLandingPageTurn();
@@ -1020,7 +1063,10 @@
     requestAnimationFrame(() => dialog.querySelector('.modal-body input, .modal-body select, .modal-body textarea, .modal-body button, .modal-header button')?.focus({ preventScroll: true }));
   }
   function closeModal() {
+    if ($('#modal').classList.contains('journal-modal') && !journal.checkIdentity()) return false;
+    if ($('#modal').classList.contains('journal-modal') && !journal.beforeClose()) return false;
     $('#modal').close();
+    journal.afterClose();
     document.body.classList.remove('modal-open');
     if (focusBeforeModal?.isConnected) focusBeforeModal.focus();
   }
@@ -1245,6 +1291,8 @@
       if (!accountAuth) return openAccount('login');
       appSurface = 'workspace'; view = 'overview'; menuOpen = false; window.scrollTo(0, 0); render();
     },
+    'theme-settings': () => openModal('外观设置', window.MeetPointTheme.controls()),
+    'toggle-theme': () => window.MeetPointTheme.toggle(),
     create, invite, requirements, details, manage, navigate, join: () => join(),
     'join-current': () => join(active().code),
     'close-modal': closeModal,
@@ -1259,6 +1307,7 @@
     'reject-request': id => openModal('拒绝申请并说明原因', `<form id="reject-form"><input type="hidden" name="id" value="${esc(id)}"><label>原因（所有成员可见）<textarea name="reason" maxlength="300" required></textarea></label><button type="submit" class="button primary">确认拒绝</button></form>`),
     'recommend-group': value => { group = value; selectedPoi = null; render(); document.getElementById(`tab-${value}`)?.focus({ preventScroll: true }); },
     'identity-info': () => {
+      queueMicrotask(() => $('#modal .modal-body')?.insertAdjacentHTML('beforeend', window.MeetPointTheme.controls()));
       if (accountAuth?.admin) {
         openModal('我的账号', `<div class="identity-settings"><p class="identity-current">管理员 <strong>${esc(accountAuth.username)}</strong></p><div class="identity-actions"><button class="button light" data-action="edit-avatar">修改头像</button><button class="text-button" data-action="account-logout">退出登录</button></div></div>`);
         return;
@@ -1388,12 +1437,21 @@
       try { await navigator.clipboard.writeText(url.href); toast(isShared(active()) ? '邀请链接已复制，可发送给其他设备' : '本机示例链接已复制，仅当前浏览器可用'); }
       catch { openModal('复制邀请链接', `<p class="modal-intro">请手动复制下方链接。${isShared(active()) ? '其他设备可通过链接加入。' : '本机示例仅当前浏览器可用。'}</p><label>邀请链接<input readonly value="${esc(url.href)}" onclick="this.select()"></label>`); }
     },
-    about: () => openModal('关于这本相聚手账', '<p class="modal-intro">根据 7-eleven engineering 的 MeetPoint SRS V1.1 实现的演示。</p><ul class="about-list"><li>新建活动可跨设备完成邀请、需求、三组 Top3 推荐、申请审批、多轮投票与手账记录。</li><li>共享活动由服务器和 SQLite 保存；游客可以创建和加入活动、填写需求及投票。</li><li>旧示例活动只保存在当前浏览器。登录后的示例手账为独立只读内容，不计入个人活动。</li><li>反馈表单仍为本机演示数据；管理员流程尚未接入共享服务。</li><li>共享活动的地点、路线与静态地图来自高德；本机示例仍使用演示数据。</li><li>演示环境将登录令牌保存在本浏览器；正式部署还需要 HTTPS、访问频率限制和数据库备份。</li></ul>')
+    about: () => openModal('关于这本相聚手账', '<p class="modal-intro">根据 7-eleven engineering 的 MeetPoint SRS V1.1 实现的演示。</p><ul class="about-list"><li>新建活动可跨设备完成邀请、需求、三组 Top3 推荐、申请审批、多轮投票与手账记录。</li><li>共享活动由服务器和 SQLite 保存；游客可以创建和加入活动、填写需求及投票。</li><li>旧示例活动只保存在当前浏览器。登录后的示例手账为独立只读内容，不计入个人活动。</li><li>登录账号提交的反馈保存在服务器，管理员可查看并处理；提交人可以查看自己的处理状态。</li><li>共享活动的地点、路线与静态地图来自高德；本机示例仍使用演示数据。</li><li>演示环境将登录令牌保存在本浏览器；正式部署还需要 HTTPS、访问频率限制和数据库备份。</li></ul>')
   };
   function activate(id, nextView = 'calendar') {
     state.activeId = id; state.identities[id] ||= active().hostId; selectedPoi = null; view = nextView; save();
   }
-  const journal = window.createMeetPointJournal({ M, esc, icon, avatar, getState: () => state, visibleActivities, active, viewer, activate, replace, perform, isShared, uploadSharedPhoto, sharedPhotoUrl, forgetSharedPhoto, save, render, openModal, toast, create, statusText, canWrite: a => !!accountAuth || isShared(a) });
+  const journal = window.createMeetPointJournal({ M, esc, icon, avatar, getState: () => state, visibleActivities, active, viewer, activate, replace, perform, isShared, uploadSharedPhoto, sharedPhotoUrl, forgetSharedPhoto, save, render, openModal, toast, create, statusText, canWrite: a => !!accountAuth || isShared(a), currentView: () => view,
+    getPrivateDiary: id => api(`/api/activities/${id}/private-diary`, 'GET', undefined, sessionFor(id).token),
+    savePrivateDiary: (id, text) => api(`/api/activities/${id}/private-diary`, 'PUT', { text }, sessionFor(id).token),
+    getJournalIdentity: id => savedIdentity === undefined || identitySnapshot() === savedIdentity ? sessionFor(id)?.token : null,
+    captureLocation: () => ({ id: state.activeId, view, scroll: window.scrollY, action: document.activeElement?.dataset.action, value: document.activeElement?.dataset.value }),
+    restoreLocation: origin => {
+      if (state.activities.some(a => a.id === origin.id)) state.activeId = origin.id;
+      view = origin.view; save(); render();
+      requestAnimationFrame(() => { if (view !== origin.view || state.activeId !== origin.id) return; window.scrollTo(0, origin.scroll); if (origin.action) document.querySelector(`[data-action="${CSS.escape(origin.action)}"]${origin.value ? `[data-value="${CSS.escape(origin.value)}"]` : ''}`)?.focus({ preventScroll: true }); });
+    } });
   Object.assign(actions, journal.actions);
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
@@ -1402,6 +1460,7 @@
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['create','join','invite','copy','view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
+    readActions.add('journal-tab'); readActions.add('journal-photo-close'); readActions.add('theme-settings'); readActions.add('toggle-theme');
     const accountAction = button.dataset.action.startsWith('admin-') || ['claim-guest', 'claim-guest-confirm', 'account-logout', 'edit-avatar', 'reset-avatar'].includes(button.dataset.action);
     if (!accountAuth && (accountAction || (!isShared(active()) && !readActions.has(button.dataset.action)))) { openAccount('login'); return; }
     try { await actions[button.dataset.action]?.(button.dataset.value, button); } catch (error) { toast(error.message); }
@@ -1411,7 +1470,7 @@
       if (selectedPoi) { event.preventDefault(); closePoi(); }
       else if (menuOpen) { actions['toggle-menu'](); $('[data-action="toggle-menu"]').focus(); }
     }
-    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.target.matches('[role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+    if (!event.ctrlKey && !event.metaKey && !event.altKey && event.target.matches('.group-tabs [role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
       event.preventDefault();
       const i = M.GROUPS.findIndex(g => g.id === group);
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? M.GROUPS.length - 1 : (i + (event.key === 'ArrowRight' ? 1 : -1) + M.GROUPS.length) % M.GROUPS.length;
@@ -1611,6 +1670,7 @@
     }
   });
   $('#modal').addEventListener('click', event => { if (event.target === $('#modal')) { const r = $('#modal').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeModal(); } });
+  $('#modal').addEventListener('cancel', event => { event.preventDefault(); closeModal(); });
   window.addEventListener('storage', event => {
     if (event.key !== STORAGE_KEY || !identityIsCurrent()) return;
     const local = load();
@@ -1772,8 +1832,8 @@
   try { save(); } catch (error) { storageWarning = error.message; }
   synchronizeTime(); render();
   setInterval(synchronizeTime, 1000);
-  setInterval(() => { if (!accountAuth?.admin && !document.hidden && !$('#modal').open && isShared(active())) refreshShared().catch(error => toast(error.message)); }, 5000);
-  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); if (isShared(active())) refreshShared().catch(error => toast(error.message)); } });
+  setInterval(refreshCurrentView, 5000);
+  document.addEventListener('visibilitychange', () => { if (!accountAuth?.admin && !document.hidden) { synchronizeTime(); refreshCurrentView(); } });
   if (storageWarning) toast(storageWarning);
   function showLogoutNotice() {
     if (document.hidden) return;

@@ -100,6 +100,11 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     CREATE TABLE IF NOT EXISTS activities (
       id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, payload TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS private_diaries (
+      activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+      member_id TEXT NOT NULL, text TEXT NOT NULL, updated_at INTEGER NOT NULL,
+      PRIMARY KEY(activity_id, member_id)
+    );
     CREATE TABLE IF NOT EXISTS sessions (
       token_hash TEXT PRIMARY KEY, activity_id TEXT NOT NULL, member_id TEXT NOT NULL,
       FOREIGN KEY(activity_id) REFERENCES activities(id)
@@ -604,6 +609,27 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       return withWrite(() => {
         const { activity } = authenticate(id, token);
         return { items: activity.roundHistory };
+      });
+    },
+    privateDiary(id, token) {
+      return withWrite(() => {
+        const { memberId } = authenticate(id, token);
+        return db.prepare('SELECT text, updated_at AS updatedAt FROM private_diaries WHERE activity_id = ? AND member_id = ?').get(id, memberId) || { text: '', updatedAt: null };
+      });
+    },
+    savePrivateDiary(id, token, input) {
+      return withWrite(() => {
+        const { activity, memberId } = authenticate(id, token);
+        if (activity.status === 'cancelled') fail(403, '活动已取消，日记仅可查看');
+        if (typeof input?.text !== 'string' || input.text.trim().length > 2000) fail(400, '日记应为不超过 2000 字的文字');
+        const text = input.text.trim();
+        if (!text) {
+          db.prepare('DELETE FROM private_diaries WHERE activity_id = ? AND member_id = ?').run(id, memberId);
+          return { text: '', updatedAt: null };
+        }
+        const updatedAt = Date.now();
+        db.prepare('INSERT INTO private_diaries VALUES (?, ?, ?, ?) ON CONFLICT(activity_id, member_id) DO UPDATE SET text = excluded.text, updated_at = excluded.updated_at').run(id, memberId, text, updatedAt);
+        return { text, updatedAt };
       });
     },
     requirements(id, token, input) {
