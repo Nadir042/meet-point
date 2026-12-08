@@ -811,7 +811,7 @@
     const candidates = (a.groups[group] || []).map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
     return `<div class="recommend-page">${activityHeader()}${resultBanner()}
       <section class="recommend-toolbar" aria-label="推荐方案"><div class="group-tabs" role="tablist" aria-label="推荐方案">${M.GROUPS.map(g => `<button id="tab-${g.id}" role="tab" aria-controls="recommend-map" aria-selected="${g.id === group}" tabindex="${g.id === group ? 0 : -1}" class="${g.id === group ? 'selected' : ''}" data-action="recommend-group" data-value="${g.id}"><strong>${g.name}</strong><small>TOP ${a.groups[g.id]?.length || 0}</small></button>`).join('')}</div>
-      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
+      <button class="button primary recommendation-generate" data-action="${M.recommendEntry(isHost(), a.round) === 'request' ? 'request' : 'recommend'}" ${terminal(a) || a.paused ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : isHost() ? '生成推荐' : '等待发起者生成'}</button></section>
       ${(a.warnings || []).map(w => `<p class="notice">${esc(w)}</p>`).join('')}<div class="recommend-intro"><img src="./assets/workspace-idea.png" alt="" aria-hidden="true"><p class="group-description">${selectedGroup.description} 点击地点标记查看详情并投票。</p></div>
       <div id="recommend-map" role="tabpanel" aria-labelledby="tab-${group}">
       <div class="recommend-stage-grid">
@@ -1351,9 +1351,11 @@
     'toggle-menu': () => { menuOpen = !menuOpen; $('#primary-nav').classList.toggle('is-open', menuOpen); $('[data-action="toggle-menu"]').setAttribute('aria-expanded', String(menuOpen)); },
     vote: value => run('vote', { round: active().round, candidateId: value }, '选票已保存，截止前仍可改票'),
     recommend: () => {
-      // The button stays clickable while requirements are missing so the tap always explains
-      // itself instead of a disabled control that silently ignores the user.
-      if (!ready(active())) return showRecommendationNotice();
+      const a = active();
+      // Members never post a generate request: the gate explains the state and its primary
+      // button leads into the map page. Before the first round exists the tap must not fall
+      // through to the 申请重新推荐 form, which would submit round 0 and be rejected.
+      if (M.recommendEntry(isHost(), a.round) !== 'generate' || !ready(a)) return showRecommendationNotice();
       return run('recommend', {}, '推荐已生成，24 小时投票已开启');
     },
     'approve-request': id => run('review-request', { requestId: id, decision: 'approved' }, '已开始新一轮投票'),

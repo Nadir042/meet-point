@@ -141,6 +141,12 @@
     const requirementsReady = typeof a.requirementsReady === 'boolean' ? a.requirementsReady : ready(a);
     return a.status === 'voting' || requirementsReady ? 'recommend' : 'members';
   }
+  // The 生成推荐 button must never open the 申请重新推荐 form before the first round exists:
+  // a member cannot generate, so that tap has to explain the wait instead of posting round 0.
+  function recommendEntry(isHost, round) {
+    if (!round) return isHost ? 'generate' : 'wait';
+    return 'request';
+  }
   function recommendationProgress(a) {
     const total = a.members.length;
     const readyCount = a.members.filter(member => member.ready || member.origin).length;
@@ -502,7 +508,7 @@
       return a;
     });
   }
-  const api = { DAY, GROUPS, ORIGINS, POIS, OPTIONS, MODES, dateKey, validDate, migrate, access, groupCandidates, createActivity, ready, activityDetailView, memberModes, memberPreferences, memberPreferenceSelection, customPreferenceError, memberBudget, budgetRangeError, recommendationProgress, navigationUrl, recommend, tally, voteStatus, tick, act, visibleMembers, seed, seedMemories, uid };
+  const api = { DAY, GROUPS, ORIGINS, POIS, OPTIONS, MODES, dateKey, validDate, migrate, access, groupCandidates, createActivity, ready, activityDetailView, recommendEntry, memberModes, memberPreferences, memberPreferenceSelection, customPreferenceError, memberBudget, budgetRangeError, recommendationProgress, navigationUrl, recommend, tally, voteStatus, tick, act, visibleMembers, seed, seedMemories, uid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MeetPoint = api;
 })(typeof window !== 'undefined' ? window : globalThis);
