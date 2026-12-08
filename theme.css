@@ -1,6 +1,6 @@
 .theme-settings{margin-top:24px;padding:16px 0 0;border:0;border-top:1px solid var(--line);min-width:0}
 .header-brand-group{display:flex;align-items:center;gap:12px;min-width:0}
-.theme-toggle{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:10px;border:1px solid #d8b49a;border-radius:12px;background:#fff0e3;color:#874225;cursor:pointer;transition:background-color .2s,color .2s}
+.theme-toggle{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:10px;border:1px solid #d8b49a;border-radius:50%;background:#fff0e3;color:#874225;cursor:pointer;transition:background-color .2s,color .2s}
 .theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle[aria-pressed="true"]{background:#ffb18d;border-color:#ffb18d;color:#34221a}
 .theme-toggle:focus-visible{outline:2px solid var(--green-dark);outline-offset:3px}
