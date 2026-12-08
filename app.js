@@ -1116,7 +1116,7 @@
       return openModal('请先完善出行需求', `<p class="modal-intro">为了找到适合所有人的集合点，需要先填写你的出发地、交通方式、个人偏好和预算。</p>${footer(button('light', '稍后填写', 'close-modal'), button('primary', '填写我的需求', 'requirements'))}`);
     }
     if (!ready(a)) {
-      return openModal('等待伙伴完善出行需求', `<p class="modal-intro">你的出行需求已提交。目前 ${progress.readyCount}/${progress.total} 位成员完成填写，全部成员提交后即可生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), button('primary', '查看成员状态', 'view', 'members'))}`);
+      return openModal('等待伙伴完善出行需求', `<p class="modal-intro">你的出行需求已提交。目前 ${progress.readyCount}/${progress.total} 位成员完成填写，全部成员提交后即可生成集合点推荐。</p>${footer(button('light', '知道了', 'close-modal'), button('primary', '进入推荐页面', 'show-generated-recommendation'))}`);
     }
     return openModal('推荐暂未生成', `<p class="modal-intro">所有成员的出行需求已齐备，推荐可能正在生成，或上一次生成失败。${isHost() ? '可以再生成一次。' : '发起者可以重新生成。'}</p>${footer(button('light', '稍后查看', 'close-modal'), isHost() ? button('primary', '重新生成', 'recommend') : button('primary', '进入推荐页面', 'show-generated-recommendation'))}`);
   }
