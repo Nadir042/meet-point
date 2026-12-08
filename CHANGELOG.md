@@ -2,6 +2,14 @@
 
 按版本记录 MeetPoint Demo 的变化。当前运行与演示方法请参阅 [README](README.md)；旧版本的技术要求和存储说明仅描述发布时的行为。
 
+## 未发布 · 静态地图标记
+
+`/api/activities/{activityId}/static-map` 返回的 Top3 标记此前有两个问题：标记填色用界面 ink 色 `#1F191A`，高德会把号数绘制成与底色相近的暗色，图上看不到 1/2/3；请求也没有带 `location`/`zoom`，由高德自行选景，外侧候选会被图片边界裁掉。
+
+- 标记改用品牌强调色 `0xF26843`（与界面候选排名徽章同色），白色号数清晰可读。
+- 按候选点包围盒计算中心与缩放（`amap.js` 的 `fitView`），并预留 30% 边距。`scale=2` 下高德比标准切片公式紧一档，已按实测标定（约 7.9 m/CSS px @ z13），避免外侧候选贴边。
+- `tests/static-map.test.js` 补充标记颜色、中心点与缩放自适应的断言，替换原来对 `0x1F191A` 的断言。
+
 ## 未发布 · 权限移交契约补齐
 
 活动发起者权限移交在代码中早已实现（`core.js` 的 `transfer` 分支、`shared-store.js` 的接任资格校验、`app.js` 的管理弹窗），但统一活动操作接口的 OpenAPI 契约一直没有登记这个动作。本次只补齐契约与测试，不新增独立路由，权限移交继续走 `POST /api/activities/{activityId}/actions`。
