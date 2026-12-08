@@ -1080,7 +1080,7 @@
   function showAccountDisabled() {
     const signedIn = !!accountAuth;
     if (signedIn) startFreshGuest();
-    openModal('账号已停用', `<p class="modal-intro">这个账号已被管理员停用，暂时不能登录或继续使用${signedIn ? '，已切换回游客身份' : ''}。账号此前的活动记录仍保存在服务器上；如需恢复使用，请联系管理员在「账号管理」中解除停用，然后重新登录。</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button></div>`);
+    openModal('账号已停用', `<p class="modal-intro">账号已被管理员停用${signedIn ? '，已切换回游客身份' : ''}。请联系管理员恢复。</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button></div>`);
   }
   async function checkAccountDisabled() {
     if (!accountAuth || accountAuth.admin || document.hidden || $('#modal').open) return;
