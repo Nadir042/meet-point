@@ -65,6 +65,7 @@
     settings: '<path d="M3 7h18M3 17h18"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/>',
     exit: '<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>',
     pause: '<path d="M8 5v14M16 5v14"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     leaf: '<path d="M20 3C8 2 2 7 4 15s15 9 16-12ZM5 19l10-10"/>',
     train: '<rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M9 21l-2-3m8 3 2-3M9 14h.01M15 14h.01"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>'
@@ -376,6 +377,7 @@
         ? await api(`/api/activities/${id}/requirements`, 'PUT', data, sessionFor(id).token)
         : await api(`/api/activities/${id}/actions`, 'POST', { action, data }, sessionFor(id).token);
       acceptShared(result);
+      return result;
     } else replace(M.act(active(), viewer(), action, data));
   }
   async function uploadSharedPhoto(photo) {
@@ -426,7 +428,19 @@
     alert.setAttribute('aria-live', 'assertive');
     alert.setAttribute('aria-atomic', 'true');
     alert.textContent = message;
-    ($('#modal').open ? $('#modal') : document.body).append(alert);
+    const dialog = $('#modal');
+    const container = dialog.open ? dialog : document.body;
+    if (typeof alert.showPopover === 'function') {
+      // Keep the alert accessible inside the modal while rendering it above the modal.
+      alert.setAttribute('popover', 'manual');
+      container.append(alert);
+      alert.showPopover();
+    } else if (dialog.open) {
+      dialog.querySelector('.modal-body').prepend(alert);
+      dialog.scrollTop = 0;
+    } else {
+      container.append(alert);
+    }
     requestAnimationFrame(() => alert.classList.add('visible'));
     clearTimeout(pageAlertTimer);
     pageAlertTimer = setTimeout(() => alert.remove(), 5000);
@@ -458,7 +472,8 @@
 
     try {
       const sharedId = isShared(active()) ? active().id : null;
-      await perform(action, data);
+      const result = await perform(action, action === 'requirements' ? { ...data, autoRecommend: true } : data);
+      if (result?.autoRecommendationError) message = `需求已保存，但自动生成推荐失败：${result.autoRecommendationError}。发起者可点击生成推荐重试。`;
       if (action === 'leave' && sharedId) {
         delete sharedSessions[sessionKey(profiles.activeId, sharedId)];
         saveProfiles();
@@ -509,10 +524,10 @@
       ? [['overview', '返回活动目录', 'arrow', 'nav-back'], ['members', '成员与需求', 'people'], ['recommend', '集合点推荐', 'pin'], ['feedback', '意见反馈', 'chat']]
       : [['overview', '我的活动', 'grid'], ['feedback', '意见反馈', 'chat']];
     return `<header class="site-header">
-      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span><small>一起选个方便见面的地方</small></a>
+      <a class="site-brand" href="#" data-action="landing-home" aria-label="返回 MeetPoint 首页"><span class="workspace-brand-word"><b>Meet</b><i></i><b>Point</b></span></a>
       ${accountAuth?.admin ? '' : `<div class="workspace-nav-cluster"><button class="workspace-calendar-shortcut ${view === 'calendar' ? 'active' : ''}" data-action="view" data-value="calendar" aria-label="相聚日历" title="相聚日历">${icon('clock')}</button><nav id="primary-nav" class="primary-nav ${detailView ? 'detail-nav' : ''} ${menuOpen ? 'is-open' : ''}" aria-label="主导航">${navs.map(([id, label, iconName, className = '']) => `<button class="top-nav-item ${className} ${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''} data-action="view" data-value="${id}">${icon(iconName)}<span>${label}</span></button>`).join('')}</nav></div>`}
       <div class="header-account"><button class="text-button identity-kind" data-action="identity-info" aria-label="身份与设置：${esc(identityName)}">${identityAvatar(identityName, profiles.activeId)}<span>${esc(identityName)}</span></button></div>
-      ${accountAuth?.admin ? '' : `<button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav">菜单</button>`}
+      ${accountAuth?.admin ? '' : `<button class="menu-toggle button light" data-action="toggle-menu" aria-expanded="${menuOpen}" aria-controls="primary-nav"><span class="menu-toggle-icon">${icon('menu')}</span><span class="menu-toggle-label">菜单</span></button>`}
     </header>`;
   }
   function activityHeader() {
@@ -527,8 +542,8 @@
       : view === 'recommend'
         ? '<figure class="activity-heading-art recommend-heading-art"><img src="./assets/recommend-companion.png" alt="伙伴一起寻找集合点的手绘插图"></figure>'
         : '';
-    return `<div class="page-heading activity-page-heading"><div><h1>${heading.title}<span class="heading-dot">.</span></h1><p>${heading.description}</p></div>${headingArt}<button class="button primary" data-action="create">${icon('plus')} 创建活动</button></div>
-      <section class="activity-banner"><div class="activity-info"><span class="activity-symbol">${icon('people')}</span><div><div class="inline"><h2>${esc(a.title)}</h2><span class="status ${terminal(a) ? 'neutral' : ''}"><i></i>${statusText(a)}</span></div><p>${esc(a.date)} ${esc(a.time)}<span>·</span>${esc(a.type)}<span>·</span>${a.members.length} 位伙伴<span>·</span>邀请码 <strong>${a.code}</strong></p></div></div><div class="inline"><button class="text-button" data-action="open-journal" data-value="${a.id}">翻开手账</button><button class="button light" data-action="invite">${icon('link')} 邀请伙伴</button></div></section>
+    return `<div class="page-heading activity-page-heading"><div><h1>${heading.title}<span class="heading-dot">.</span></h1><p>${heading.description}</p></div>${headingArt}<button class="button light" data-action="create">${icon('plus')} 创建活动</button></div>
+      <section class="activity-banner"><div class="activity-info"><span class="activity-symbol">${icon('people')}</span><div><div class="inline"><h2>${esc(a.title)}</h2><span class="status ${terminal(a) ? 'neutral' : ''}"><i></i>${statusText(a)}</span></div><p>${esc(a.date)} ${esc(a.time)}<span>·</span>${esc(a.type)}<span>·</span>${a.members.length} 位伙伴<span>·</span>邀请码 <strong>${a.code}</strong></p></div></div><div class="inline"><button class="text-button" data-action="open-journal" data-value="${a.id}">${icon('clock')} 翻开手账</button><button class="button light" data-action="invite">${icon('link')} 邀请伙伴</button></div></section>
       <div class="steps" aria-label="活动进度">${stages.map((s, i) => `<div class="step ${i < stage ? 'done' : ''} ${i === stage ? 'current' : ''}"><span>${i < stage ? icon('check') : `0${i + 1}`}</span><strong>${s}</strong>${i === stage ? '<small>当前步骤</small>' : ''}</div>`).join('')}</div>
       ${a.paused ? '<div class="notice">活动已暂停。选票与候选已保留，倒计时将在恢复后继续。</div>' : ''}
       ${a.status === 'cancelled' ? '<div class="notice">这场活动已取消。你仍可查看记录，或创建一场新的相聚。</div>' : ''}`;
@@ -750,7 +765,7 @@
     const candidates = (a.groups[group] || []).map(id => a.candidates.find(p => p.id === id)).filter(Boolean);
     return `<div class="recommend-page">${activityHeader()}${resultBanner()}
       <section class="recommend-toolbar" aria-label="推荐方案"><div class="group-tabs" role="tablist" aria-label="推荐方案">${M.GROUPS.map(g => `<button id="tab-${g.id}" role="tab" aria-controls="recommend-map" aria-selected="${g.id === group}" tabindex="${g.id === group ? 0 : -1}" class="${g.id === group ? 'selected' : ''}" data-action="recommend-group" data-value="${g.id}"><strong>${g.name}</strong><small>TOP ${a.groups[g.id]?.length || 0}</small></button>`).join('')}</div>
-      <button class="text-button" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
+      <button class="button primary recommendation-generate" data-action="${isHost() && !a.round ? 'recommend' : 'request'}" ${terminal(a) || a.paused || !ready(a) ? 'disabled' : ''}>${icon('refresh')} ${a.candidates.length ? '申请重新推荐' : '生成推荐'}</button></section>
       ${(a.warnings || []).map(w => `<p class="notice">${esc(w)}</p>`).join('')}<div class="recommend-intro"><img src="./assets/workspace-idea.png" alt="" aria-hidden="true"><p class="group-description">${selectedGroup.description} 点击地点标记查看详情并投票。</p></div>
       <div id="recommend-map" role="tabpanel" aria-labelledby="tab-${group}">
       <div class="recommend-stage-grid">
@@ -775,7 +790,7 @@
     return `${activityHeader()}<section class="panel members-page"><div class="panel-heading"><h3>每个人的出行偏好</h3><button class="button primary" data-action="requirements" ${terminal(a) || a.paused ? 'disabled' : ''}>编辑我的需求</button></div>
       <div class="member-table-wrap"><table><thead><tr><th>成员</th><th>出发地</th><th>交通方式</th><th>个人偏好</th><th>人均预算区间</th><th>状态</th></tr></thead><tbody>${members.map((m, i) => `<tr><td><div class="inline">${avatar(m, i, true)}<strong>${esc(m.name)}</strong>${m.id === a.hostId ? '<span class="host-tag">发起者</span>' : ''}</div></td><td>${m.origin ? esc(m.origin.name) : a.members[i].ready || a.members[i].origin ? '已隐藏' : '待填写'}</td><td>${esc(M.memberModes(m).join('、'))}</td><td>${esc(M.memberPreferences(m).join('、'))}</td><td>${M.memberBudget(m) ? `¥${M.memberBudget(m).min}－${M.memberBudget(m).max}` : '待填写'}</td><td><span class="status">${a.members[i].ready || a.members[i].origin ? '需求已就绪' : '待完善'}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="notice">${icon('lock')} 具体出发地只对本人或经本人授权的其他成员展示。此 Demo 的身份切换仅用于演示。</div>
-      <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="text-button" data-action="manage">管理活动</button>` : ''}<button class="text-button danger" data-action="leave">退出活动</button></div></section>`;
+      <div class="inline activity-member-actions">${isHost() ? `<button class="button light" data-action="invite">邀请伙伴</button><button class="button light" data-action="manage">管理活动</button>` : ''}<button class="button light" data-action="view" data-value="recommend">查看推荐集合点</button><button class="button light danger" data-action="leave">退出活动</button></div></section>`;
   }
   function feedbackPage() {
     ensureDemoFeedback();
@@ -803,7 +818,7 @@
   function landingHeader() {
     const accountActions = accountAuth
       ? `<button class="landing-workspace" data-action="landing-enter"><span>进入工作台</span>${icon('arrow')}</button>`
-      : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="text-button" data-action="browse">游客浏览</button>`;
+      : `<button class="landing-workspace" data-action="account-login"><span>进入工作台</span>${icon('arrow')}</button><button class="landing-register" data-action="account-register">注册</button><button class="landing-guest" data-action="browse">游客浏览</button>`;
     return `<header class="landing-header">
       <div class="landing-header-inner">
         <a class="landing-brand" href="#landing-top" data-action="landing-section" data-value="landing-top" aria-label="MeetPoint 首页"><span>Meet</span><i></i><span>Point</span></a>
@@ -939,7 +954,60 @@
     }
     updateRecommendationJob();
     if (view === 'recommend' && !restricted) queueMicrotask(() => loadStaticMap());
+    queueMicrotask(notifyRecommendationReady);
   }
+  const recommendationNotices = new Set();
+  function showRecommendationCelebration(onComplete) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('showPopover' in HTMLElement.prototype)) return onComplete();
+    document.getElementById('recommendation-celebration')?.remove();
+    const layer = document.createElement('div');
+    layer.id = 'recommendation-celebration';
+    layer.className = 'recommendation-celebration';
+    layer.setAttribute('popover', 'manual');
+    layer.setAttribute('aria-hidden', 'true');
+    const jets = [[-66,-22,-68],[-48,-52,-38],[-18,-68,-12],[18,-68,12],[48,-52,38],[66,-22,68]];
+    const jetPath = (x, y, progress, width) => {
+      const endX = x * progress, endY = y * progress, controlX = endX * .2, controlY = endY * .85;
+      return `M${x * .04 - .4} 0Q${controlX - width} ${controlY} ${endX - width} ${endY}Q${endX} ${endY - width * 2} ${endX + width} ${endY}Q${controlX + width} ${controlY} ${x * .04 + .4} 0Z`;
+    };
+    layer.innerHTML = `<svg class="cheers-art" viewBox="0 0 240 224" fill="none">
+      <defs><g id="cheers-glass">
+        <path class="cheers-drink" d="M44 102Q70 111 96 102C96 124 86 143 70 143S44 124 44 102Z"/>
+        <path class="cheers-stem" d="M65 140C68 157 67 180 63 190C60 197 50 198 44 201Q70 209 96 201C90 198 80 197 77 190C73 180 72 157 75 140Z"/>
+        <path class="cheers-outline" d="M44 70C41 87 40 112 49 128C54 138 62 143 70 143S86 138 91 128C100 112 99 87 96 70"/>
+        <ellipse class="cheers-outline" cx="70" cy="70" rx="26" ry="7"/>
+        <path class="cheers-liquid-line" d="M44 102Q70 111 96 102"/>
+        <g class="cheers-bubbles"><circle cx="55" cy="116" r="2"/><circle cx="69" cy="123" r="3"/><circle cx="84" cy="114" r="2.5"/><circle cx="80" cy="132" r="1.5"/><circle cx="59" cy="130" r="1.5"/></g>
+      </g></defs>
+      <g class="cheers-cup cheers-cup-left"><use href="#cheers-glass" transform="rotate(14 70 176)"/></g>
+      <g class="cheers-cup cheers-cup-right"><use href="#cheers-glass" transform="translate(240 0) scale(-1 1) rotate(14 70 176)"/></g>
+      <g transform="translate(120 76)">
+        ${jets.map(([x,y], i) => {
+          const paths = [[.025,.1],[.45,1.6],[1,1.2],[1.08,.02]].map(([progress,width]) => jetPath(x,y,progress,width));
+          return `<path class="cheers-jet" style="--delay:${600 + i % 2 * 25}ms" d="${paths[0]}"><animate attributeName="d" begin="${600 + i % 2 * 25}ms" dur=".85s" values="${paths.join(';')}" keyTimes="0;.3;.65;1" calcMode="spline" keySplines=".16 .8 .3 1;.2 .65 .4 1;.3 0 1 1" fill="freeze"/></path>`;
+        }).join('')}
+        ${jets.map(([x,y,angle], i) => `<path class="cheers-droplet" style="--start-x:${x * .8}px;--start-y:${y * .8}px;--x:${x * 1.25}px;--y:${y * 1.15}px;--turn:${angle}deg;--delay:${1080 + i % 2 * 25}ms" d="M0 0C-3-5-4-10 0-12C4-10 3-5 0 0Z"/>`).join('')}
+      </g>
+    </svg>`;
+    document.body.append(layer);
+    layer.showPopover();
+    setTimeout(() => { layer.remove(); onComplete(); }, 2800);
+  }
+  function notifyRecommendationReady() {
+    const a = active();
+    if (document.hidden || appSurface !== 'workspace' || $('#modal').open || !isShared(a) || !a.round || a.status !== 'voting' || !a.candidates.length) return;
+    const key = `meetpoint-recommendation-notice:${a.viewerId}:${a.id}:${a.round}`;
+    if (recommendationNotices.has(key)) return;
+    try { if (localStorage.getItem(key)) return; } catch { /* Use session memory when storage is unavailable. */ }
+    recommendationNotices.add(key);
+    try { localStorage.setItem(key, 'seen'); } catch { /* The in-memory marker still prevents repeats. */ }
+    const { id, round } = a;
+    showRecommendationCelebration(() => {
+      if (appSurface !== 'workspace' || active().id !== id || active().round !== round || $('#modal').open) return;
+      openModal('集合点推荐已生成', '<p class="modal-intro">集合点已准备好，碰个杯吧！大家的出行需求已齐备，可以查看候选地点并参与投票。</p><div class="modal-actions"><button class="button light" data-action="close-modal">稍后查看</button><button class="button primary" data-action="show-generated-recommendation">查看推荐</button></div>', false, 'recommendation-ready-dialog');
+    });
+  }
+  setInterval(notifyRecommendationReady, 1000);
   function openModal(title, body, wide = false, variant = '') {
     const dialog = $('#modal');
     const wasOpen = dialog.open;
@@ -961,7 +1029,9 @@
     openModal(registering ? '创建 MeetPoint 账号' : '欢迎回到 MeetPoint', `<div class="auth-intro"><p>${registering ? '保存你参与的活动，换一台设备也能继续。' : '登录后继续查看和管理你的相聚活动。'}</p></div><div class="auth-mode" role="tablist" aria-label="账号入口"><button type="button" role="tab" aria-selected="${!registering}" class="${!registering ? 'active' : ''}" data-action="account-login">登录</button><button type="button" role="tab" aria-selected="${registering}" class="${registering ? 'active' : ''}" data-action="account-register">注册</button></div><form id="account-${registering ? 'register' : 'login'}-form" class="auth-form"><label>账号名称<input name="username" minlength="3" maxlength="30" required autocomplete="username" placeholder="3—30 个字符" autofocus></label><label>${registering ? '设置密码' : '密码'}<input name="password" type="password" minlength="8" required autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label><p class="auth-error" role="alert" aria-live="polite"></p><button class="button primary full auth-submit" type="submit">${registering ? '注册并进入工作台' : '登录并进入工作台'} ${icon('arrow')}</button></form><p class="auth-note">账号仅用于恢复活动记录；出发地是否公开仍由你自己决定。</p>`, false, 'auth-dialog');
   }
   let selectedOrigin = null;
+  let requirementsSaving = false;
   function requirements() {
+    if (requirementsSaving) return toast('正在保存需求并检查推荐，请稍候');
     selectedOrigin = self()?.origin || null;
     const a = active(), m = self();
     if (!m) return toast('请先加入活动');
@@ -1153,8 +1223,17 @@
     else openModal('浏览器阻止了新窗口', `<p class="modal-intro">请点击下面的按钮，在高德地图中继续查看从「${esc(m.origin.name)}」到「${esc(p.name)}」的路线。</p><a class="button primary full" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('navigation')} 在高德地图中打开路线</a>`);
   }
   const actions = {
+    'show-generated-recommendation': () => { closeModal(); view = 'recommend'; selectedPoi = null; render(); window.scrollTo(0, 0); },
     browse: async () => { await selectProfile(profiles.lastGuestId || 'examples'); appSurface = 'workspace'; view = 'overview'; render(); },
-    view: value => { if (value === 'overview') renewGuestPresence(); view = value; selectedPoi = null; menuOpen = false; render(); },
+    view: value => {
+      if (value === 'overview') renewGuestPresence();
+      if (value === 'recommend' && isHost() && !active().candidates.length) {
+        const progress = M.recommendationProgress(active());
+        const reason = progress.total < 2 ? '至少需要两位成员加入活动。' : !ready(active()) ? `目前 ${progress.readyCount}/${progress.total} 位成员已完成需求，请等待所有人填写完成。` : '需求已齐备，推荐可能正在生成或上次生成失败。请稍后查看，也可以进入推荐页面检查状态并重试。';
+        return openModal('集合点推荐尚未生成', `<p class="modal-intro">${esc(reason)}</p><div class="modal-actions"><button class="button light" data-action="close-modal">知道了</button><button class="button primary" data-action="show-generated-recommendation">进入推荐页面</button></div>`);
+      }
+      view = value; selectedPoi = null; menuOpen = false; render();
+    },
     'landing-home': () => { renewGuestPresence(); appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     'landing-section': value => {
       menuOpen = false;
@@ -1275,7 +1354,7 @@
     },
     'sample-journal': () => {
       const memories = M.seedMemories();
-      openModal('示例手账 · 只读', `<p class="modal-intro">以下内容用于展示手账效果，不属于你的活动，也不会计入个人统计。</p>${memories.map(a => `<article class="panel"><img src="./assets/${['autumn', 'cafe', 'lake'].includes(a.journal.cover) ? a.journal.cover : 'autumn'}.svg" alt="${esc(a.title)}的示例封面" width="160"><h3>${esc(a.title)}</h3><p>${esc(a.date)}</p>${a.journal.feelings.map(f => `<blockquote>${esc(f.text)}</blockquote>`).join('')}${a.journal.comments.map(c => `<p>${esc(c.text)}</p>`).join('')}</article>`).join('')}`);
+      openModal('示例手账 · 只读', `<p class="modal-intro">这些示例展示照片、感想与留言的排版，不属于你的活动，也不会计入个人统计。</p><div class="sample-journal-list">${memories.map(a => `<article class="sample-journal-card"><figure><img src="./assets/${['autumn', 'cafe', 'lake'].includes(a.journal.cover) ? a.journal.cover : 'autumn'}.svg" alt="${esc(a.title)}的示例插画" loading="lazy"><figcaption>示例插画</figcaption></figure><div class="sample-journal-copy"><time datetime="${esc(a.date)}">${esc(a.date.replaceAll('-', '.'))}</time><h3>${esc(a.title)}</h3>${a.journal.feelings.map(f => `<blockquote>${esc(f.text)}</blockquote>`).join('')}${a.journal.comments.length ? `<div class="sample-journal-comments"><span>伙伴留言</span>${a.journal.comments.map(c => `<p>${esc(c.text)}</p>`).join('')}</div>` : ''}</div></article>`).join('')}</div>`, true, 'sample-journal-dialog');
     },
     'claim-guest': () => confirmAction('确认归入游客活动？',
       '确认后会将可归入的游客记录转到当前账号。选择「再想想」可保留记录，稍后在有效期内处理。同一活动中的两个成员身份会继续分别保留。',
@@ -1319,7 +1398,7 @@
   document.addEventListener('click', async event => {
     const button = event.target.closest('[data-action]');
     if (!button && event.target.closest('.map-canvas')) closePoi();
-    if (menuOpen && !event.target.closest('.site-header')) { menuOpen = false; $('#primary-nav')?.classList.remove('is-open'); $('[data-action="toggle-menu"]')?.setAttribute('aria-expanded', 'false'); }
+    if (menuOpen && !event.target.closest('.site-header, .landing-header')) { menuOpen = false; $('#primary-nav')?.classList.remove('is-open'); $('[data-action="toggle-menu"]')?.setAttribute('aria-expanded', 'false'); }
     if (!button || button.disabled) return;
     event.preventDefault();
     const readActions = new Set(['create','join','invite','copy','view','landing-home','landing-workspace','landing-demo','landing-guide','account-login','account-register','close-modal','open-activity','open-journal','photo-open','select-poi','close-poi','recommend-group','retry-static-map','toggle-menu','identity-info','sample-journal','month-prev','month-next','month-today','calendar-date','journal-planning','landing-section','browse','about']);
@@ -1384,6 +1463,7 @@
     const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(form.id) || form.id.startsWith('admin-');
     if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(form.id)))) { openAccount('login'); return; }
     if (await journal.submit(form)) return;
+    if (form.id === 'requirements-form' && requirementsSaving) return;
     const data = new FormData(form);
     const membershipSubmit = ['create-form', 'join-form'].includes(form.id) ? form.querySelector('button[type="submit"]') : null;
     if (membershipSubmit?.disabled) return;
@@ -1438,7 +1518,26 @@
       } else if (form.getAttribute('id') === 'requirements-form') {
         form.dataset.validationActive = 'true';
         if (!validateRequirements(form, true)) return;
-        if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+        requirementsSaving = true;
+        const controls = [...form.elements], disabled = controls.map(control => control.disabled);
+        const submit = form.querySelector('button[type="submit"]'), label = submit.innerHTML;
+        controls.forEach(control => { control.disabled = true; });
+        submit.textContent = '正在保存并检查推荐…';
+        form.setAttribute('aria-busy', 'true');
+        const status = document.createElement('p');
+        status.className = 'notice';
+        status.setAttribute('role', 'status');
+        status.textContent = '正在保存需求。若全员已填写完成，将自动生成集合点推荐，请稍候。';
+        form.append(status);
+        try {
+          if (await run('requirements', { origin: selectedOrigin, modes: data.getAll('modes'), preferences: data.getAll('preferences'), preferenceDetail: data.get('preferenceDetail'), budgetMin: Number(data.get('budgetMin')), budgetMax: Number(data.get('budgetMax')), shared: data.has('shared') }, '出行需求已保存')) closeModal();
+        } finally {
+          requirementsSaving = false;
+          controls.forEach((control, index) => { control.disabled = disabled[index]; });
+          submit.innerHTML = label;
+          form.removeAttribute('aria-busy');
+          status.remove();
+        }
       } else if (form.getAttribute('id') === 'rename-form') {
         if (await run('rename', { name: data.get('name') }, '昵称已更新')) {
           sessionFor(active().id).name = self().name;
@@ -1505,7 +1604,7 @@
         }
         const message = form.querySelector('.auth-error');
         if (message) message.textContent = error.message;
-      } else if (form.getAttribute('id') === 'join-form' && error.code === 'ACTIVITY_FULL') showPageAlert(error.message);
+      } else if (form.id === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     } finally {
       if (membershipSubmit) membershipSubmit.disabled = false;
