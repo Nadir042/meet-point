@@ -209,6 +209,8 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
     catch (error) { db.exec('ROLLBACK'); throw error; }
   };
   withWrite(() => {
+    if (!db.prepare('PRAGMA table_info(feedback)').all().some(column => column.name === 'reply'))
+      db.exec('ALTER TABLE feedback ADD COLUMN reply TEXT');
     if (db.prepare('PRAGMA user_version').get().user_version === 0) {
       // Existing deadlines represent last visit + one day. Keep expired identities expired.
       db.prepare('UPDATE guest_identities SET expires_at = expires_at + ? WHERE expires_at > ?')
@@ -461,16 +463,24 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
       if (!categories.includes(category) || !content || content.length > 1000)
         fail(400, '请选择反馈类型并填写 1—1000 字内容');
       const item = { id: randomUUID(), category, content, createdAt: Date.now(), status: '待处理' };
-      db.prepare('INSERT INTO feedback VALUES (?, ?, ?, ?, ?, ?)').run(item.id, accountId, category, content, item.createdAt, item.status);
+      db.prepare('INSERT INTO feedback (id, account_id, category, content, created_at, status) VALUES (?, ?, ?, ?, ?, ?)').run(item.id, accountId, category, content, item.createdAt, item.status);
       return item;
     },
     listMyFeedback(token) {
       const accountId = accountFor(token);
-      return { items: db.prepare('SELECT id, category, content, created_at AS createdAt, status FROM feedback WHERE account_id = ? ORDER BY created_at DESC, id DESC').all(accountId) };
+      return { items: db.prepare('SELECT id, category, content, created_at AS createdAt, status, reply FROM feedback WHERE account_id = ? ORDER BY created_at DESC, id DESC').all(accountId) };
     },
     listAdminFeedback(token) {
       requireAdmin(token);
-      return { items: db.prepare('SELECT f.id, a.username, f.category, f.content, f.created_at AS createdAt, f.status FROM feedback f JOIN accounts a ON a.id = f.account_id ORDER BY f.created_at DESC, f.id DESC').all() };
+      return { items: db.prepare('SELECT f.id, a.username, f.category, f.content, f.created_at AS createdAt, f.status, f.reply FROM feedback f JOIN accounts a ON a.id = f.account_id ORDER BY f.created_at DESC, f.id DESC').all() };
+    },
+    replyToFeedback(token, id, input) {
+      requireAdmin(token);
+      const reply = typeof input?.reply === 'string' ? input.reply.trim() : '';
+      if (!reply || reply.length > 1000) fail(400, '回复应为 1—1000 字');
+      const saved = db.prepare('UPDATE feedback SET reply = ? WHERE id = ? RETURNING id, reply').get(reply, id);
+      if (!saved) fail(404, '未找到该条反馈');
+      return saved;
     },
     updateFeedbackStatus(token, id, status) {
       requireAdmin(token);

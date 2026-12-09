@@ -52,6 +52,9 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
       if (name === 'api/feedback' && req.method === 'POST') return sendJson(res, 201, store.submitFeedback(token, await bodyJson(req)));
       if (name === 'api/feedback' && req.method === 'GET') return sendJson(res, 200, store.listMyFeedback(token));
       if (name === 'api/admin/feedback' && req.method === 'GET') return sendJson(res, 200, store.listAdminFeedback(token));
+      const feedbackReply = /^api[/]admin[/]feedback[/]([0-9a-f-]{36})[/]reply$/.exec(name);
+      if (feedbackReply && req.method === 'PUT')
+        return sendJson(res, 200, store.replyToFeedback(token, feedbackReply[1], await bodyJson(req)));
       const feedback = /^api[/]admin[/]feedback[/]([0-9a-f-]{36})$/.exec(name);
       if (feedback && req.method === 'PATCH') {
         const input = await bodyJson(req);

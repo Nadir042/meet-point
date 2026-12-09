@@ -842,7 +842,7 @@
     const mine = isAccount() ? accountFeedback : state.feedback.filter(f => f.memberId === viewer());
     return `<div class="page-heading feedback-heading"><div><div class="eyebrow">BETTER, WITH YOU</div><h1>听听你的建议<span class="heading-dot">.</span></h1><p>告诉我们你的想法，或记录演示中遇到的问题。</p></div><figure class="feedback-heading-art"><img src="./assets/feedback-idea.png" alt="手绘灯泡点亮新想法"></figure></div>
       <div class="feedback-layout"><section class="panel"><h2>留下你的建议</h2><form id="feedback-form"><label>反馈类型<select name="category"><option>功能建议</option><option>体验问题</option><option>推荐结果</option><option>其他反馈</option></select></label><label>反馈内容<textarea name="content" rows="6" maxlength="1000" required placeholder="你希望 MeetPoint 可以做得更好的地方……"></textarea></label><p class="panel-tip">登录后提交的反馈会保存到服务器。</p><button class="button primary" type="submit">提交反馈 ${icon('arrow')}</button></form></section>
-      <section class="panel"><h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `<article class="feedback-item"><div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div><p>${esc(f.content)}</p><small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small></article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}</section></div>`;
+      <section class="panel"><h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `<article class="feedback-item"><div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div><p>${esc(f.content)}</p>${f.reply ? `<div><strong>管理员回复</strong><p style="white-space:pre-wrap">${esc(f.reply)}</p></div>` : ''}<small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small></article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}</section></div>`;
   }
   function ensureDemoFeedback() {
     if (accountAuth?.username !== FULL_DEMO_USERNAME || state.feedback.some(item => item.demoSeed === FULL_DEMO_MARKER && item.accountId === accountAuth.id)) return;
@@ -956,7 +956,7 @@
       <main><section class="admin-intro"><div><h1>管理工作台<span>.</span></h1><p>巡查账号与手账，处理用户反馈。</p></div><img src="./assets/members-meeting.png" alt=""></section>
         <nav class="admin-tools" aria-label="管理功能">
           <button class="admin-tool" data-action="admin-accounts"><span class="admin-tool-copy"><strong>账号管理</strong><span>查询账号、查看手账和管理账号状态</span><span class="admin-link">管理账号 ${icon('arrow')}</span></span><img src="./assets/workspace-ticket.png" alt=""></button>
-          <button class="admin-tool" data-action="admin-feedback"><span class="admin-tool-copy"><strong>用户反馈</strong><span>阅读用户意见，更新处理状态</span><span class="admin-link">查看反馈 ${icon('arrow')}</span></span><img src="./assets/feedback-idea.png" alt=""></button>
+          <button class="admin-tool" data-action="admin-feedback"><span class="admin-tool-copy"><strong>用户反馈</strong><span>回复用户意见，更新处理状态</span><span class="admin-link">查看反馈 ${icon('arrow')}</span></span><img src="./assets/feedback-idea.png" alt=""></button>
         </nav></main></div>`;
   }
   function render() {
@@ -1400,7 +1400,7 @@
         const action = item.status === '待处理'
           ? `<button class="button light" data-action="resolve-feedback" data-value="${esc(item.id)}">标为已处理</button>`
           : '';
-        return `<article class="feedback-item"><div class="inline"><strong>${esc(item.username)} · ${esc(item.category)}</strong><span class="status" aria-live="polite">${esc(item.status)}</span></div><p>${esc(item.content)}</p><div class="inline"><small>${new Date(item.createdAt).toLocaleString('zh-CN')}</small>${action}</div></article>`;
+        return `<article class="feedback-item"><div class="inline"><strong>${esc(item.username)} · ${esc(item.category)}</strong><span class="status" aria-live="polite">${esc(item.status)}</span></div><p>${esc(item.content)}</p><div class="inline"><small>${new Date(item.createdAt).toLocaleString('zh-CN')}</small>${action}</div><form id="admin-reply-${esc(item.id)}" data-feedback-id="${esc(item.id)}"><label>管理员回复<textarea name="reply" maxlength="1000" required rows="3">${esc(item.reply || '')}</textarea></label><button class="button light" type="submit">保存回复</button></form></article>`;
       }).join('');
       openModal('用户反馈', items || '<p>暂无用户反馈。</p>', true);
     },
@@ -1584,6 +1584,18 @@
     if (membershipSubmit?.disabled) return;
     if (membershipSubmit) membershipSubmit.disabled = true;
     try {
+      if (form.dataset.feedbackId) {
+        const button = form.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+          await api(`/api/admin/feedback/${encodeURIComponent(form.dataset.feedbackId)}/reply`, 'PUT', { reply: data.get('reply') }, accountAuth.token);
+          if (form.isConnected) toast('回复已保存');
+        } finally {
+          button.disabled = false;
+        }
+        return;
+      }
       if (form.id === 'admin-query-form') {
         showAccountManagement();
         showAccountManagement(await api('/api/admin/account?username=' + encodeURIComponent(data.get('username')), 'GET', undefined, accountAuth.token));
