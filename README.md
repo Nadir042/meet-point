@@ -63,3 +63,5 @@ npm test
 ```
 
 更多资料可查看[系统架构图](docs/系统架构图.png)、[数据库规划](docs/MeetPoint_数据库规划.md)、[项目里程碑规划](docs/MeetPoint_项目里程碑规划.md)和[软件需求规格说明书](docs/G18%20neXus%20团队_MeetPoint_SRS_V1.1-1.pdf)。版本变化见[更新日志](CHANGELOG.md)。
+
+部署后的真实高德推荐验证使用 `npm run verify:live -- --base-url http://部署地址 --output tmp/live-report.json`。该命令创建专用游客验收活动、调用真实地图并在结束后取消活动；支持离线复算。指标口径、实测结果及已发现的问题见 [Issue #89 验证报告](docs/validation/issue-89-live-2026-12-08.md)。

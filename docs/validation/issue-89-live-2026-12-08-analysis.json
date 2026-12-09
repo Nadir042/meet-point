@@ -1,0 +1,5475 @@
+{
+  "analysisType": "offline-recomputed-no-network",
+  "sourceFile": "issue-89-live-2026-12-08.json",
+  "sourceSha256": "ed17a8852483e582c402f96267b7f4037a963a2bae6d068bd598f7c5be9a20a0",
+  "analyzedAt": "2026-12-08T13:44:43.774Z",
+  "analyzerSha256": "d1c7c77379aec5bb9f67a938fc3fc663bd7f26f8625a2c52c1659967d173d06c",
+  "summary": {
+    "coffee": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 7469,
+        "p95Ms": 10477,
+        "maxMs": 10477,
+        "within10Seconds": {
+          "numerator": 2,
+          "denominator": 3,
+          "percent": 66.67
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 29,
+        "p95Ms": 1187,
+        "maxMs": 1187,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    },
+    "hotpot": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 11217,
+        "p95Ms": 11232,
+        "maxMs": 11232,
+        "within10Seconds": {
+          "numerator": 0,
+          "denominator": 3,
+          "percent": 0
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 29,
+        "p95Ms": 55,
+        "maxMs": 55,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 26,
+          "denominator": 26,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 26,
+          "denominator": 26,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 26,
+          "denominator": 26,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    },
+    "cinema-mall": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 12190,
+        "p95Ms": 12196,
+        "maxMs": 12196,
+        "within10Seconds": {
+          "numerator": 0,
+          "denominator": 3,
+          "percent": 0
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 16,
+        "p95Ms": 17,
+        "maxMs": 17,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 18,
+          "denominator": 18,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    },
+    "bookstore": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 11118,
+        "p95Ms": 11126,
+        "maxMs": 11126,
+        "within10Seconds": {
+          "numerator": 0,
+          "denominator": 3,
+          "percent": 0
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 18,
+        "p95Ms": 21,
+        "maxMs": 21,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 24,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 24,
+          "denominator": 24,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 24,
+          "denominator": 24,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    },
+    "unrestricted": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 15,
+        "p95Ms": 23,
+        "maxMs": 23,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 20,
+        "p95Ms": 22,
+        "maxMs": 22,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 30,
+          "denominator": 30,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 30,
+          "denominator": 30,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 30,
+          "denominator": 30,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    },
+    "four-multimode": {
+      "first": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 22114,
+        "p95Ms": 22122,
+        "maxMs": 22122,
+        "within10Seconds": {
+          "numerator": 0,
+          "denominator": 3,
+          "percent": 0
+        }
+      },
+      "immediateRepeat": {
+        "attempts": 3,
+        "successes": 3,
+        "failures": 0,
+        "medianMs": 3712,
+        "p95Ms": 3730,
+        "maxMs": 3730,
+        "within10Seconds": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        }
+      },
+      "candidateAppearances": {
+        "priceCoverage": {
+          "numerator": 36,
+          "denominator": 36,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 36,
+          "denominator": 36,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 36,
+          "denominator": 36,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "distinctCandidates": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      }
+    }
+  },
+  "samples": [
+    {
+      "scenario": "coffee",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "coffee",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 1,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 1,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "coffee",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "coffee",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 2,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 2,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "coffee",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "coffee",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "hotpot",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "cinema-mall",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 2,
+          "denominator": 2,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 3,
+          "denominator": 3,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "percent": 50
+        },
+        "missingCategoryPreferences": [
+          "mall"
+        ],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 2,
+            "denominator": 2,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 2,
+            "percent": 50
+          },
+          "missingCategoryPreferences": [
+            "mall"
+          ],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "bookstore",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 0,
+          "denominator": 4,
+          "percent": 0
+        },
+        "preferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 4,
+          "denominator": 4,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 0,
+            "denominator": 3,
+            "percent": 0
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "unrestricted",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 5,
+          "denominator": 5,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 3,
+      "phase": "first",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    },
+    {
+      "scenario": "four-multimode",
+      "repeat": 3,
+      "phase": "immediate-repeat",
+      "metrics": {
+        "priceCoverage": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "preferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingPreferences": [],
+        "categoryPreferenceHit": {
+          "numerator": 6,
+          "denominator": 6,
+          "percent": 100
+        },
+        "categoryPreferenceCoverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "percent": 100
+        },
+        "missingCategoryPreferences": [],
+        "budgetViolations": [],
+        "invalidPriceFields": [],
+        "nonAmapCandidates": []
+      },
+      "groups": {
+        "fairness": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "preference": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        },
+        "convenience": {
+          "priceCoverage": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "preferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingPreferences": [],
+          "categoryPreferenceHit": {
+            "numerator": 3,
+            "denominator": 3,
+            "percent": 100
+          },
+          "categoryPreferenceCoverage": {
+            "numerator": 1,
+            "denominator": 1,
+            "percent": 100
+          },
+          "missingCategoryPreferences": [],
+          "budgetViolations": [],
+          "invalidPriceFields": [],
+          "nonAmapCandidates": []
+        }
+      }
+    }
+  ]
+}
