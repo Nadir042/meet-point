@@ -4,8 +4,11 @@ const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { DatabaseSync } = require('node:sqlite');
 const { createServer } = require('../server');
 const { openStore } = require('../shared-store');
+const { verifyFeedback } = require('../scripts/verify-feedback');
 
 test('管理员精确查询、停用和恢复账号，原活动保留且所有旧会话失效', t => {
   const store = openStore(':memory:');
@@ -139,7 +142,34 @@ test('反馈由服务端保存，只有管理员可查看全部用户的反馈',
   assert.throws(() => store.submitFeedback(member.token, { category: '功能建议', content: 'x'.repeat(1001) }), { status: 400 });
 });
 
-test('管理员更新反馈后，只有对应提交人能在我的反馈看到新状态', async t => {
+test('升级旧版反馈表后可以回复已有反馈，重启后仍保留回复和待处理状态', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'meetpoint-feedback-'));
+  const filename = path.join(directory, 'test.sqlite');
+  let store = openStore(filename);
+  t.after(() => {
+    store.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+  const password = 'password123';
+  const admin = store.register({ username: 'admin', password }).token;
+  const author = store.register({ username: 'author', password }).token;
+  store.grantAdmin('admin');
+  const item = store.submitFeedback(author, { category: '功能建议', content: '升级前的反馈' });
+  store.close();
+
+  // Match the six-column feedback table used before the reply feature.
+  const db = new DatabaseSync(filename);
+  try { db.exec('ALTER TABLE feedback DROP COLUMN reply'); } finally { db.close(); }
+  store = openStore(filename);
+  assert.equal(store.listAdminFeedback(admin).items[0].reply, null);
+  store.replyToFeedback(admin, item.id, { reply: '收到' });
+  store.close();
+  store = openStore(filename);
+  const [saved] = store.listMyFeedback(author).items;
+  assert.deepEqual({ ...saved }, { ...item, reply: '收到' });
+});
+
+test('管理员保存回复与更新处理状态互相独立，只有提交人能在我的反馈看到回复', async t => {
   const store = openStore(':memory:');
   const server = createServer(store, {});
   t.after(async () => {
@@ -176,13 +206,18 @@ test('管理员更新反馈后，只有对应提交人能在我的反馈看到�
   assert.equal((await (await request('/api/feedback', author)).json()).items[0].status, '待处理');
 
   const replyUrl = url + '/reply';
+  await verifyFeedback(base);
   const reply = { reply: '已修正提醒时间，请刷新查看。' };
   assert.equal((await request(replyUrl, author, 'PUT', reply)).status, 403);
   assert.equal((await request(replyUrl, admin, 'PUT', { reply: '  ' })).status, 400);
   assert.equal((await request(replyUrl, admin, 'PUT', reply)).status, 200);
+  const maxReply = '复'.repeat(1000);
+  assert.equal((await request(replyUrl, admin, 'PUT', { reply: maxReply })).status, 200);
+  assert.equal((await request(replyUrl, admin, 'PUT', { reply: maxReply + '字' })).status, 400);
   const pending = (await (await request('/api/feedback', author)).json()).items[0];
-  assert.equal(pending.reply, reply.reply);
+  assert.equal(pending.reply, maxReply);
   assert.equal(pending.status, '待处理');
+  assert.deepEqual((await (await request('/api/feedback', other)).json()).items, []);
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const response = await request(url, admin, 'PATCH', resolved);
@@ -190,7 +225,9 @@ test('管理员更新反馈后，只有对应提交人能在我的反馈看到�
     assert.deepEqual(await response.json(), { id, ...resolved });
   }
   assert.equal((await (await request('/api/admin/feedback', admin)).json()).items[0].status, '已处理');
-  assert.equal((await (await request('/api/feedback', author)).json()).items[0].status, '已处理');
+  const processed = (await (await request('/api/feedback', author)).json()).items[0];
+  assert.equal(processed.status, '已处理');
+  assert.equal(processed.reply, maxReply);
   const amended = { reply: '已确认修复生效。' };
   assert.equal((await request(replyUrl, admin, 'PUT', amended)).status, 200);
   assert.equal((await (await request('/api/feedback', author)).json()).items[0].reply, amended.reply);
