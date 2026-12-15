@@ -169,6 +169,7 @@
   let staticMapState = { key: null, url: null, error: null, loading: false, controller: null };
   let menuOpen = false;
   let accountFeedback = [];
+  let feedbackRequest = null;
   let focusBeforeModal = null;
   let toastTimer;
   let pageAlertTimer;
@@ -225,8 +226,7 @@
     const profileId = profiles.activeId, token = accountAuth?.token;
     const results = await restoreActivities();
     if (token && !accountAuth?.admin && accountAuth?.token === token && profiles.activeId === profileId) {
-      const feedback = await api('/api/feedback', 'GET', undefined, token);
-      if (accountAuth?.token === token) accountFeedback = feedback.items;
+      await refreshFeedback();
     }
     return results;
   }
@@ -410,9 +410,27 @@
       window.scrollTo(0, scroll);
     } finally { calendarRefreshing = false; }
   }
+  async function refreshFeedback() {
+    const token = accountAuth?.token;
+    if (!token || accountAuth.admin || !isAccount() || feedbackRequest?.token === token) return;
+    const request = { token };
+    feedbackRequest = request;
+    try {
+      const { items } = await api('/api/feedback', 'GET', undefined, token);
+      if (request !== feedbackRequest || accountAuth?.token !== token || !isAccount()) return;
+      if (JSON.stringify(items) === JSON.stringify(accountFeedback)) return;
+      accountFeedback = items;
+      // Keep the form and any unsent text intact when a reply arrives.
+      const list = $('#my-feedback');
+      if (list) list.innerHTML = feedbackList(items);
+    } finally {
+      if (feedbackRequest === request) feedbackRequest = null;
+    }
+  }
   function refreshCurrentView() {
     if (accountAuth?.admin || document.hidden || $('#modal').open) return;
-    const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
+    const refresh = view === 'feedback' && $('#my-feedback') ? refreshFeedback()
+      : view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
     refresh?.catch(error => { if (!error.handled) toast(error.message); });
   }
   async function perform(action, data = {}) {
@@ -842,7 +860,16 @@
     const mine = isAccount() ? accountFeedback : state.feedback.filter(f => f.memberId === viewer());
     return `<div class="page-heading feedback-heading"><div><div class="eyebrow">BETTER, WITH YOU</div><h1>听听你的建议<span class="heading-dot">.</span></h1><p>告诉我们你的想法，或记录演示中遇到的问题。</p></div><figure class="feedback-heading-art"><img src="./assets/feedback-idea.png" alt="手绘灯泡点亮新想法"></figure></div>
       <div class="feedback-layout"><section class="panel"><h2>留下你的建议</h2><form id="feedback-form"><label>反馈类型<select name="category"><option>功能建议</option><option>体验问题</option><option>推荐结果</option><option>其他反馈</option></select></label><label>反馈内容<textarea name="content" rows="6" maxlength="1000" required placeholder="你希望 MeetPoint 可以做得更好的地方……"></textarea></label><p class="panel-tip">登录后提交的反馈会保存到服务器。</p><button class="button primary" type="submit">提交反馈 ${icon('arrow')}</button></form></section>
-      <section class="panel"><h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `<article class="feedback-item"><div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div><p>${esc(f.content)}</p>${f.reply ? `<div><strong>管理员回复</strong><p style="white-space:pre-wrap">${esc(f.reply)}</p></div>` : ''}<small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small></article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}</section></div>`;
+      <section class="panel" id="my-feedback">${feedbackList(mine)}</section></div>`;
+  }
+  function feedbackList(mine) {
+    return `<h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `
+      <article class="feedback-item">
+        <div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div>
+        <p>${esc(f.content)}</p>
+        ${f.reply ? `<div><strong>管理员回复</strong><p style="white-space:pre-wrap">${esc(f.reply)}</p></div>` : ''}
+        <small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small>
+      </article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}`;
   }
   function ensureDemoFeedback() {
     if (accountAuth?.username !== FULL_DEMO_USERNAME || state.feedback.some(item => item.demoSeed === FULL_DEMO_MARKER && item.accountId === accountAuth.id)) return;
@@ -1328,6 +1355,7 @@
       // explanation, which looked like the tap had been ignored on mobile.
       if (value === 'recommend' && !active().candidates.length) return showRecommendationNotice();
       view = value; selectedPoi = null; menuOpen = false; render();
+      if (value === 'feedback') return refreshFeedback();
     },
     'landing-home': () => { renewGuestPresence(); appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     'landing-section': value => {
@@ -1612,13 +1640,13 @@
         showAccountManagement(await api('/api/admin/account', 'PATCH', { username: data.get('username'), disabled: data.get('disabled') === 'true' }, accountAuth.token));
         return;
       }
-      if (formId === 'request-form') {
+      if (form.getAttribute('id') === 'request-form') {
         if (await run('request', { round: Number(data.get('round')), reason: data.get('reason') }, '申请已提交，处理状态对所有成员可见')) closeModal();
-      } else if (formId === 'reject-form') {
+      } else if (form.getAttribute('id') === 'reject-form') {
         if (await run('review-request', { requestId: data.get('id'), decision: 'rejected', reason: data.get('reason') }, '已拒绝申请并公开原因')) closeModal();
-      } else if (formId === 'schedule-form') {
+      } else if (form.getAttribute('id') === 'schedule-form') {
         if (await run('schedule', { date: data.get('date'), time: data.get('time') }, '日历安排已更新')) closeModal();
-      } else if (formId === 'create-form') {
+      } else if (form.getAttribute('id') === 'create-form') {
         form.dataset.requestId ||= M.uid();
         const result = await submitMembership('/api/activities', { requestId: form.dataset.requestId, title: data.get('title'), nickname: data.get('nickname'), type: data.get('type'), date: data.get('date'), time: data.get('time') });
         if (!result || !identityIsCurrent()) return;
@@ -1627,7 +1655,7 @@
         journal.setDate(a.date);
         state.activeId = a.id;
         selectedPoi = null; view = M.activityDetailView(a); save(); closeModal(); render(); invite();
-      } else if (formId === 'join-form') {
+      } else if (form.getAttribute('id') === 'join-form') {
         const code = String(data.get('code')).trim().toUpperCase();
         const existing = !isAccount() && visibleActivities().find(a => isShared(a) && a.code === code);
         const result = existing
@@ -1643,7 +1671,7 @@
         history.replaceState(null, '', url);
         closeModal(); render();
         if (!result.alreadyJoined) requirements();
-      } else if (formId === 'requirements-form') {
+      } else if (form.getAttribute('id') === 'requirements-form') {
         form.dataset.validationActive = 'true';
         if (!validateRequirements(form, true)) return;
         requirementsSaving = true;
@@ -1672,12 +1700,12 @@
           form.removeAttribute('aria-busy');
           status.remove();
         }
-      } else if (formId === 'rename-form') {
+      } else if (form.getAttribute('id') === 'rename-form') {
         if (await run('rename', { name: data.get('name') }, '昵称已更新')) {
           sessionFor(active().id).name = self().name;
           saveProfiles(); closeModal(); render();
         }
-      } else if (formId === 'avatar-form') {
+      } else if (form.getAttribute('id') === 'avatar-form') {
         const profile = currentProfile(), file = data.get('avatar');
         if (!profile || !(file instanceof File) || !file.size) throw new Error('请选择头像图片');
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error('请选择不超过 2 MB 的 JPG、PNG 或 WebP 图片');
@@ -1694,8 +1722,8 @@
           localStorage.setItem(AVATAR_KEY, JSON.stringify(localAvatars));
         } finally { URL.revokeObjectURL(source); }
         closeModal(); render(); toast('头像已保存到本浏览器');
-      } else if (['account-login-form', 'account-register-form'].includes(formId)) {
-        const route = formId === 'account-register-form' ? 'register' : 'login';
+      } else if (['account-login-form', 'account-register-form'].includes(form.getAttribute('id'))) {
+        const route = form.getAttribute('id') === 'account-register-form' ? 'register' : 'login';
         const submit = form.querySelector('.auth-submit');
         const errorMessage = form.querySelector('.auth-error');
         submit.disabled = true;
@@ -1717,19 +1745,22 @@
         const pendingNotice = guestSessions(previousProfileId).length ? '。仍有游客记录，可在「我的账号」选择是否归入' : '';
         if (accountAuth?.admin) { toast('管理员已登录'); return; }
         toast((claimResult.failed.length ? `账号已登录，${claimResult.claimed} 场已归入；${claimResult.failed.map(item => `${item.title}：${item.message}`).join('；')}` : claimResult.claimed ? `账号已登录，${claimResult.claimed} 场游客活动已归入` : '账号已登录') + pendingNotice);
-      } else if (formId === 'transfer-form') {
+      } else if (form.getAttribute('id') === 'transfer-form') {
         if (await run('transfer', { id: data.get('id') }, '权限已移交，你现在是普通成员')) closeModal();
-      } else if (formId === 'feedback-form') {
+      } else if (form.getAttribute('id') === 'feedback-form') {
         const content = data.get('content').trim();
         if (!content) throw new Error('请填写反馈内容');
-        const item = await api('/api/feedback', 'POST', { category: data.get('category'), content }, accountAuth.token);
-        accountFeedback.unshift(item);
+        const token = accountAuth.token;
+        const item = await api('/api/feedback', 'POST', { category: data.get('category'), content }, token);
+        if (accountAuth?.token !== token) return;
+        feedbackRequest = null;
+        if (!accountFeedback.some(entry => entry.id === item.id)) accountFeedback.unshift(item);
         form.reset();
         render();
         toast('反馈已提交');
       }
     } catch (error) {
-      if (['account-login-form', 'account-register-form'].includes(formId)) {
+      if (['account-login-form', 'account-register-form'].includes(form.getAttribute('id'))) {
         const submit = form.querySelector('.auth-submit');
         if (submit) {
           submit.disabled = false;
