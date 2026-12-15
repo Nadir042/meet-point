@@ -169,7 +169,6 @@
   let staticMapState = { key: null, url: null, error: null, loading: false, controller: null };
   let menuOpen = false;
   let accountFeedback = [];
-  let feedbackRequest = null;
   let focusBeforeModal = null;
   let toastTimer;
   let pageAlertTimer;
@@ -226,7 +225,8 @@
     const profileId = profiles.activeId, token = accountAuth?.token;
     const results = await restoreActivities();
     if (token && !accountAuth?.admin && accountAuth?.token === token && profiles.activeId === profileId) {
-      await refreshFeedback();
+      const feedback = await api('/api/feedback', 'GET', undefined, token);
+      if (accountAuth?.token === token) accountFeedback = feedback.items;
     }
     return results;
   }
@@ -410,27 +410,9 @@
       window.scrollTo(0, scroll);
     } finally { calendarRefreshing = false; }
   }
-  async function refreshFeedback() {
-    const token = accountAuth?.token;
-    if (!token || accountAuth.admin || !isAccount() || feedbackRequest?.token === token) return;
-    const request = { token };
-    feedbackRequest = request;
-    try {
-      const { items } = await api('/api/feedback', 'GET', undefined, token);
-      if (request !== feedbackRequest || accountAuth?.token !== token || !isAccount()) return;
-      if (JSON.stringify(items) === JSON.stringify(accountFeedback)) return;
-      accountFeedback = items;
-      // Keep the form and any unsent text intact when a reply arrives.
-      const list = $('#my-feedback');
-      if (list) list.innerHTML = feedbackList(items);
-    } finally {
-      if (feedbackRequest === request) feedbackRequest = null;
-    }
-  }
   function refreshCurrentView() {
     if (accountAuth?.admin || document.hidden || $('#modal').open) return;
-    const refresh = view === 'feedback' && $('#my-feedback') ? refreshFeedback()
-      : view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
+    const refresh = view === 'calendar' ? refreshCalendarActivities() : isShared(active()) ? refreshShared() : null;
     refresh?.catch(error => { if (!error.handled) toast(error.message); });
   }
   async function perform(action, data = {}) {
@@ -708,7 +690,7 @@
         <details class="poi-details"><summary>评分依据与成员路线比较</summary>${scoreDetails(p)}</details>
         <div class="vote-row"><span><strong>${count}</strong> 票支持</span><button class="button ${vote === p.id || winner ? 'primary' : 'vote-button'}" data-action="vote" data-value="${p.id}" ${a.status !== 'voting' || a.paused || !canAccess() || a.deadline <= Date.now() ? 'disabled' : ''}>${vote === p.id || winner ? icon('check') : ''}${winner ? '最终集合点' : vote === p.id ? '我已投票' : vote ? '改投这里' : '投票给这里'}</button></div>
         <p class="poi-vote-status">${a.paused ? '活动已暂停，暂不可投票或改票' : a.status === 'voting' ? a.deadline <= Date.now() ? '本轮投票已截止，正在更新结果' : vote === p.id ? '这是你当前的选择，截止前可以改票' : '三组推荐共用每人一票，截止前可以改票' : statusText(a)} · 参考人均消费：${p.venueCostStatus === 'known' && Number.isFinite(p.venueCost) ? `${p.venueCost} 元（不含交通费）` : '未知，需核实预算'}</p>
-        <button class="button light full candidate-navigation" data-action="navigate">${icon('navigation')} ${winner ? '在高德地图中打开路线' : '在高德地图查看此地点'}</button>
+        <button class="button light full candidate-navigation" data-action="navigate" data-value="${esc(p.id)}">${icon('navigation')} ${winner ? '在高德地图中打开路线' : '在高德地图查看此地点'}</button>
       </div></article>`;
   }
   function currentPoiContext() {
@@ -809,7 +791,7 @@
     if (a.status === 'no-votes') return '<div class="notice">本轮已截止，没有有效选票。发起者可沿用候选开启新的 24 小时投票。</div>';
     if (a.status !== 'completed') return '';
     const p = a.candidates.find(p => p.id === a.winningCandidateId);
-    return `<section class="result-banner"><span class="result-icon">${icon('check')}</span><div><small>下一站，见面。</small><h2>就在「${esc(p.name)}」相聚吧</h2><p>结果已确认 · 预计出行费用未知，请以地图实时信息为准</p></div><button class="button primary" data-action="navigate">${icon('navigation')} 在高德地图中打开路线</button></section>`;
+    return `<section class="result-banner"><span class="result-icon">${icon('check')}</span><div><small>下一站，见面。</small><h2>就在「${esc(p.name)}」相聚吧</h2><p>结果已确认 · 预计出行费用未知，请以地图实时信息为准</p></div><button class="button primary" data-action="navigate" data-value="${esc(p.id)}">${icon('navigation')} 在高德地图中打开路线</button></section>`;
   }
   function requestsPanel(a) {
     if (!a.requests.length) return '';
@@ -860,16 +842,7 @@
     const mine = isAccount() ? accountFeedback : state.feedback.filter(f => f.memberId === viewer());
     return `<div class="page-heading feedback-heading"><div><div class="eyebrow">BETTER, WITH YOU</div><h1>听听你的建议<span class="heading-dot">.</span></h1><p>告诉我们你的想法，或记录演示中遇到的问题。</p></div><figure class="feedback-heading-art"><img src="./assets/feedback-idea.png" alt="手绘灯泡点亮新想法"></figure></div>
       <div class="feedback-layout"><section class="panel"><h2>留下你的建议</h2><form id="feedback-form"><label>反馈类型<select name="category"><option>功能建议</option><option>体验问题</option><option>推荐结果</option><option>其他反馈</option></select></label><label>反馈内容<textarea name="content" rows="6" maxlength="1000" required placeholder="你希望 MeetPoint 可以做得更好的地方……"></textarea></label><p class="panel-tip">登录后提交的反馈会保存到服务器。</p><button class="button primary" type="submit">提交反馈 ${icon('arrow')}</button></form></section>
-      <section class="panel" id="my-feedback">${feedbackList(mine)}</section></div>`;
-  }
-  function feedbackList(mine) {
-    return `<h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `
-      <article class="feedback-item">
-        <div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div>
-        <p>${esc(f.content)}</p>
-        ${f.reply ? `<div><strong>管理员回复</strong><p style="white-space:pre-wrap">${esc(f.reply)}</p></div>` : ''}
-        <small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small>
-      </article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}`;
+      <section class="panel"><h2>我的反馈 <span class="count-badge">${mine.length}</span></h2>${mine.length ? mine.map(f => `<article class="feedback-item"><div class="inline"><strong>${esc(f.category)}</strong><span class="status">${esc(f.status || '本地已记录')}</span></div><p>${esc(f.content)}</p>${f.reply ? `<div><strong>管理员回复</strong><p style="white-space:pre-wrap">${esc(f.reply)}</p></div>` : ''}<small>${new Date(f.createdAt || f.at).toLocaleString('zh-CN')}</small></article>`).join('') : '<div class="empty-state compact"><p>还没有反馈记录。<br>你的想法，会让下一次见面更好。</p></div>'}</section></div>`;
   }
   function ensureDemoFeedback() {
     if (accountAuth?.username !== FULL_DEMO_USERNAME || state.feedback.some(item => item.demoSeed === FULL_DEMO_MARKER && item.accountId === accountAuth.id)) return;
@@ -1336,8 +1309,8 @@
   function confirmAction(title, text, action, label = '确认继续', value = '') {
     openModal(title, `<p class="modal-intro">${text}</p><div class="modal-actions"><button class="button light" data-action="close-modal">再想想</button><button class="button primary" data-action="${action}" data-value="${esc(value)}">${label}</button></div>`);
   }
-  function navigate() {
-    const a = active(), p = a.candidates.find(p => p.id === selectedPoi) || a.candidates.find(p => p.id === a.winningCandidateId), m = self();
+  function navigate(candidateId) {
+    const a = active(), p = a.candidates.find(p => p.id === candidateId), m = self();
     if (!p || !m?.origin) return toast('请先选择候选地点并填写出发地');
     const mode = p.routes?.find(route => route.memberId === m.id)?.mode || M.memberModes(m)[0];
     const url = M.navigationUrl(m.origin, p, mode);
@@ -1355,7 +1328,6 @@
       // explanation, which looked like the tap had been ignored on mobile.
       if (value === 'recommend' && !active().candidates.length) return showRecommendationNotice();
       view = value; selectedPoi = null; menuOpen = false; render();
-      if (value === 'feedback') return refreshFeedback();
     },
     'landing-home': () => { renewGuestPresence(); appSurface = 'landing'; menuOpen = false; closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     'landing-section': value => {
@@ -1603,12 +1575,13 @@
   document.addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.target;
-    const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(form.id) || form.id.startsWith('admin-');
-    if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(form.id)))) { openAccount('login'); return; }
+    const formId = form.getAttribute('id') || '';
+    const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(formId) || formId.startsWith('admin-');
+    if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(formId)))) { openAccount('login'); return; }
     if (await journal.submit(form)) return;
-    if (form.id === 'requirements-form' && requirementsSaving) return;
+    if (formId === 'requirements-form' && requirementsSaving) return;
     const data = new FormData(form);
-    const membershipSubmit = ['create-form', 'join-form'].includes(form.id) ? form.querySelector('button[type="submit"]') : null;
+    const membershipSubmit = ['create-form', 'join-form'].includes(formId) ? form.querySelector('button[type="submit"]') : null;
     if (membershipSubmit?.disabled) return;
     if (membershipSubmit) membershipSubmit.disabled = true;
     try {
@@ -1624,28 +1597,28 @@
         }
         return;
       }
-      if (form.id === 'admin-query-form') {
+      if (formId === 'admin-query-form') {
         showAccountManagement();
         showAccountManagement(await api('/api/admin/account?username=' + encodeURIComponent(data.get('username')), 'GET', undefined, accountAuth.token));
         return;
       }
-      if (form.id === 'admin-activities-form') {
+      if (formId === 'admin-activities-form') {
         const username = data.get('username');
         const result = await api('/api/admin/account/activities?username=' + encodeURIComponent(username), 'GET', undefined, accountAuth.token);
         if (form.isConnected && $('#modal').open) showAccountActivities(username, result.activities);
         return;
       }
-      if (form.id === 'admin-status-form') {
+      if (formId === 'admin-status-form') {
         showAccountManagement(await api('/api/admin/account', 'PATCH', { username: data.get('username'), disabled: data.get('disabled') === 'true' }, accountAuth.token));
         return;
       }
-      if (form.getAttribute('id') === 'request-form') {
+      if (formId === 'request-form') {
         if (await run('request', { round: Number(data.get('round')), reason: data.get('reason') }, '申请已提交，处理状态对所有成员可见')) closeModal();
-      } else if (form.getAttribute('id') === 'reject-form') {
+      } else if (formId === 'reject-form') {
         if (await run('review-request', { requestId: data.get('id'), decision: 'rejected', reason: data.get('reason') }, '已拒绝申请并公开原因')) closeModal();
-      } else if (form.getAttribute('id') === 'schedule-form') {
+      } else if (formId === 'schedule-form') {
         if (await run('schedule', { date: data.get('date'), time: data.get('time') }, '日历安排已更新')) closeModal();
-      } else if (form.getAttribute('id') === 'create-form') {
+      } else if (formId === 'create-form') {
         form.dataset.requestId ||= M.uid();
         const result = await submitMembership('/api/activities', { requestId: form.dataset.requestId, title: data.get('title'), nickname: data.get('nickname'), type: data.get('type'), date: data.get('date'), time: data.get('time') });
         if (!result || !identityIsCurrent()) return;
@@ -1654,7 +1627,7 @@
         journal.setDate(a.date);
         state.activeId = a.id;
         selectedPoi = null; view = M.activityDetailView(a); save(); closeModal(); render(); invite();
-      } else if (form.getAttribute('id') === 'join-form') {
+      } else if (formId === 'join-form') {
         const code = String(data.get('code')).trim().toUpperCase();
         const existing = !isAccount() && visibleActivities().find(a => isShared(a) && a.code === code);
         const result = existing
@@ -1670,7 +1643,7 @@
         history.replaceState(null, '', url);
         closeModal(); render();
         if (!result.alreadyJoined) requirements();
-      } else if (form.getAttribute('id') === 'requirements-form') {
+      } else if (formId === 'requirements-form') {
         form.dataset.validationActive = 'true';
         if (!validateRequirements(form, true)) return;
         requirementsSaving = true;
@@ -1699,12 +1672,12 @@
           form.removeAttribute('aria-busy');
           status.remove();
         }
-      } else if (form.getAttribute('id') === 'rename-form') {
+      } else if (formId === 'rename-form') {
         if (await run('rename', { name: data.get('name') }, '昵称已更新')) {
           sessionFor(active().id).name = self().name;
           saveProfiles(); closeModal(); render();
         }
-      } else if (form.getAttribute('id') === 'avatar-form') {
+      } else if (formId === 'avatar-form') {
         const profile = currentProfile(), file = data.get('avatar');
         if (!profile || !(file instanceof File) || !file.size) throw new Error('请选择头像图片');
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) throw new Error('请选择不超过 2 MB 的 JPG、PNG 或 WebP 图片');
@@ -1721,8 +1694,8 @@
           localStorage.setItem(AVATAR_KEY, JSON.stringify(localAvatars));
         } finally { URL.revokeObjectURL(source); }
         closeModal(); render(); toast('头像已保存到本浏览器');
-      } else if (['account-login-form', 'account-register-form'].includes(form.getAttribute('id'))) {
-        const route = form.getAttribute('id') === 'account-register-form' ? 'register' : 'login';
+      } else if (['account-login-form', 'account-register-form'].includes(formId)) {
+        const route = formId === 'account-register-form' ? 'register' : 'login';
         const submit = form.querySelector('.auth-submit');
         const errorMessage = form.querySelector('.auth-error');
         submit.disabled = true;
@@ -1744,22 +1717,19 @@
         const pendingNotice = guestSessions(previousProfileId).length ? '。仍有游客记录，可在「我的账号」选择是否归入' : '';
         if (accountAuth?.admin) { toast('管理员已登录'); return; }
         toast((claimResult.failed.length ? `账号已登录，${claimResult.claimed} 场已归入；${claimResult.failed.map(item => `${item.title}：${item.message}`).join('；')}` : claimResult.claimed ? `账号已登录，${claimResult.claimed} 场游客活动已归入` : '账号已登录') + pendingNotice);
-      } else if (form.getAttribute('id') === 'transfer-form') {
+      } else if (formId === 'transfer-form') {
         if (await run('transfer', { id: data.get('id') }, '权限已移交，你现在是普通成员')) closeModal();
-      } else if (form.getAttribute('id') === 'feedback-form') {
+      } else if (formId === 'feedback-form') {
         const content = data.get('content').trim();
         if (!content) throw new Error('请填写反馈内容');
-        const token = accountAuth.token;
-        const item = await api('/api/feedback', 'POST', { category: data.get('category'), content }, token);
-        if (accountAuth?.token !== token) return;
-        feedbackRequest = null;
-        if (!accountFeedback.some(entry => entry.id === item.id)) accountFeedback.unshift(item);
+        const item = await api('/api/feedback', 'POST', { category: data.get('category'), content }, accountAuth.token);
+        accountFeedback.unshift(item);
         form.reset();
         render();
         toast('反馈已提交');
       }
     } catch (error) {
-      if (['account-login-form', 'account-register-form'].includes(form.getAttribute('id'))) {
+      if (['account-login-form', 'account-register-form'].includes(formId)) {
         const submit = form.querySelector('.auth-submit');
         if (submit) {
           submit.disabled = false;
@@ -1770,7 +1740,7 @@
         if (message && !error.handled) message.textContent = error.message;
       } else if (error.handled) {
         // The disabled-account dialog above already explains it.
-      } else if (form.id === 'join-form') showPageAlert(error.message);
+      } else if (formId === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     } finally {
       if (membershipSubmit) membershipSubmit.disabled = false;
