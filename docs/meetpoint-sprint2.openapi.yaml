@@ -504,6 +504,12 @@ paths:
         - **零票重投** — 仅发起者可在当前轮次到期且有效票数为零后执行。归档旧轮次，复用地点、路线、评分和排名，生成新候选 ID，开启 24 小时投票。
         - **暂停** — 仅发起者可操作。保存 remainingMs = deadline - now，暂停投票、改票、推荐及自动计票。
         - **恢复** — 仅发起者可操作。恢复时按 deadline = now + remainingMs 重设截止时间。
+        - **移交发起者权限** — 仅发起者执行。接任者必须是本活动中除自己以外的有效成员。移交只改写 hostId，成员名单、选票、轮次、候选与暂停状态保持不变；原发起者保留普通成员身份，立即失去管理权限，但令牌继续有效。
+        - **退出活动** — 成员本人退出。投票期间不能退出，发起者必须先移交权限再退出。
+        - **移除成员** — 仅发起者可执行。投票期间不能移除；发起者不能借移除操作离开，需先移交权限。
+        - **取消活动** — 仅发起者可执行。活动进入已取消终态，归档当前轮次并清空投票截止时间。
+        - **更新日历安排** — 仅发起者可修改聚会日期与见面时间，已完成或已取消的活动不允许修改。
+        - **修改昵称** — 修改当前成员在本活动中的昵称；游客身份的昵称在创建或加入时确定，改名返回 403。
       parameters:
       - {$ref: '#/components/parameters/ActivityId'}
       requestBody:
@@ -619,6 +625,78 @@ paths:
                   action: {type: string, enum: [resume]}
                   data: {type: object, additionalProperties: false}
                 additionalProperties: false
+              - title: 移交发起者权限
+                description: |-
+                  仅当前发起者可执行。接任者必须是本活动中除自己以外的有效成员：访问期限未过、账号未被禁用。
+                  移交只改写活动的 hostId，成员名单、选票、轮次、候选和暂停状态全部保持不变；原发起者保留普通成员身份并立即失去管理权限，不需要重新登录或更换令牌。
+                  收集需求、投票和暂停期间均可移交；已完成或已取消的活动不允许移交。发起者必须先移交才能退出活动。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [transfer]}
+                  data:
+                    type: object
+                    required: [id]
+                    properties:
+                      id: {type: string, minLength: 1, description: '接任者的活动成员 ID，即 members 数组中的 id，与其 bearer 令牌对应的 viewerId 相同；不是账号 ID，也不是活动 ID'}
+                    additionalProperties: false
+                additionalProperties: false
+              - title: 退出活动
+                description: 当前成员本人退出。投票期间不能退出；发起者必须先移交权限再退出。退出会移除成员并删除其本人的选票。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [leave]}
+                  data: {type: object, additionalProperties: false}
+                additionalProperties: false
+              - title: 移除成员
+                description: 仅发起者可执行。投票期间不能移除；发起者不能借此操作移除自己，需先移交权限再使用「退出活动」。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [remove]}
+                  data:
+                    type: object
+                    required: [id]
+                    properties:
+                      id: {type: string, minLength: 1, description: 被移除成员的活动成员 ID}
+                    additionalProperties: false
+                additionalProperties: false
+              - title: 取消活动
+                description: 仅发起者可执行。活动进入已取消终态，归档当前轮次并清空投票截止时间，之后不能再推进流程。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [cancel]}
+                  data: {type: object, additionalProperties: false}
+                additionalProperties: false
+              - title: 更新日历安排
+                description: 仅发起者可执行。更新聚会日期与见面时间，日历按新日期重新显示；已完成或已取消的活动不允许修改。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [schedule]}
+                  data:
+                    type: object
+                    required: [date, time]
+                    properties:
+                      date: {type: string, pattern: '^\d{4}-\d{2}-\d{2}$', description: Asia/Shanghai 时区的有效日期}
+                      time: {type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', description: 24 小时制 HH:mm}
+                    additionalProperties: false
+                additionalProperties: false
+              - title: 修改昵称
+                description: 修改当前成员在本活动中的昵称，与同活动其他成员重名时服务端自动追加序号。游客身份的昵称在创建或加入时确定，改名返回 403。
+                type: object
+                required: [action, data]
+                properties:
+                  action: {type: string, enum: [rename]}
+                  data:
+                    type: object
+                    required: [name]
+                    properties:
+                      name: {type: string, minLength: 1, maxLength: 16, description: 期望昵称，1—16 个字；重名时自动追加序号}
+                    additionalProperties: false
+                additionalProperties: false
             examples:
               recommend:
                 summary: 首次推荐
@@ -647,6 +725,25 @@ paths:
               resume:
                 summary: 恢复
                 value: {action: resume, data: {}}
+              transfer:
+                summary: 移交发起者权限
+                description: data.id 是接任者的活动成员 ID，不是账号 ID。
+                value: {action: transfer, data: {id: member-2}}
+              leave:
+                summary: 退出活动
+                value: {action: leave, data: {}}
+              remove:
+                summary: 移除成员
+                value: {action: remove, data: {id: member-2}}
+              cancel:
+                summary: 取消活动
+                value: {action: cancel, data: {}}
+              schedule:
+                summary: 更新日历安排
+                value: {action: schedule, data: {date: '2026-12-20', time: '18:30'}}
+              rename:
+                summary: 修改昵称
+                value: {action: rename, data: {name: 小周}}
       responses:
         '200':
           description: 返回操作后的活动。各示例对应独立场景。
@@ -1277,6 +1374,39 @@ paths:
                           myVote: c_2_B0A2
                           voteCounts: {c_2_B0A1: 0, c_2_B0A2: 1}
                           allVoted: false
+                transfer:
+                  summary: 移交后原发起者仍可查看活动，但 hostId 已换成接任者
+                  value:
+                    success: true
+                    data:
+                      activity:
+                        id: 00000000-0000-4000-8000-000000000001
+                        hostId: member-2
+                        viewerId: member-1
+                        round: 2
+                        status: voting
+                        paused: false
+                        deadline: 1793773800000
+                        remainingMs: null
+                        winningCandidateId: null
+                        members:
+                        - {id: member-1, name: 示例成员一, origin: null, originReady: true, shared: false}
+                        - {id: member-2, name: 示例成员二, origin: null, originReady: true, shared: false}
+                        candidates: []
+                        groups: {}
+                        requests: []
+                        voteStatus:
+                          round: 2
+                          status: voting
+                          paused: false
+                          deadline: 1793773800000
+                          remainingMs: null
+                          winningCandidateId: null
+                          totalMembers: 2
+                          votedMembers: 1
+                          myVote: null
+                          voteCounts: {}
+                          allVoted: false
         '400':
           description: 请求字段有误或前置资料不完整
           content:
@@ -1361,6 +1491,15 @@ paths:
                 NO_CANDIDATES:
                   summary: 当前没有可用候选
                   value: {success: false, error: {code: NO_CANDIDATES, message: 当前没有可用候选, retryable: false}}
+                INVALID_SUCCESSOR:
+                  summary: 接任成员无效（自己、非本活动成员、已禁用或访问期限已过）
+                  value: {success: false, error: {code: INVALID_SUCCESSOR, message: 该成员当前不能接任，请重新选择, retryable: false}}
+                TRANSFER_REQUIRED:
+                  summary: 发起者需要先移交权限才能退出
+                  value: {success: false, error: {code: TRANSFER_REQUIRED, message: 发起者需要先移交权限才能退出, retryable: false}}
+                MEMBERS_LOCKED:
+                  summary: 投票期间不能退出或移除成员
+                  value: {success: false, error: {code: MEMBERS_LOCKED, message: 投票期间不能退出或移除成员, retryable: false}}
         '429':
           description: 地图配额受限
           content:

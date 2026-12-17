@@ -1,6 +1,28 @@
 'use strict';
 const {fail}=require('./recommendation');
 const number=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v))?Number(v):null;
+// The static map draws the digit in a tone close to the marker fill, so a near-black
+// fill (#1F191A, the UI ink) leaves the number invisible. Keep the brand accent instead.
+const MARKER_COLOR='0xF26843';
+// Without location/zoom Amap picks its own viewport and markers drift to the edges or
+// off the image, so fit the candidates with a margin before requesting the picture.
+function fitView(places,{width,height}){
+  const lngs=places.map(p=>Number(p.lng)),lats=places.map(p=>Number(p.lat));
+  const lat=(Math.min(...lats)+Math.max(...lats))/2;
+  const lng=(Math.min(...lngs)+Math.max(...lngs))/2;
+  const location=`${lng.toFixed(6)},${lat.toFixed(6)}`;
+  const metersPerPixel=156543.03392*Math.cos(lat*Math.PI/180);
+  const spanX=(Math.max(...lngs)-Math.min(...lngs))*111320*Math.cos(lat*Math.PI/180);
+  const spanY=(Math.max(...lats)-Math.min(...lats))*110574;
+  const usable=0.7;
+  const needed=Math.max(spanX/(width*usable),spanY/(height*usable));
+  if(!(needed>0))return{location,zoom:15};
+  // Measured against real tiles: at scale=2 Amap renders about one zoom step tighter than
+  // the slippy-map formula (z13 ≈ 7.9 m per CSS pixel), so subtract that step and keep a
+  // margin; otherwise the outer candidates end up clipped by the image border.
+  const zoom=Math.floor(Math.log2(metersPerPixel/needed))-1;
+  return{location,zoom:Math.max(10,Math.min(15,zoom))};
+}
 const queues=new Map();
 function createAmap({key=process.env.AMAP_KEY,fetchImpl=fetch,qps=Number(process.env.AMAP_QPS)||2,
   searchTtlMs=60000,routeTtlMs=30000,cacheMaxEntries=256,now=Date.now}={}){
@@ -112,9 +134,10 @@ function createAmap({key=process.env.AMAP_KEY,fetchImpl=fetch,qps=Number(process
       const places=(points||[]).filter(p=>Number.isFinite(p?.lng)&&Number.isFinite(p?.lat)).slice(0,3);
       if(!places.length)throw fail('NO_CANDIDATES','暂无可展示的候选地点');
       const size=`${Math.max(200,Math.min(1024,Math.round(width)))}*${Math.max(200,Math.min(1024,Math.round(height)))}`;
-      const markers=places.map((p,index)=>`large,0x1F191A,${/^[0-9A-Z]$/.test(p.label)?p.label:String(index+1)}:${Number(p.lng).toFixed(6)},${Number(p.lat).toFixed(6)}`).join('|');
+      const markers=places.map((p,index)=>`large,${MARKER_COLOR},${/^[0-9A-Z]$/.test(p.label)?p.label:String(index+1)}:${Number(p.lng).toFixed(6)},${Number(p.lat).toFixed(6)}`).join('|');
+      const view=fitView(places,{width,height});
       const url=new URL('https://restapi.amap.com/v3/staticmap');
-      url.search=new URLSearchParams({size,scale:'2',markers,key});
+      url.search=new URLSearchParams({size,scale:'2',location:view.location,zoom:String(view.zoom),markers,key});
       try{
         const timeout=AbortSignal.timeout(5000);
         const response=await fetchImpl(url,{signal:signal?AbortSignal.any([signal,timeout]):timeout});

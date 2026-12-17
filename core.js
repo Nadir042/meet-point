@@ -141,6 +141,12 @@
     const requirementsReady = typeof a.requirementsReady === 'boolean' ? a.requirementsReady : ready(a);
     return a.status === 'voting' || requirementsReady ? 'recommend' : 'members';
   }
+  // The 生成推荐 button must never open the 申请重新推荐 form before the first round exists:
+  // a member cannot generate, so that tap has to explain the wait instead of posting round 0.
+  function recommendEntry(isHost, round) {
+    if (!round) return isHost ? 'generate' : 'wait';
+    return 'request';
+  }
   function recommendationProgress(a) {
     const total = a.members.length;
     const readyCount = a.members.filter(member => member.ready || member.origin).length;
@@ -354,7 +360,7 @@
       host(); a.status = 'cancelled'; a.paused = false; a.deadline = null; a.remainingMs = null;
       archiveRound(a, 'cancelled', now);
     } else if (action === 'transfer') {
-      host(); assert(a.members.some(m => m.id === data.id && m.id !== actorId && access(a, m.id, now).allowed), '请选择其他有效成员');
+      host(); assert(a.members.some(m => m.id === data.id && m.id !== actorId && access(a, m.id, now).allowed), '请选择其他有效成员', 'INVALID_SUCCESSOR');
       a.hostId = data.id;
     } else {
       assert(!a.paused, '活动已暂停，请发起者恢复后继续', 'ACTIVITY_PAUSED');
@@ -368,10 +374,10 @@
         }
         case 'remove':
         case 'leave': {
-          assert(a.status !== 'voting', '投票期间不能退出或移除成员');
+          assert(a.status !== 'voting', '投票期间不能退出或移除成员', 'MEMBERS_LOCKED');
           const target = action === 'leave' ? actorId : data.id;
           if (action === 'remove') host();
-          assert(target !== a.hostId, '发起者需要先移交权限才能退出');
+          assert(target !== a.hostId, '发起者需要先移交权限才能退出', 'TRANSFER_REQUIRED');
           assert(a.members.some(m => m.id === target), '成员不存在');
           a.members = a.members.filter(m => m.id !== target);
           delete a.votes[target];
@@ -502,7 +508,7 @@
       return a;
     });
   }
-  const api = { DAY, GROUPS, ORIGINS, POIS, OPTIONS, MODES, dateKey, validDate, migrate, access, groupCandidates, createActivity, ready, activityDetailView, memberModes, memberPreferences, memberPreferenceSelection, customPreferenceError, memberBudget, budgetRangeError, recommendationProgress, navigationUrl, recommend, tally, voteStatus, tick, act, visibleMembers, seed, seedMemories, uid };
+  const api = { DAY, GROUPS, ORIGINS, POIS, OPTIONS, MODES, dateKey, validDate, migrate, access, groupCandidates, createActivity, ready, activityDetailView, recommendEntry, memberModes, memberPreferences, memberPreferenceSelection, customPreferenceError, memberBudget, budgetRangeError, recommendationProgress, navigationUrl, recommend, tally, voteStatus, tick, act, visibleMembers, seed, seedMemories, uid };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MeetPoint = api;
 })(typeof window !== 'undefined' ? window : globalThis);
