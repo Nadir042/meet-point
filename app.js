@@ -708,7 +708,7 @@
         <details class="poi-details"><summary>评分依据与成员路线比较</summary>${scoreDetails(p)}</details>
         <div class="vote-row"><span><strong>${count}</strong> 票支持</span><button class="button ${vote === p.id || winner ? 'primary' : 'vote-button'}" data-action="vote" data-value="${p.id}" ${a.status !== 'voting' || a.paused || !canAccess() || a.deadline <= Date.now() ? 'disabled' : ''}>${vote === p.id || winner ? icon('check') : ''}${winner ? '最终集合点' : vote === p.id ? '我已投票' : vote ? '改投这里' : '投票给这里'}</button></div>
         <p class="poi-vote-status">${a.paused ? '活动已暂停，暂不可投票或改票' : a.status === 'voting' ? a.deadline <= Date.now() ? '本轮投票已截止，正在更新结果' : vote === p.id ? '这是你当前的选择，截止前可以改票' : '三组推荐共用每人一票，截止前可以改票' : statusText(a)} · 参考人均消费：${p.venueCostStatus === 'known' && Number.isFinite(p.venueCost) ? `${p.venueCost} 元（不含交通费）` : '未知，需核实预算'}</p>
-        <button class="button light full candidate-navigation" data-action="navigate">${icon('navigation')} ${winner ? '在高德地图中打开路线' : '在高德地图查看此地点'}</button>
+        <button class="button light full candidate-navigation" data-action="navigate" data-value="${esc(p.id)}">${icon('navigation')} ${winner ? '在高德地图中打开路线' : '在高德地图查看此地点'}</button>
       </div></article>`;
   }
   function currentPoiContext() {
@@ -809,7 +809,7 @@
     if (a.status === 'no-votes') return '<div class="notice">本轮已截止，没有有效选票。发起者可沿用候选开启新的 24 小时投票。</div>';
     if (a.status !== 'completed') return '';
     const p = a.candidates.find(p => p.id === a.winningCandidateId);
-    return `<section class="result-banner"><span class="result-icon">${icon('check')}</span><div><small>下一站，见面。</small><h2>就在「${esc(p.name)}」相聚吧</h2><p>结果已确认 · 预计出行费用未知，请以地图实时信息为准</p></div><button class="button primary" data-action="navigate">${icon('navigation')} 在高德地图中打开路线</button></section>`;
+    return `<section class="result-banner"><span class="result-icon">${icon('check')}</span><div><small>下一站，见面。</small><h2>就在「${esc(p.name)}」相聚吧</h2><p>结果已确认 · 预计出行费用未知，请以地图实时信息为准</p></div><button class="button primary" data-action="navigate" data-value="${esc(p.id)}">${icon('navigation')} 在高德地图中打开路线</button></section>`;
   }
   function requestsPanel(a) {
     if (!a.requests.length) return '';
@@ -1336,8 +1336,8 @@
   function confirmAction(title, text, action, label = '确认继续', value = '') {
     openModal(title, `<p class="modal-intro">${text}</p><div class="modal-actions"><button class="button light" data-action="close-modal">再想想</button><button class="button primary" data-action="${action}" data-value="${esc(value)}">${label}</button></div>`);
   }
-  function navigate() {
-    const a = active(), p = a.candidates.find(p => p.id === selectedPoi) || a.candidates.find(p => p.id === a.winningCandidateId), m = self();
+  function navigate(candidateId) {
+    const a = active(), p = a.candidates.find(p => p.id === candidateId), m = self();
     if (!p || !m?.origin) return toast('请先选择候选地点并填写出发地');
     const mode = p.routes?.find(route => route.memberId === m.id)?.mode || M.memberModes(m)[0];
     const url = M.navigationUrl(m.origin, p, mode);
@@ -1603,12 +1603,13 @@
   document.addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.target;
-    const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(form.id) || form.id.startsWith('admin-');
-    if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(form.id)))) { openAccount('login'); return; }
+    const formId = form.getAttribute('id') || '';
+    const accountForm = ['feedback-form', 'avatar-form', 'rename-form'].includes(formId) || formId.startsWith('admin-');
+    if (!accountAuth && (accountForm || (!isShared(active()) && !['account-login-form', 'account-register-form', 'create-form', 'join-form'].includes(formId)))) { openAccount('login'); return; }
     if (await journal.submit(form)) return;
-    if (form.id === 'requirements-form' && requirementsSaving) return;
+    if (formId === 'requirements-form' && requirementsSaving) return;
     const data = new FormData(form);
-    const membershipSubmit = ['create-form', 'join-form'].includes(form.id) ? form.querySelector('button[type="submit"]') : null;
+    const membershipSubmit = ['create-form', 'join-form'].includes(formId) ? form.querySelector('button[type="submit"]') : null;
     if (membershipSubmit?.disabled) return;
     if (membershipSubmit) membershipSubmit.disabled = true;
     try {
@@ -1624,18 +1625,18 @@
         }
         return;
       }
-      if (form.id === 'admin-query-form') {
+      if (formId === 'admin-query-form') {
         showAccountManagement();
         showAccountManagement(await api('/api/admin/account?username=' + encodeURIComponent(data.get('username')), 'GET', undefined, accountAuth.token));
         return;
       }
-      if (form.id === 'admin-activities-form') {
+      if (formId === 'admin-activities-form') {
         const username = data.get('username');
         const result = await api('/api/admin/account/activities?username=' + encodeURIComponent(username), 'GET', undefined, accountAuth.token);
         if (form.isConnected && $('#modal').open) showAccountActivities(username, result.activities);
         return;
       }
-      if (form.id === 'admin-status-form') {
+      if (formId === 'admin-status-form') {
         showAccountManagement(await api('/api/admin/account', 'PATCH', { username: data.get('username'), disabled: data.get('disabled') === 'true' }, accountAuth.token));
         return;
       }
@@ -1770,7 +1771,7 @@
         if (message && !error.handled) message.textContent = error.message;
       } else if (error.handled) {
         // The disabled-account dialog above already explains it.
-      } else if (form.id === 'join-form') showPageAlert(error.message);
+      } else if (formId === 'join-form') showPageAlert(error.message);
       else toast(error.message);
     } finally {
       if (membershipSubmit) membershipSubmit.disabled = false;
