@@ -124,6 +124,8 @@ async function recommend(activity, provider) {
   if(!complete.length && failures.some(e=>['MAP_TIMEOUT','MAP_QUOTA_EXCEEDED','MAP_PROVIDER_ERROR','MAP_RATE_LIMITED'].includes(e.code))) throw failures.find(e=>['MAP_TIMEOUT','MAP_QUOTA_EXCEEDED','MAP_PROVIDER_ERROR','MAP_RATE_LIMITED'].includes(e.code));
   if(!complete.length) throw fail('ROUTES_UNAVAILABLE','所有候选均有成员路线不可用',true);
   const result=rank(activity,complete,activity.round+1,selections);
+  const missing=preferences.filter(pref=>!result.candidates.some(p=>matchesPreference(p,pref)));
+  if(missing.length&&!preferenceFallback)result.warnings.push(`本轮推荐未覆盖以下偏好：${missing.join('、')}`);
   if(broadened)result.warnings.push('偏好搜索无匹配，已按活动类型扩大搜索');
   if(preferenceFallback)result.warnings.push('暂无名称或类别匹配所选偏好的预算可用地点，已返回同活动类型备选；不保证满足原偏好');
   if(affordable.length<unique.length)result.warnings.push('已排除参考人均消费低于下限或超出上限的地点（不含交通费）');

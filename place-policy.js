@@ -27,6 +27,20 @@ Object.assign(aliases, {
 });
 function matches(place,preference){
   const terms=Object.hasOwn(aliases,preference)?aliases[preference]:[preference];
+  // A branch name may identify its host mall, not the POI itself.
+  if(preference==='电影院'||preference==='商场'||preference==='逛街'){
+    const cinema=preference==='电影院';
+    const code=String(place.typecode||''),category=String(place.category||'');
+    if(code==='080601')return cinema;
+    if(/^0601\d{2}$/.test(code))return !cinema;
+    if(/电影院|影城|影院/.test(category))return cinema;
+    if(/商场|购物中心/.test(category))return !cinema;
+    // Only use the primary name when the map gives no specific venue type.
+    if(category&&!/^(体育休闲服务|购物服务|休闲娱乐|其他)$/.test(category))return false;
+    const name=String(place.name||'').replace(/[（(][^）)]*[）)]/g,'');
+    if(/电影院|影城|影院|电影世界/.test(name))return cinema;
+    return !cinema&&/商场|购物中心/.test(name)&&!/(商场|购物中心)店$/.test(name);
+  }
   const description=(place.name+' '+place.category).toLowerCase();
   return terms.some(term=>description.includes(term.toLowerCase()));
 }
