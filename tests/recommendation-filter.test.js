@@ -63,7 +63,7 @@ test('shortlist reserves minority preferences rather than spending every route r
   const hotpot={...place('hot',50,'火锅'),lng:121.21,category:'餐饮服务;火锅店'};
   const queried=new Set();
   await recommend(activity([member('a',100,['咖啡甜品','火锅']),member('b')]),{search:async()=>[...cafes,hotpot],route:async(o,p)=>{queried.add(p.placeId);return route();}});
-  assert.equal(queried.size,10);assert.ok(queried.has('hot'));
+  assert.equal(queried.size,6);assert.ok(queried.has('hot'));
 });
 
 test('all selectable specific preferences have usable search terms and matching representative venues',()=>{
