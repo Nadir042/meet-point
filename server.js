@@ -3,6 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { openStore } = require('./shared-store');
+const {measureRecommendation,serverTiming}=require('./recommendation-metrics');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const allowed = new Set(['index.html', 'styles.css', 'journal.css', 'layout.css', 'core.js', 'app.js', 'journal.js', 'media.js', 'assets/autumn.svg', 'assets/cafe.svg', 'assets/lake.svg', 'assets/landing-people.png', 'assets/landing-routes.png', 'assets/landing-routes-complete.png', 'assets/landing-vote.png', 'assets/landing-vote-orange.png', 'assets/landing-vote-black.png', 'assets/landing-city-paris.png', 'assets/landing-city-sydney.png', 'assets/workspace-graduate.png', 'assets/workspace-idea.png', 'assets/workspace-ticket.png', 'assets/calendar-companion.png', 'assets/members-meeting.png', 'assets/recommend-companion.png', 'assets/feedback-idea.png']);
 allowed.add('select-ui.js');
@@ -154,7 +155,10 @@ function createServer(store = openStore(), mapProvider = require('./amap').creat
       if (match && match[3] === 'actions' && req.method === 'POST') {
         const input = await bodyJson(req);
         const generate = input.action === 'recommend' || (input.action === 'review-request' && input.data?.decision === 'approved');
-        const data = generate ? await store.recommendLive(match[1], token, mapProvider, input) : store.act(match[1], token, input);
+        const data = generate ? await measureRecommendation(()=>store.recommendLive(match[1], token, mapProvider, input),metrics=>{
+          res.setHeader('Server-Timing',serverTiming(metrics));
+          if(process.env.MEETPOINT_MAP_METRICS==='1')console.info(JSON.stringify({event:'recommendation',...metrics}));
+        }) : store.act(match[1], token, input);
         return sendJson(res, 200, { success: true, data });
       }
       return sendJson(res, 404, { error: '接口不存在' });

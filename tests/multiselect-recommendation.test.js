@@ -26,5 +26,5 @@ test('nine distinct origins, ten places and all four modes complete with <=5 rou
  const members=Array.from({length:9},(_,i)=>({...member(String(i)),origin:{lng:121.2+i*0.001,lat:31.28}}));
  const places=Array.from({length:10},(_,i)=>({...place,placeId:'P'+i,lng:121.3+i*0.001,name:'咖啡馆'+i}));
  const result=await recommend(activity(members),{search:async()=>places,route:async(...args)=>{count++;max=Math.max(max,++running);await new Promise(r=>setTimeout(r,1));running--;return route(...args);}});
- assert.equal(count,360);assert.ok(max<=5);assert.ok(result.candidates.length>0);assert.ok(result.candidates.every(p=>p.routes.length===9));
+ assert.equal(count,216);assert.ok(max<=5);assert.ok(result.candidates.length>0);assert.ok(result.candidates.every(p=>p.routes.length===9));
 });

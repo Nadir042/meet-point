@@ -1,5 +1,6 @@
 'use strict';
 const {fail}=require('./recommendation');
+const {addMetric,timed}=require('./recommendation-metrics');
 const number=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(Number(v))?Number(v):null;
 // The static map draws the digit in a tone close to the marker fill, so a near-black
 // fill (#1F191A, the UI ink) leaves the number invisible. Keep the brand accent instead.
@@ -34,7 +35,7 @@ function createAmap({key=process.env.AMAP_KEY,fetchImpl=fetch,qps=Number(process
     const at=now(),id=JSON.stringify([kind,params]);
     for(const [k,entry] of cache)if(entry.expiresAt<=at)cache.delete(k);
     const hit=cache.get(id);
-    if(hit){cache.delete(id);cache.set(id,hit);return structuredClone(hit.value);}
+    if(hit){addMetric('cacheHits');cache.delete(id);cache.set(id,hit);return structuredClone(hit.value);}
     const value=await load();
     signal?.throwIfAborted();
     if(ttl>0&&cacheMaxEntries>0){
@@ -46,12 +47,19 @@ function createAmap({key=process.env.AMAP_KEY,fetchImpl=fetch,qps=Number(process
   const interval=Math.ceil(1000/Math.max(0.1,Math.min(20,qps)))+20;
   async function pace(path,signal){
     const id=key+'|'+path;
-    const previous=queues.get(id)||Promise.resolve();
-    const current=previous.catch(()=>{}).then(async()=>{
+    let queue=queues.get(id);
+    if(!queue){queue={tail:Promise.resolve(),nextAt:0};queues.set(id,queue);}
+    const current=queue.tail.catch(()=>{}).then(async()=>{
       signal?.throwIfAborted();
-      await require('node:timers/promises').setTimeout(interval,undefined,{signal});
+      // Pace actual starts. An idle endpoint can start immediately; concurrent
+      // callers still share the same key/path queue and never burst past QPS.
+      const waitMs=Math.max(0,queue.nextAt-performance.now());
+      if(waitMs>0)await require('node:timers/promises').setTimeout(waitMs,undefined,{signal});
+      signal?.throwIfAborted();
+      queue.nextAt=performance.now()+interval;
     });
-    queues.set(id,current);await current;signal?.throwIfAborted();
+    queue.tail=current;
+    await timed('queueWaitMs',()=>current);signal?.throwIfAborted();
   }
   async function request(path,params,signal){
     if(!key)throw fail('MAP_PROVIDER_ERROR','请配置后端 AMAP_KEY');
@@ -59,10 +67,14 @@ function createAmap({key=process.env.AMAP_KEY,fetchImpl=fetch,qps=Number(process
       try{
         await pace(path,signal);
         const url=new URL('https://restapi.amap.com/'+path);url.search=new URLSearchParams({...params,key});
-        const response=await fetchImpl(url,{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8000)]):AbortSignal.timeout(8000)});
+        addMetric(path.includes('/place/')?'searchRequests':'routeRequests');
+        const {response,body}=await timed('upstreamMs',async()=>{
+          const response=await fetchImpl(url,{signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8000)]):AbortSignal.timeout(8000)});
+          const body=response.ok?await response.json():null;
+          return {response,body};
+        });
         if(response.status>=500&&attempt===0)continue;
         if(!response.ok)throw fail('MAP_PROVIDER_ERROR','地图服务请求失败',true);
-        const body=await response.json();
         if(body.status!=='1'&&body.errcode!==0){
           const code=String(body.infocode ?? body.errcode ?? 'UNKNOWN');
           const hints={

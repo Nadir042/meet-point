@@ -62,6 +62,8 @@ npm run check
 npm test
 ```
 
+推荐响应性能使用 `npm run verify:performance -- --base-url https://部署地址 --output tmp/issue105-new-run.json` 验证。脚本使用两个独立测试账号，依次采集 11 次新活动首轮及 9 次预算调整后的审批推荐；账号通过环境变量提供，不写入记录。服务端可设置 `MEETPOINT_MAP_METRICS=1` 输出不含身份与坐标的耗时、请求数及缓存命中数。配置、20 次采样口径与修复限制见 [Issue #105 修复与验收说明](docs/validation/issue-105-performance.md)。
+
 更多资料可查看[系统架构图](docs/系统架构图.png)、[数据库规划](docs/MeetPoint_数据库规划.md)、[项目里程碑规划](docs/MeetPoint_项目里程碑规划.md)和[软件需求规格说明书](docs/G18%20neXus%20团队_MeetPoint_SRS_V1.1-1.pdf)。版本变化见[更新日志](CHANGELOG.md)。
 
 部署后的真实高德推荐验证使用 `npm run verify:live -- --base-url http://部署地址 --output tmp/live-report.json`。该命令创建专用游客验收活动、调用真实地图并在结束后取消活动；支持离线复算。指标口径、实测结果及已发现的问题见 [Issue #89 验证报告](docs/validation/issue-89-live-2026-12-08.md)。

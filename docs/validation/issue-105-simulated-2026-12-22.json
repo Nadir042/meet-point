@@ -1,0 +1,2652 @@
+{
+  "simulated": true,
+  "startedAt": "2026-12-22T03:40:06.875Z",
+  "qps": 2,
+  "upstreamLatencyMs": 120,
+  "scope": "In-process recommend(), not HTTP or production. Each first request has a fresh provider cache. Same 20-request plan; baseline telemetry is unavailable unless its code is instrumented.",
+  "before": {
+    "runs": [
+      {
+        "scenario": {
+          "id": "cinema-mall",
+          "type": "休闲娱乐",
+          "preferences": [
+            [
+              "电影院"
+            ],
+            [
+              "商场"
+            ]
+          ],
+          "expected": [
+            "cinema",
+            "mall"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            200
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:40:07.037Z",
+            "metrics": {
+              "totalMs": 11306.88,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11307,
+            "ok": true,
+            "candidateIds": [
+              "cinema-0",
+              "cinema-1",
+              "cinema-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "preference": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "convenience": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "cinema-mall",
+          "type": "休闲娱乐",
+          "preferences": [
+            [
+              "电影院"
+            ],
+            [
+              "商场"
+            ]
+          ],
+          "expected": [
+            "cinema",
+            "mall"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            200
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:40:18.349Z",
+            "metrics": {
+              "totalMs": 11250.49,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11251,
+            "ok": true,
+            "candidateIds": [
+              "cinema-0",
+              "cinema-1",
+              "cinema-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "preference": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "convenience": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:40:29.600Z",
+            "metrics": {
+              "totalMs": 11761.25,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11761,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:40:41.361Z",
+            "metrics": {
+              "totalMs": 1.37,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:40:41.363Z",
+            "metrics": {
+              "totalMs": 11761.65,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11762,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:40:53.125Z",
+            "metrics": {
+              "totalMs": 2.87,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 3,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:40:53.129Z",
+            "metrics": {
+              "totalMs": 11799.33,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11799,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:41:04.929Z",
+            "metrics": {
+              "totalMs": 2.47,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 3,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:41:04.932Z",
+            "metrics": {
+              "totalMs": 11270.45,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11271,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:41:16.203Z",
+            "metrics": {
+              "totalMs": 1.97,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 2,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:41:16.205Z",
+            "metrics": {
+              "totalMs": 11278.22,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11278,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:41:27.484Z",
+            "metrics": {
+              "totalMs": 1.97,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 2,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:41:27.486Z",
+            "metrics": {
+              "totalMs": 11255.89,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11256,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:41:38.743Z",
+            "metrics": {
+              "totalMs": 1.28,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:41:38.745Z",
+            "metrics": {
+              "totalMs": 11288.14,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11288,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:41:50.033Z",
+            "metrics": {
+              "totalMs": 1.74,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 2,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:41:50.035Z",
+            "metrics": {
+              "totalMs": 11372.19,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11372,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:01.408Z",
+            "metrics": {
+              "totalMs": 4.41,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 5,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:01.413Z",
+            "metrics": {
+              "totalMs": 11330.37,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 11330,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:12.743Z",
+            "metrics": {
+              "totalMs": 0.59,
+              "searchMs": 0,
+              "routesMs": 0,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 0,
+              "routeCandidates": 0
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "expectedRequests": 20,
+      "recordedRequests": 20,
+      "first": {
+        "attempts": 11,
+        "successes": 11,
+        "failures": 0,
+        "medianMs": 11307,
+        "p95Ms": 11799,
+        "maxMs": 11799,
+        "within10Seconds": {
+          "numerator": 0,
+          "denominator": 11,
+          "percent": 0
+        }
+      },
+      "budgetChange": {
+        "attempts": 9,
+        "successes": 9,
+        "failures": 0,
+        "medianMs": 2,
+        "p95Ms": 5,
+        "maxMs": 5,
+        "within10Seconds": {
+          "numerator": 9,
+          "denominator": 9,
+          "percent": 100
+        }
+      },
+      "all": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 11253.5,
+        "p95Ms": 11762,
+        "maxMs": 11799,
+        "within10Seconds": {
+          "numerator": 9,
+          "denominator": 20,
+          "percent": 45
+        }
+      },
+      "successful": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 11253.5,
+        "p95Ms": 11762,
+        "maxMs": 11799,
+        "within10Seconds": {
+          "numerator": 9,
+          "denominator": 20,
+          "percent": 45
+        }
+      },
+      "withoutPreferenceFallback": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 11253.5,
+        "p95Ms": 11762,
+        "maxMs": 11799,
+        "within10Seconds": {
+          "numerator": 9,
+          "denominator": 20,
+          "percent": 45
+        }
+      },
+      "scenarios": {
+        "cinema-mall": {
+          "first": {
+            "attempts": 2,
+            "successes": 2,
+            "failures": 0,
+            "medianMs": 11279,
+            "p95Ms": 11307,
+            "maxMs": 11307,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 2,
+              "percent": 0
+            }
+          },
+          "budgetChange": {
+            "attempts": 0,
+            "successes": 0,
+            "failures": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 0,
+              "percent": null
+            }
+          }
+        },
+        "coffee": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 11762,
+            "p95Ms": 11799,
+            "maxMs": 11799,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 3,
+              "percent": 0
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 3,
+            "p95Ms": 3,
+            "maxMs": 3,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        },
+        "hotpot": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 11271,
+            "p95Ms": 11278,
+            "maxMs": 11278,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 3,
+              "percent": 0
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 2,
+            "p95Ms": 2,
+            "maxMs": 2,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        },
+        "bookstore": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 11330,
+            "p95Ms": 11372,
+            "maxMs": 11372,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 3,
+              "percent": 0
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 2,
+            "p95Ms": 5,
+            "maxMs": 5,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        }
+      },
+      "meetsSampleTarget": false
+    }
+  },
+  "after": {
+    "runs": [
+      {
+        "scenario": {
+          "id": "cinema-mall",
+          "type": "休闲娱乐",
+          "preferences": [
+            [
+              "电影院"
+            ],
+            [
+              "商场"
+            ]
+          ],
+          "expected": [
+            "cinema",
+            "mall"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            200
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:12.754Z",
+            "metrics": {
+              "totalMs": 6025.25,
+              "searchMs": 1189.21,
+              "routesMs": 4833.36,
+              "queueWaitMs": 18490.3,
+              "upstreamMs": 1636.18,
+              "searchRequests": 3,
+              "routeRequests": 10,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6025,
+            "ok": true,
+            "candidateIds": [
+              "cinema-0",
+              "cinema-1",
+              "cinema-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "preference": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "convenience": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "cinema-mall",
+          "type": "休闲娱乐",
+          "preferences": [
+            [
+              "电影院"
+            ],
+            [
+              "商场"
+            ]
+          ],
+          "expected": [
+            "cinema",
+            "mall"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            200
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:18.779Z",
+            "metrics": {
+              "totalMs": 5992.62,
+              "searchMs": 1163.06,
+              "routesMs": 4829.02,
+              "queueWaitMs": 18429.67,
+              "upstreamMs": 1628.29,
+              "searchRequests": 3,
+              "routeRequests": 10,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 5993,
+            "ok": true,
+            "candidateIds": [
+              "cinema-0",
+              "cinema-1",
+              "cinema-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "preference": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ],
+              "convenience": [
+                "c_1_cinema-0",
+                "c_1_cinema-1",
+                "c_1_cinema-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:24.772Z",
+            "metrics": {
+              "totalMs": 6629,
+              "searchMs": 642.9,
+              "routesMs": 5985.14,
+              "queueWaitMs": 23578.78,
+              "upstreamMs": 1776.67,
+              "searchRequests": 2,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6629,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:31.401Z",
+            "metrics": {
+              "totalMs": 1.77,
+              "searchMs": 0.48,
+              "routesMs": 0.36,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 14,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 2,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:31.403Z",
+            "metrics": {
+              "totalMs": 6571.76,
+              "searchMs": 654.73,
+              "routesMs": 5916.3,
+              "queueWaitMs": 23292.27,
+              "upstreamMs": 1783.79,
+              "searchRequests": 2,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6572,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:37.975Z",
+            "metrics": {
+              "totalMs": 1.76,
+              "searchMs": 0.73,
+              "routesMs": 0.49,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 14,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 2,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "coffee",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "学习讨论"
+            ],
+            [
+              "学习讨论"
+            ]
+          ],
+          "expected": [
+            "coffee"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:37.977Z",
+            "metrics": {
+              "totalMs": 6537.87,
+              "searchMs": 650.25,
+              "routesMs": 5887.26,
+              "queueWaitMs": 23228.12,
+              "upstreamMs": 1761.46,
+              "searchRequests": 2,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6538,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "preference": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ],
+              "convenience": [
+                "c_1_coffee-0",
+                "c_1_coffee-1",
+                "c_1_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:44.515Z",
+            "metrics": {
+              "totalMs": 0.78,
+              "searchMs": 0.24,
+              "routesMs": 0.23,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 14,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "coffee-0",
+              "coffee-1",
+              "coffee-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "preference": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ],
+              "convenience": [
+                "c_2_coffee-0",
+                "c_2_coffee-1",
+                "c_2_coffee-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:44.516Z",
+            "metrics": {
+              "totalMs": 6029.55,
+              "searchMs": 128.14,
+              "routesMs": 5900.99,
+              "queueWaitMs": 22793.82,
+              "upstreamMs": 1619.85,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6030,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:50.546Z",
+            "metrics": {
+              "totalMs": 0.4,
+              "searchMs": 0.1,
+              "routesMs": 0.15,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 0,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:50.546Z",
+            "metrics": {
+              "totalMs": 6005.21,
+              "searchMs": 124,
+              "routesMs": 5880.78,
+              "queueWaitMs": 22671.6,
+              "upstreamMs": 1606.85,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6005,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:42:56.552Z",
+            "metrics": {
+              "totalMs": 0.49,
+              "searchMs": 0.09,
+              "routesMs": 0.15,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "hotpot",
+          "type": "聚餐",
+          "preferences": [
+            [
+              "火锅"
+            ],
+            [
+              "火锅"
+            ]
+          ],
+          "expected": [
+            "hotpot"
+          ],
+          "modes": [
+            "公共交通"
+          ],
+          "budget": [
+            50,
+            150
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:42:56.552Z",
+            "metrics": {
+              "totalMs": 6001.43,
+              "searchMs": 129.72,
+              "routesMs": 5871.47,
+              "queueWaitMs": 22653.36,
+              "upstreamMs": 1610.09,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6001,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "preference": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ],
+              "convenience": [
+                "c_1_hotpot-0",
+                "c_1_hotpot-1",
+                "c_1_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:43:02.554Z",
+            "metrics": {
+              "totalMs": 0.87,
+              "searchMs": 0.3,
+              "routesMs": 0.26,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "hotpot-0",
+              "hotpot-1",
+              "hotpot-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "preference": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ],
+              "convenience": [
+                "c_2_hotpot-0",
+                "c_2_hotpot-1",
+                "c_2_hotpot-2"
+              ]
+            },
+            "warnings": [],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 1,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:43:02.555Z",
+            "metrics": {
+              "totalMs": 6003.86,
+              "searchMs": 127.64,
+              "routesMs": 5875.2,
+              "queueWaitMs": 22658.07,
+              "upstreamMs": 1621.02,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6004,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:43:08.559Z",
+            "metrics": {
+              "totalMs": 0.65,
+              "searchMs": 0.17,
+              "routesMs": 0.25,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 2,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:43:08.560Z",
+            "metrics": {
+              "totalMs": 6047.18,
+              "searchMs": 120.25,
+              "routesMs": 5926.66,
+              "queueWaitMs": 22885.77,
+              "upstreamMs": 1613.39,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6047,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:43:14.607Z",
+            "metrics": {
+              "totalMs": 0.6,
+              "searchMs": 0.11,
+              "routesMs": 0.14,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      },
+      {
+        "scenario": {
+          "id": "bookstore",
+          "type": "线下会面",
+          "preferences": [
+            [
+              "其他"
+            ],
+            [
+              "其他"
+            ]
+          ],
+          "detail": "安静的书店",
+          "expected": [
+            "bookstore"
+          ],
+          "modes": [
+            "步行"
+          ],
+          "budget": [
+            0,
+            100
+          ]
+        },
+        "repeat": 3,
+        "samples": [
+          {
+            "phase": "first",
+            "startedAt": "2026-12-22T03:43:14.608Z",
+            "metrics": {
+              "totalMs": 6015.62,
+              "searchMs": 120.21,
+              "routesMs": 5895.15,
+              "queueWaitMs": 22698.05,
+              "upstreamMs": 1635.14,
+              "searchRequests": 1,
+              "routeRequests": 12,
+              "cacheHits": 0,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 6016,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "preference": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ],
+              "convenience": [
+                "c_1_bookstore-0",
+                "c_1_bookstore-1",
+                "c_1_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          },
+          {
+            "phase": "budget-change",
+            "startedAt": "2026-12-22T03:43:20.624Z",
+            "metrics": {
+              "totalMs": 0.88,
+              "searchMs": 0.2,
+              "routesMs": 0.22,
+              "queueWaitMs": 0,
+              "upstreamMs": 0,
+              "searchRequests": 0,
+              "routeRequests": 0,
+              "cacheHits": 13,
+              "routeCandidates": 6
+            },
+            "elapsedMs": 1,
+            "ok": true,
+            "candidateIds": [
+              "bookstore-0",
+              "bookstore-1",
+              "bookstore-2"
+            ],
+            "groups": {
+              "fairness": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "preference": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ],
+              "convenience": [
+                "c_2_bookstore-0",
+                "c_2_bookstore-1",
+                "c_2_bookstore-2"
+              ]
+            },
+            "warnings": [
+              "部分候选地点人均消费未知，请在确定地点前核实预算"
+            ],
+            "fallback": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "expectedRequests": 20,
+      "recordedRequests": 20,
+      "first": {
+        "attempts": 11,
+        "successes": 11,
+        "failures": 0,
+        "medianMs": 6025,
+        "p95Ms": 6629,
+        "maxMs": 6629,
+        "within10Seconds": {
+          "numerator": 11,
+          "denominator": 11,
+          "percent": 100
+        }
+      },
+      "budgetChange": {
+        "attempts": 9,
+        "successes": 9,
+        "failures": 0,
+        "medianMs": 1,
+        "p95Ms": 2,
+        "maxMs": 2,
+        "within10Seconds": {
+          "numerator": 9,
+          "denominator": 9,
+          "percent": 100
+        }
+      },
+      "all": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 5997,
+        "p95Ms": 6572,
+        "maxMs": 6629,
+        "within10Seconds": {
+          "numerator": 20,
+          "denominator": 20,
+          "percent": 100
+        }
+      },
+      "successful": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 5997,
+        "p95Ms": 6572,
+        "maxMs": 6629,
+        "within10Seconds": {
+          "numerator": 20,
+          "denominator": 20,
+          "percent": 100
+        }
+      },
+      "withoutPreferenceFallback": {
+        "attempts": 20,
+        "successes": 20,
+        "failures": 0,
+        "medianMs": 5997,
+        "p95Ms": 6572,
+        "maxMs": 6629,
+        "within10Seconds": {
+          "numerator": 20,
+          "denominator": 20,
+          "percent": 100
+        }
+      },
+      "scenarios": {
+        "cinema-mall": {
+          "first": {
+            "attempts": 2,
+            "successes": 2,
+            "failures": 0,
+            "medianMs": 6009,
+            "p95Ms": 6025,
+            "maxMs": 6025,
+            "within10Seconds": {
+              "numerator": 2,
+              "denominator": 2,
+              "percent": 100
+            }
+          },
+          "budgetChange": {
+            "attempts": 0,
+            "successes": 0,
+            "failures": 0,
+            "medianMs": null,
+            "p95Ms": null,
+            "maxMs": null,
+            "within10Seconds": {
+              "numerator": 0,
+              "denominator": 0,
+              "percent": null
+            }
+          }
+        },
+        "coffee": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 6572,
+            "p95Ms": 6629,
+            "maxMs": 6629,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 2,
+            "p95Ms": 2,
+            "maxMs": 2,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        },
+        "hotpot": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 6005,
+            "p95Ms": 6030,
+            "maxMs": 6030,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 1,
+            "p95Ms": 1,
+            "maxMs": 1,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        },
+        "bookstore": {
+          "first": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 6016,
+            "p95Ms": 6047,
+            "maxMs": 6047,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          },
+          "budgetChange": {
+            "attempts": 3,
+            "successes": 3,
+            "failures": 0,
+            "medianMs": 1,
+            "p95Ms": 1,
+            "maxMs": 1,
+            "within10Seconds": {
+              "numerator": 3,
+              "denominator": 3,
+              "percent": 100
+            }
+          }
+        }
+      },
+      "meetsSampleTarget": true
+    }
+  },
+  "finishedAt": "2026-12-22T03:43:20.625Z"
+}

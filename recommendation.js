@@ -2,6 +2,8 @@
 const {createHash}=require('node:crypto');
 const {policies,suitable,searchTerms,customSearchTerms,matches:matchesPreference}=require('./place-policy');
 const {OPTIONS,memberModes,memberPreferences,memberPreferenceSelection,memberBudget}=require('./core');
+const {addMetric,timed}=require('./recommendation-metrics');
+const INITIAL_ROUTE_CANDIDATES=6;
 const fail = (code, message, retryable = false) => Object.assign(new Error(message), { code, retryable });
 const valid = p => p && Number.isFinite(p.lng) && Number.isFinite(p.lat) && Math.abs(p.lng) <= 180 && Math.abs(p.lat) <= 90;
 const distance = (a,b) => Math.hypot((a.lng-b.lng)*Math.cos(a.lat*Math.PI/180)*111320,(a.lat-b.lat)*111320);
@@ -100,8 +102,8 @@ async function recommend(activity, provider) {
   const keywords=[...new Set(preferences.flatMap(searchTerms))];
   const keyword=keywords.join('|')||policies[activity.type]?.keyword;
   const eligible=p=>valid(p)&&suitable(p,activity.type,customKeywords);
-  let found=await provider.search(keyword,center),broadened=false;
-  if(!found.some(eligible)&&keyword!==policies[activity.type]?.keyword){found=await provider.search(policies[activity.type]?.keyword,center);broadened=true;}
+  let found=await timed('searchMs',()=>provider.search(keyword,center)),broadened=false;
+  if(!found.some(eligible)&&keyword!==policies[activity.type]?.keyword){found=await timed('searchMs',()=>provider.search(policies[activity.type]?.keyword,center));broadened=true;}
   const unique=[];
   for(const p of found) if(eligible(p)&&!unique.some(q=>p.placeId&&q.placeId===p.placeId||p.name===q.name&&distance(p,q)<50)) unique.push({...p,placeId:p.placeId||'geo_'+createHash('sha256').update(p.name+'|'+p.lng.toFixed(5)+'|'+p.lat.toFixed(5)).digest('hex').slice(0,16)});
   if(!unique.length) throw fail('NO_CANDIDATES','没有搜索到适合的地点');
@@ -113,14 +115,45 @@ async function recommend(activity, provider) {
   const preferenceFallback=preferences.length>0&&!matched.length;
   const pool=preferences.length&&!unrestricted&&matched.length?matched:affordable;
   const selected=shortlist(pool,preferences,center);
-  const jobs=selected.flatMap(p=>activity.members.flatMap(m=>memberModes(m).map(mode=>({p,m,mode})))), results=new Map(selected.map(p=>[p,new Map(activity.members.map(m=>[m.id,[]]))]));
-  const routeCache=new Map();
-  let cursor=0;
-  const failures=[];
-  await Promise.all(Array.from({length:Math.min(5,jobs.length)},async()=>{while(cursor<jobs.length){const {p,m,mode}=jobs[cursor++];try{const cacheKey=JSON.stringify([m.origin.lng,m.origin.lat,p.lng,p.lat,mode,m.origin.city||'上海',p.city||'上海']);
-      if(!routeCache.has(cacheKey))routeCache.set(cacheKey,provider.route(m.origin,p,mode));
-      const r=await routeCache.get(cacheKey);if(!Number.isFinite(r.minutes)||r.minutes<0||!Number.isFinite(r.distanceMeters)||r.distanceMeters<0)throw Error('无效路线');results.get(p).get(m.id).push({...r,cost:r.costStatus==='known'&&Number.isFinite(r.cost)&&r.cost>=0?r.cost:null,costStatus:r.costStatus==='known'&&(!Number.isFinite(r.cost)||r.cost<0)?'unavailable':r.costStatus,memberId:m.id,mode});}catch(error){failures.push(error);}}}));
-  const complete=selected.map(p=>({p,routes:activity.members.map(m=>results.get(p).get(m.id).sort((a,b)=>a.minutes-b.minutes||a.distanceMeters-b.distanceMeters||memberModes(m).indexOf(a.mode)-memberModes(m).indexOf(b.mode))[0])})).filter(({routes})=>routes.every(Boolean)).map(({p,routes})=>({...p,routes}));
+  // The first entries reserve distinct preferences. Do not truncate those seats.
+  const coveredPreferences=preferences.filter(preference=>selected.some(p=>matchesPreference(p,preference)));
+  const reservedCount=Math.max(0,...coveredPreferences.map(preference=>selected.findIndex(p=>matchesPreference(p,preference))+1));
+  const initialCount=Math.max(INITIAL_ROUTE_CANDIDATES,reservedCount);
+  const routeCache=new Map(),failures=[],complete=[];
+  let attempted=0;
+  async function routePlaces(places){
+    attempted+=places.length;addMetric('routeCandidates',places.length);
+    const results=new Map(places.map(p=>[p,new Map(activity.members.map(m=>[m.id,[]]))]));
+    const jobs=places.flatMap(p=>activity.members.flatMap(m=>memberModes(m).map(mode=>({p,m,mode}))));
+    let cursor=0;
+    await Promise.all(Array.from({length:Math.min(5,jobs.length)},async()=>{
+      while(cursor<jobs.length){
+        const {p,m,mode}=jobs[cursor++];
+        try{
+          const cacheKey=JSON.stringify([m.origin.lng,m.origin.lat,p.lng,p.lat,mode,m.origin.city||'上海',p.city||'上海']);
+          if(!routeCache.has(cacheKey))routeCache.set(cacheKey,provider.route(m.origin,p,mode));
+          const r=await routeCache.get(cacheKey);
+          if(!Number.isFinite(r.minutes)||r.minutes<0||!Number.isFinite(r.distanceMeters)||r.distanceMeters<0)throw Error('无效路线');
+          results.get(p).get(m.id).push({...r,cost:r.costStatus==='known'&&Number.isFinite(r.cost)&&r.cost>=0?r.cost:null,
+            costStatus:r.costStatus==='known'&&(!Number.isFinite(r.cost)||r.cost<0)?'unavailable':r.costStatus,memberId:m.id,mode});
+        }catch(error){failures.push(error);}
+      }
+    }));
+    for(const p of places){
+      const routes=activity.members.map(m=>results.get(p).get(m.id).sort((a,b)=>a.minutes-b.minutes||
+        a.distanceMeters-b.distanceMeters||memberModes(m).indexOf(a.mode)-memberModes(m).indexOf(b.mode))[0]);
+      if(routes.every(Boolean))complete.push({...p,routes});
+    }
+  }
+  await timed('routesMs',async()=>{
+    await routePlaces(selected.slice(0,initialCount));
+    // Only spend reserve requests when needed for three complete candidates or a
+    // preference whose reserved venue could not be reached by every member.
+    const missing=coveredPreferences.filter(preference=>!complete.some(p=>matchesPreference(p,preference)));
+    const reserve=selected.slice(initialCount);
+    if(complete.length<3)await routePlaces(reserve);
+    else if(missing.length)await routePlaces(reserve.filter(p=>missing.some(preference=>matchesPreference(p,preference))));
+  });
   if(!complete.length && failures.some(e=>['MAP_TIMEOUT','MAP_QUOTA_EXCEEDED','MAP_PROVIDER_ERROR','MAP_RATE_LIMITED'].includes(e.code))) throw failures.find(e=>['MAP_TIMEOUT','MAP_QUOTA_EXCEEDED','MAP_PROVIDER_ERROR','MAP_RATE_LIMITED'].includes(e.code));
   if(!complete.length) throw fail('ROUTES_UNAVAILABLE','所有候选均有成员路线不可用',true);
   const result=rank(activity,complete,activity.round+1,selections);
@@ -128,7 +161,7 @@ async function recommend(activity, provider) {
   if(preferenceFallback)result.warnings.push('暂无名称或类别匹配所选偏好的预算可用地点，已返回同活动类型备选；不保证满足原偏好');
   if(affordable.length<unique.length)result.warnings.push('已排除参考人均消费低于下限或超出上限的地点（不含交通费）');
   if(result.candidates.some(p=>p.budgetStatus==='unknown'))result.warnings.push('部分候选地点人均消费未知，请在确定地点前核实预算');
-  if(complete.length<selected.length)result.warnings.push('部分地点路线不可用，已从本轮候选中排除');
+  if(complete.length<attempted)result.warnings.push('部分地点路线不可用，已从本轮候选中排除');
   return result;
 }
 module.exports={recommend,rank,valid,fail};
