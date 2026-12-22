@@ -28,7 +28,7 @@ Object.assign(aliases, {
 function matches(place,preference){
   const terms=Object.hasOwn(aliases,preference)?aliases[preference]:[preference];
   // A branch name may identify its host mall, not the POI itself.
-  if(preference==='电影院'||preference==='商场'||preference==='逛街'){
+  if(preference==='电影院'||preference==='商场'||preference==='购物中心'||preference==='逛街'){
     const cinema=preference==='电影院';
     const code=String(place.typecode||''),category=String(place.category||'');
     if(code==='080601')return cinema;

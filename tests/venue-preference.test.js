@@ -13,7 +13,8 @@ const mall = { ...cinema, placeId: 'mall', name: '百联曲阳购物中心',
   category: '购物服务;商场;购物中心', typecode: '060101', lng: 121.49 };
 function run(places, preferences) {
   const members = preferences.map((preference, i) => ({
-    id: String(i), preferences: [preference], modes: ['步行'],
+    id: String(i), modes: ['步行'],
+    ...(typeof preference === 'string' ? { preferences: [preference] } : preference),
     origin: { lng: 121.48, lat: 31.28 + i * 0.01 }, budgetMin: 0, budgetMax: 200, budget: 200
   }));
   return recommend({ type: '休闲娱乐', members, round: 0 }, {
@@ -21,6 +22,24 @@ function run(places, preferences) {
     route: async () => ({ minutes: 10, distanceMeters: 500 })
   });
 }
+
+const customMall = { preferenceSelections: ['其他'], preferenceDetail: '购物中心' };
+
+test('自定义购物中心不应因影院分店名称而获得匹配分', async () => {
+  const result = await run([cinema], [{ preferenceSelections: ['电影院'] }, customMall]);
+  const [candidate] = result.candidates;
+  assert.equal(candidate.dimensions.preference, 7);
+  assert.ok(!candidate.reasons.some(reason => reason.includes('购物中心')));
+  assert.ok(result.warnings.some(warning => warning.includes('未覆盖') && warning.includes('购物中心')));
+});
+
+test('自定义购物中心只匹配商场本身，缺少分类时忽略分店后缀', async () => {
+  const result = await run([cinema, mall], [customMall, customMall]);
+  assert.deepEqual(result.candidates.map(p => p.placeId), ['mall']);
+  assert.equal(result.candidates[0].dimensions.preference, 10);
+  assert.equal(matches({ name: '某影城（百联购物中心店）' }, '购物中心'), false);
+  assert.equal(matches({ name: '百联购物中心' }, '购物中心'), true);
+});
 
 test('BUG-A-003: a branch location is not a second venue type', () => {
   assert.equal(matches(cinema, '电影院'), true);
