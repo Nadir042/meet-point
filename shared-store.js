@@ -674,13 +674,17 @@ function openStore(filename = process.env.MEETPOINT_DB || path.join(__dirname, '
         if (activity.status === 'cancelled') fail(403, '活动已取消，日记仅可查看');
         if (typeof input?.text !== 'string' || input.text.trim().length > 2000) fail(400, '日记应为不超过 2000 字的文字');
         const text = input.text.trim();
-        if (!text) {
-          db.prepare('DELETE FROM private_diaries WHERE activity_id = ? AND member_id = ?').run(id, memberId);
-          return { text: '', updatedAt: null };
-        }
         const updatedAt = Date.now();
-        db.prepare('INSERT INTO private_diaries VALUES (?, ?, ?, ?) ON CONFLICT(activity_id, member_id) DO UPDATE SET text = excluded.text, updated_at = excluded.updated_at').run(id, memberId, text, updatedAt);
-        return { text, updatedAt };
+        if (text) {
+          db.prepare('INSERT INTO private_diaries VALUES (?, ?, ?, ?) ON CONFLICT(activity_id, member_id) DO UPDATE SET text = excluded.text, updated_at = excluded.updated_at').run(id, memberId, text, updatedAt);
+        } else {
+          const result = db.prepare('DELETE FROM private_diaries WHERE activity_id = ? AND member_id = ?').run(id, memberId);
+          if (!result.changes) return { text: '', updatedAt: null };
+        }
+        // Renew only the author's recovery window without changing shared activity timestamps.
+        activity.members.find(member => member.id === memberId).lastActiveAt = updatedAt;
+        update.run(JSON.stringify(activity), id);
+        return { text, updatedAt: text ? updatedAt : null };
       });
     },
     requirements(id, token, input) {
